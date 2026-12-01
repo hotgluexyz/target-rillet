@@ -28,8 +28,8 @@ class RilletSink(HotglueSink):
         "subsidiaries": {"endpoint": "/subsidiaries", "collection": "subsidiaries", "key": "trade_name", "value": "id"},
         "fields": {"endpoint": "/fields", "collection": "fields", "key": "name", "value": "FULL_OBJECT"},
         "vendors": {"endpoint": "/vendors", "collection": "vendors", "value": "OBJECT_LIST"},
-        # API v4 required so account_code is present on bank accounts
-        "bank-accounts": {"endpoint": "/bank-accounts", "collection": "accounts", "key": "account_code", "value": "id", "api_version": "4"},
+        # API v4 required so account_code is present on bank accounts; list keeps all rows per GL code
+        "bank-accounts": {"endpoint": "/bank-accounts", "collection": "accounts", "value": "OBJECT_LIST", "api_version": "4"},
         "tax_rates": {"endpoint": "/tax-rates", "collection": "tax_rates", "key": "code", "value": "FULL_OBJECT"},
     }
 
@@ -185,7 +185,11 @@ class RilletSink(HotglueSink):
             return record.get("id"), True, {"existing": True}
 
         response = self.request_api(method, endpoint=endpoint, request_data=record)
-        return response.json().get("id"), True, state_updates
+        payload = response.json()
+        # Sinks (e.g. ChargesSink) may read response fields like exchange_rate.
+        # So we store the response
+        self._last_upsert_response = payload
+        return payload.get("id"), True, state_updates
 
     def _resolve_subsidiary(self, record: dict) -> str:
         """Resolve subsidiary ID from direct ID or cached name lookup."""
@@ -251,10 +255,101 @@ class RilletSink(HotglueSink):
             }
             return tax_rate    
 
+    def _create_field_value(self, field: dict, field_name: str, value_name: str) -> dict | None:
+        """
+        Create a new value for a custom field and update the cache.
+        """
+        response = self.request_api(
+            "POST",
+            endpoint=f"/fields/{field['id']}/values",
+            request_data={"name": value_name},
+        )
+        updated_field = response.json()
+        self.update_lookup_cache("fields", field_name, updated_field)
+        return next(
+            (value for value in updated_field.get("values", []) if value["name"] == value_name),
+            None,
+        )
+
+    @staticmethod
+    def _hierarchy_segments(name: str) -> list[str]:
+        """Split a colon-separated hierarchy name and strip each segment."""
+        return [part.strip() for part in name.split(":") if part.strip()]
+
+    def _match_custom_field_value(self, field: dict, value_name: str) -> tuple[dict | None, bool]:
+        """Match a custom field value by exact name, then by hierarchy suffix.
+
+        Accounting systems commonly prefix dimension / custom field values with a
+        colon-separated hierarchy (e.g. General & Administrative: Finance or
+        General & Administrative: G&A: Administration). After an exact miss we
+        strip the input and try a full-name match, then split on :, strip each
+        segment, and match when the Rillet option's trailing segments equal the
+        incoming segments. That covers both single-leaf values (Finance) and
+        multi-segment values that themselves contain : (G&A: Administration).
+
+        Returns (matched_value, multi_match). A multi-match is when more than
+        one non-deactivated option shares the same trailing segments — e.g.
+        incoming Finance against both General & Administrative: Finance
+        and Corporate: Finance. Callers must reject those rather than guess
+        or omit them from a full-replace payload.
+        """
+        values = field.get("values") or []
+        exact = next((value for value in values if value["name"] == value_name), None)
+        if exact:
+            return exact, False
+        if not isinstance(value_name, str):
+            return None, False
+
+        incoming = value_name.strip()
+        trimmed_exact = next(
+            (value for value in values if value["name"] == incoming),
+            None,
+        )
+        if trimmed_exact:
+            return trimmed_exact, False
+
+        incoming_segments = self._hierarchy_segments(incoming)
+        if not incoming_segments:
+            return None, False
+
+        candidates = []
+        for value in values:
+            if value.get("deactivated"):
+                continue
+            value_segments = self._hierarchy_segments(value["name"])
+            if (
+                len(value_segments) >= len(incoming_segments)
+                and value_segments[-len(incoming_segments) :] == incoming_segments
+            ):
+                candidates.append(value)
+
+        if len(candidates) == 1:
+            return candidates[0], False
+        # Multiple matches — signal ambiguity so callers can reject
+        if len(candidates) > 1:
+            return None, True
+        return None, False
+
     def _resolve_custom_fields(self, custom_fields: list[dict]) -> list[dict]:
-        """Resolve custom field names and values to their corresponding Rillet IDs via cache lookups."""
+        """Resolve {name, value} custom field entries to {field_id, field_value_id}.
+
+        Entries that already have this structure are passed through unchanged.
+        When create_missing_field_values is true, missing values are created
+        and written back into the cache. Otherwise they are skipped. Missing
+        field definitions are always skipped — tenants must define the field in
+        Rillet first. Ambiguous leaf matches raise so a full-replace PUT
+        (e.g. BillsSink) cannot clear an existing field association by omission.
+        """
+        create_missing = self.config.get("create_missing_field_values", False)
         fields = []
         for custom_field in custom_fields:
+            if custom_field.get("field_id") and custom_field.get("field_value_id"):
+                fields.append({
+                    "field_id": custom_field["field_id"],
+                    "field_value_id": custom_field["field_value_id"],
+                })
+                continue
+
             if not custom_field.get("name") or not custom_field.get("value"):
                 self.logger.warning(f"Custom field {custom_field} is missing name or value. Skipping...")
                 continue
@@ -264,10 +359,32 @@ class RilletSink(HotglueSink):
                 self.logger.warning(f"Field name {custom_field['name']} not found in Rillet. Skipping...")
                 continue
 
-            field_value = next((value for value in field["values"] if value["name"] == custom_field["value"]), None)
+            field_value, multi_match = self._match_custom_field_value(field, custom_field["value"])
+            if multi_match:
+                raise ValueError(
+                    f"Multiple field values matched {custom_field['value']!r} for field "
+                    f"{custom_field['name']!r}; refusing to guess or omit the association."
+                )
             if not field_value:
-                self.logger.warning(f"Field value {custom_field['value']} for field {custom_field['name']} not found in Rillet. Skipping...")
-                continue
+                if not create_missing:
+                    self.logger.warning(
+                        f"Field value {custom_field['value']} for field "
+                        f"{custom_field['name']} not found in Rillet. Skipping..."
+                    )
+                    continue
+                self.logger.info(
+                    f"Field value {custom_field['value']!r} for field {custom_field['name']!r} "
+                    "not found in Rillet; creating it."
+                )
+                field_value = self._create_field_value(
+                    field, custom_field["name"], custom_field["value"]
+                )
+                if not field_value:
+                    self.logger.warning(
+                        f"Failed to create field value {custom_field['value']!r} "
+                        f"for field {custom_field['name']!r}. Skipping..."
+                    )
+                    continue
 
             fields.append({
                 "field_id": field["id"],

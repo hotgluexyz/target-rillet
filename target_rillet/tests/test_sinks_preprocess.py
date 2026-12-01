@@ -1,6 +1,8 @@
 """Unit tests for sink preprocess_record methods."""
 
+from copy import deepcopy
 from typing import Optional, Type
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -11,6 +13,7 @@ from target_rillet.sinks import (
     ChargesSink,
     FallbackSink,
     JournalsSink,
+    ReconcileTransactionsSink,
     ReimbursementsSink,
     VendorCreditsSink,
     VendorsSink,
@@ -30,6 +33,8 @@ LOOKUP_CACHE = {
     "accounts_by_id": {
         "acc-1": "6300",
     },
+    # Seeded so process_prepaid_lines does not hit the live accounts API.
+    "accounts_with_prepaid_account": set(),
     "subsidiaries": {
         "US Entity": "sub-123",
     },
@@ -49,6 +54,18 @@ LOOKUP_CACHE = {
                 {"id": "val-1", "name": "Engineering"},
                 {"id": "val-2", "name": "Sales"},
             ],
+        },
+    },
+    "tax_rates": {
+        "ZERO": {
+            "percentage": "0",
+            "country": "US",
+            "description": "Zero tax",
+        },
+        "VAT20": {
+            "percentage": "20",
+            "country": "GB",
+            "description": "VAT 20%",
         },
     },
 }
@@ -245,6 +262,24 @@ class TestBillsSinkPreprocessRecord:
             },
         ]
 
+    def test_maps_impact_date(self):
+        sink = make_sink(BillsSink, "Bills", lookup_cache=LOOKUP_CACHE)
+        sink._lookup_cache["accounts_with_prepaid_account"] = set()
+        payload = sink.preprocess_record(
+            {
+                "vendorId": "vendor-1",
+                "billNumber": "BILL-100",
+                "issueDate": "2024-01-01T00:00:00.000000Z",
+                "dueDate": "2024-01-31T00:00:00.000000Z",
+                "impactDate": "2026-10-19T00:00:00.000000Z",
+                "currency": "USD",
+                "expenses": [{"accountNumber": "6100", "amount": "1"}],
+            },
+            {},
+        )
+        assert payload["impact_date"] == "2026-10-19T00:00:00.000000Z"
+        assert payload["bill_date"] == "2024-01-01T00:00:00.000000Z"
+
     def test_resolves_subsidiary_from_name_when_id_missing(self):
         sink = make_sink(BillsSink, "Bills", lookup_cache=LOOKUP_CACHE)
         payload = sink.preprocess_record(
@@ -268,6 +303,59 @@ class TestBillsSinkPreprocessRecord:
             {},
         )
         assert payload["items"][0]["account_code"] == "6300"
+
+    def test_external_references_via_custom_fields(self):
+        sink = make_sink(BillsSink, "Bills", lookup_cache=LOOKUP_CACHE)
+        refs = [{"type": "pivot", "id": "inv-1", "url": "https://app.example/inv-1"}]
+        payload = sink.preprocess_record(
+            {
+                "vendorId": "vendor-1",
+                "billNumber": "BILL-102",
+                "currency": "USD",
+                "customFields": [{"name": "external_references", "value": refs}],
+                "expenses": [{"accountNumber": "6100", "amount": "10"}],
+            },
+            {},
+        )
+        assert payload["external_references"] == refs
+
+    def test_accepts_zero_tax_amount(self):
+        sink = make_sink(BillsSink, "Bills", lookup_cache=LOOKUP_CACHE)
+        payload = sink.preprocess_record(
+            {
+                "vendorId": "vendor-1",
+                "currency": "USD",
+                "expenses": [
+                    {
+                        "accountNumber": "6100",
+                        "amount": "10",
+                        "taxCode": "ZERO",
+                        "taxAmount": 0,
+                    }
+                ],
+            },
+            {},
+        )
+        assert payload["items"][0]["tax_rate"]["tax_amount"]["amount"] == 0
+        assert payload["items"][0]["tax_rate"]["tax_code"] == "ZERO"
+
+    def test_raises_when_tax_code_without_tax_amount(self):
+        sink = make_sink(BillsSink, "Bills", lookup_cache=LOOKUP_CACHE)
+        with pytest.raises(ValueError, match="taxAmount is required"):
+            sink.preprocess_record(
+                {
+                    "vendorId": "vendor-1",
+                    "currency": "USD",
+                    "expenses": [
+                        {
+                            "accountNumber": "6100",
+                            "amount": "10",
+                            "taxCode": "VAT20",
+                        }
+                    ],
+                },
+                {},
+            )
 
 
 class TestFallbackSinkPreprocessRecord:
@@ -308,6 +396,200 @@ class TestBankTransactionsSinkPreprocessRecord:
         )
         assert payload["subsidiary_id"] == "sub-123"
 
+    def test_upsert_skips_when_matching_record_failed(self, monkeypatch):
+        sink = make_sink(
+            BankTransactionsSink, "bank-transactions", lookup_cache=LOOKUP_CACHE
+        )
+        sink._target._latest_state = {
+            "bookmarks": {
+                "reimbursements": [
+                    {"externalId": "ext-1", "success": False, "error": "invalid"},
+                ],
+            }
+        }
+        called = []
+
+        def fail_if_called(*args, **kwargs):
+            called.append(True)
+            raise AssertionError("should not POST bank-transaction")
+
+        monkeypatch.setattr(
+            FallbackSink, "upsert_record", fail_if_called
+        )
+
+        record_id, success, state_updates = sink.upsert_record(
+            {
+                "bank_account_id": "ba-1",
+                "external_references": [{"type": "Navan-Hotglue", "id": "ext-1"}],
+            },
+            {},
+        )
+
+        assert record_id is None
+        assert success is False
+        assert state_updates == {}
+        assert called == []
+
+    def test_upsert_converts_net_amount_when_flagged(self, monkeypatch):
+        sink = make_sink(
+            BankTransactionsSink, "bank-transactions", lookup_cache=LOOKUP_CACHE
+        )
+        sink._target._charge_exchange_rates = {
+            "ext-fx": {
+                "base": "USD",
+                "target": "GBP",
+                "rate": "0.75",
+                "date": "2026-09-24",
+            }
+        }
+        captured = {}
+
+        def fake_upsert(self, record, context):
+            captured["record"] = record
+            return "bt-1", True, {}
+
+        monkeypatch.setattr(FallbackSink, "upsert_record", fake_upsert)
+
+        record_id, success, _ = sink.upsert_record(
+            {
+                "bank_account_id": "ba-gbp",
+                "process_transaction_exchange_rate": True,
+                "net_amount": {"amount": -100.0, "currency": "USD"},
+                "external_references": [{"type": "Navan-Hotglue", "id": "ext-fx"}],
+            },
+            {},
+        )
+
+        assert record_id == "bt-1"
+        assert success is True
+        assert captured["record"]["net_amount"] == {
+            "amount": -75.0,
+            "currency": "GBP",
+        }
+        assert "process_transaction_exchange_rate" not in captured["record"]
+
+    def test_upsert_fails_when_exchange_rate_missing(self, monkeypatch):
+        sink = make_sink(
+            BankTransactionsSink, "bank-transactions", lookup_cache=LOOKUP_CACHE
+        )
+        called = []
+
+        def fail_if_called(*args, **kwargs):
+            called.append(True)
+            raise AssertionError("should not POST bank-transaction")
+
+        monkeypatch.setattr(FallbackSink, "upsert_record", fail_if_called)
+
+        with pytest.raises(ValueError, match="requires exchange rate conversion"):
+            sink.upsert_record(
+                {
+                    "bank_account_id": "ba-gbp",
+                    "process_transaction_exchange_rate": True,
+                    "net_amount": {"amount": -100.0, "currency": "USD"},
+                    "external_references": [
+                        {"type": "Navan-Hotglue", "id": "ext-no-rate"}
+                    ],
+                },
+                {},
+            )
+
+        assert called == []
+
+    def test_upsert_fails_when_exchange_rate_pair_unsupported(self, monkeypatch):
+        sink = make_sink(
+            BankTransactionsSink, "bank-transactions", lookup_cache=LOOKUP_CACHE
+        )
+        sink._target._charge_exchange_rates = {
+            "ext-fx": {
+                "base": "EUR",
+                "target": "CAD",
+                "rate": "1.5",
+                "date": "2026-09-24",
+            }
+        }
+        called = []
+
+        def fail_if_called(*args, **kwargs):
+            called.append(True)
+            raise AssertionError("should not POST bank-transaction")
+
+        monkeypatch.setattr(FallbackSink, "upsert_record", fail_if_called)
+
+        with pytest.raises(ValueError, match="does not match"):
+            sink.upsert_record(
+                {
+                    "bank_account_id": "ba-gbp",
+                    "process_transaction_exchange_rate": True,
+                    "net_amount": {"amount": -100.0, "currency": "USD"},
+                    "external_references": [{"type": "Navan-Hotglue", "id": "ext-fx"}],
+                },
+                {},
+            )
+
+        assert called == []
+
+    def test_upsert_unflagged_is_noop(self, monkeypatch):
+        sink = make_sink(
+            BankTransactionsSink, "bank-transactions", lookup_cache=LOOKUP_CACHE
+        )
+        captured = {}
+
+        def fake_upsert(self, record, context):
+            captured["record"] = record
+            return "bt-1", True, {}
+
+        monkeypatch.setattr(FallbackSink, "upsert_record", fake_upsert)
+
+        sink.upsert_record(
+            {
+                "bank_account_id": "ba-usd",
+                "net_amount": {"amount": -50.0, "currency": "USD"},
+                "external_references": [{"type": "Navan-Hotglue", "id": "ext-same"}],
+            },
+            {},
+        )
+
+        assert captured["record"]["net_amount"] == {
+            "amount": -50.0,
+            "currency": "USD",
+        }
+
+
+class TestChargesSinkExchangeRateCache:
+    def test_upsert_stashes_exchange_rate_on_target(self, monkeypatch):
+        sink = make_sink(ChargesSink, "charges", lookup_cache=LOOKUP_CACHE)
+
+        class FakeResponse:
+            def json(self):
+                return {
+                    "id": "ch-1",
+                    "exchange_rate": {
+                        "base": "USD",
+                        "target": "GBP",
+                        "rate": "0.75",
+                    },
+                }
+
+        monkeypatch.setattr(
+            sink,
+            "request_api",
+            lambda *args, **kwargs: FakeResponse(),
+        )
+
+        record_id, success, _ = sink.upsert_record(
+            {
+                "vendor_id": "vendor-1",
+                "subsidiary_id": "sub-uk",
+                "items": [],
+                "external_references": [{"type": "Navan-Hotglue", "id": "navan-1"}],
+            },
+            {},
+        )
+
+        assert record_id == "ch-1"
+        assert success is True
+        assert sink._target._charge_exchange_rates["navan-1"]["rate"] == "0.75"
+
 
 class TestChargesSinkPreprocessRecord:
     def test_resolves_line_item_accounts(self):
@@ -341,6 +623,254 @@ class TestChargesSinkPreprocessRecord:
         assert "accountId" not in payload["items"][2]
         assert payload["items"][3]["account_code"] == "5000"
 
+    def test_raises_hg_error_on_preprocess(self):
+        sink = make_sink(ChargesSink, "charges", lookup_cache=LOOKUP_CACHE)
+        with pytest.raises(ValueError, match="Failed to parse amortization date"):
+            sink.preprocess_record(
+                {
+                    "vendor_id": "missing-vendor",
+                    "subsidiaryId": "sub-1",
+                    "hg_error": (
+                        "Failed to parse amortization date for transaction txn-1: "
+                        "field 'Service/Event Dates' value 'bad' with format "
+                        "'%b %d-%d, %Y': boom"
+                    ),
+                    "items": [
+                        {
+                            "account_code": "60214",
+                            "amount": {"amount": "10.00", "currency": "USD"},
+                        }
+                    ],
+                },
+                {},
+            )
+
+    def test_resolves_name_value_line_fields(self):
+        sink = make_sink(ChargesSink, "charges", lookup_cache=LOOKUP_CACHE)
+        payload = sink.preprocess_record(
+            {
+                "vendor_id": "vendor-1",
+                "subsidiaryId": "sub-1",
+                "items": [
+                    {
+                        "account_code": "60214",
+                        "amount": {"amount": "10.00", "currency": "USD"},
+                        "fields": [{"name": "Department", "value": "Engineering"}],
+                    }
+                ],
+            },
+            {},
+        )
+        assert payload["items"][0]["fields"] == [
+            {"field_id": "field-1", "field_value_id": "val-1"},
+        ]
+
+    def test_leaves_airbase_style_line_fields_unchanged(self):
+        sink = make_sink(ChargesSink, "charges", lookup_cache=LOOKUP_CACHE)
+        airbase_fields = [
+            {"field_id": "field-1", "field_value_id": "val-1"},
+        ]
+        payload = sink.preprocess_record(
+            {
+                "vendor_id": "vendor-1",
+                "subsidiaryId": "sub-1",
+                "items": [
+                    {
+                        "account_code": "60214",
+                        "amount": {"amount": "10.00", "currency": "USD"},
+                        "fields": airbase_fields,
+                    }
+                ],
+            },
+            {},
+        )
+        assert payload["items"][0]["fields"] == airbase_fields
+
+
+class TestReconcileTransactionsSink:
+    def test_relation_fields_resolve_id_lists_from_target_state(self):
+        sink = make_sink(
+            ReconcileTransactionsSink, "reconcile-transactions", lookup_cache={}
+        )
+        sink._target._latest_state = {
+            "bookmarks": {
+                "bank-transactions": [
+                    {"externalId": "ext-txn", "id": "bt-uuid-1", "success": True},
+                ],
+                "charges": [
+                    {"externalId": "ext-charge", "id": "ch-uuid-1", "success": True},
+                ],
+                "reimbursements": [
+                    {"externalId": "ext-reimb", "id": "re-uuid-1", "success": True},
+                ],
+                "Bills": [
+                    {"externalId": "ext-bill", "id": "bill-uuid-1", "success": True},
+                ],
+            }
+        }
+
+        payload = sink._target.get_record_id(
+            sink.name,
+            {
+                "transaction_ids": ["ext-txn"],
+                "charge_ids": ["ext-charge"],
+                "reimbursement_ids": ["ext-reimb"],
+                "bill_ids": ["ext-bill"],
+            },
+            sink.relation_fields,
+        )
+
+        assert payload == {
+            "transaction_ids": ["bt-uuid-1"],
+            "charge_ids": ["ch-uuid-1"],
+            "reimbursement_ids": ["re-uuid-1"],
+            "bill_ids": ["bill-uuid-1"],
+        }
+
+    def test_relation_fields_leave_unresolved_external_ids(self):
+        sink = make_sink(
+            ReconcileTransactionsSink, "reconcile-transactions", lookup_cache={}
+        )
+        sink._target._latest_state = {
+            "bookmarks": {
+                "charges": [
+                    {"externalId": "navan-1", "id": "ch-uuid-1", "success": True},
+                ],
+            }
+        }
+
+        payload = sink._target.get_record_id(
+            sink.name,
+            {
+                "transaction_ids": ["navan-1"],
+                "charge_ids": ["navan-1"],
+            },
+            sink.relation_fields,
+        )
+
+        assert payload["transaction_ids"] == ["navan-1"]
+        assert payload["charge_ids"] == ["ch-uuid-1"]
+
+    def test_upsert_posts_payload_and_returns_synthetic_id(self, monkeypatch):
+        sink = make_sink(
+            ReconcileTransactionsSink, "reconcile-transactions", lookup_cache={}
+        )
+        calls = []
+
+        class FakeResponse:
+            status_code = 204
+            text = ""
+
+        def fake_request(method, url, json=None, headers=None, **kwargs):
+            calls.append(
+                {
+                    "method": method,
+                    "url": url,
+                    "json": json,
+                }
+            )
+            return FakeResponse()
+
+        monkeypatch.setattr(
+            "target_rillet.sinks.requests.request", fake_request
+        )
+        monkeypatch.setattr(sink, "validate_response", lambda response: None)
+
+        payload = {
+            "id": "navan-txn-1",
+            "transaction_ids": ["bt-uuid-1"],
+            "reimbursement_ids": ["re-uuid-1"],
+        }
+        record_id, success, state_updates = sink.upsert_record(payload, {})
+
+        assert record_id == "navan-txn-1"
+        assert success is True
+        assert state_updates == {}
+        assert calls == [
+            {
+                "method": "POST",
+                "url": f"{sink.get_base_url()}/bank-transactions/reconcile/transactions",
+                "json": {
+                    "transaction_ids": ["bt-uuid-1"],
+                    "reimbursement_ids": ["re-uuid-1"],
+                },
+            }
+        ]
+
+    def test_upsert_skips_entries_already_settled(self, monkeypatch):
+        sink = make_sink(
+            ReconcileTransactionsSink, "reconcile-transactions", lookup_cache={}
+        )
+
+        class FakeResponse:
+            status_code = 400
+            text = (
+                '{"type":"https://rillet.com/exception/entries_already_settled",'
+                '"title":"EntriesAlreadySettled","status":400,'
+                '"detail":"Match operation not allowed. All entries are already '
+                'fully paid or reconciled and have no amount due: [ch-1]."}'
+            )
+
+        monkeypatch.setattr(
+            "target_rillet.sinks.requests.request",
+            lambda *args, **kwargs: FakeResponse(),
+        )
+
+        record_id, success, state_updates = sink.upsert_record(
+            {
+                "id": "navan-txn-1",
+                "transaction_ids": ["bt-1"],
+                "charge_ids": ["ch-1"],
+            },
+            {},
+        )
+
+        assert record_id == "navan-txn-1"
+        assert success is True
+        assert state_updates == {"existing": True}
+
+    def test_upsert_skips_when_matching_record_failed(self, monkeypatch):
+        sink = make_sink(
+            ReconcileTransactionsSink, "reconcile-transactions", lookup_cache={}
+        )
+        sink._target._latest_state = {
+            "bookmarks": {
+                "charges": [
+                    {"externalId": "navan-txn-1", "success": False, "error": "prepaid"},
+                ],
+            }
+        }
+        calls = []
+
+        monkeypatch.setattr(
+            "target_rillet.sinks.requests.request",
+            lambda *args, **kwargs: calls.append(True) or None,
+        )
+
+        record_id, success, state_updates = sink.upsert_record(
+            {
+                "id": "navan-txn-1",
+                "transaction_ids": ["navan-txn-1"],
+                "charge_ids": ["navan-txn-1"],
+            },
+            {},
+        )
+
+        assert record_id == "navan-txn-1"
+        assert success is True
+        assert state_updates == {"existing": True}
+        assert calls == []
+
+    def test_relation_fields_declare_list_value_type(self):
+        assert all(
+            relation.get("valueType") == "list"
+            for relation in ReconcileTransactionsSink.relation_fields
+        )
+
+    def test_get_sink_class_resolves_reconcile_stream(self):
+        target = TargetRillet(config=SAMPLE_CONFIG)
+        assert target.get_sink_class("reconcile-transactions") is ReconcileTransactionsSink
+
 
 class TestReimbursementsSinkPreprocessRecord:
     def test_inherits_fallback_subsidiary_resolution(self):
@@ -348,10 +878,32 @@ class TestReimbursementsSinkPreprocessRecord:
             ReimbursementsSink, "reimbursements", lookup_cache=LOOKUP_CACHE
         )
         payload = sink.preprocess_record(
-            {"vendor_id": "vendor-1", "subsidiaryId": "sub-99"},
+            {"vendor_id": "vendor-1", "subsidiaryId": "sub-99", "items": []},
             {},
         )
         assert payload["subsidiary_id"] == "sub-99"
+
+    def test_resolves_name_value_line_fields(self):
+        sink = make_sink(
+            ReimbursementsSink, "reimbursements", lookup_cache=LOOKUP_CACHE
+        )
+        payload = sink.preprocess_record(
+            {
+                "vendor_id": "vendor-1",
+                "subsidiaryId": "sub-1",
+                "items": [
+                    {
+                        "account_code": "60214",
+                        "amount": {"amount": "10.00", "currency": "USD"},
+                        "fields": [{"name": "Department", "value": "Sales"}],
+                    }
+                ],
+            },
+            {},
+        )
+        assert payload["items"][0]["fields"] == [
+            {"field_id": "field-1", "field_value_id": "val-2"},
+        ]
 
 
 class TestVendorCreditsSinkPreprocessRecord:
@@ -382,6 +934,222 @@ class TestVendorsSinkPreprocessRecord:
         )
         assert "id" not in payload
         assert payload["name"] == "New Vendor Inc"
+
+
+class TestResolveCustomFields:
+    def test_creates_missing_value_and_updates_cache(self):
+        cache = deepcopy(LOOKUP_CACHE)
+        sink = make_sink(
+            ChargesSink,
+            "charges",
+            config={**SAMPLE_CONFIG, "create_missing_field_values": True},
+            lookup_cache=cache,
+        )
+        created_value = {"id": "val-new", "name": "Navan-Dept-X"}
+        sink.request_api = MagicMock(
+            return_value=MagicMock(
+                json=MagicMock(
+                    return_value={
+                        "id": "field-1",
+                        "name": "Department",
+                        "values": [
+                            {"id": "val-1", "name": "Engineering"},
+                            {"id": "val-2", "name": "Sales"},
+                            created_value,
+                        ],
+                    }
+                )
+            )
+        )
+
+        resolved = sink._resolve_custom_fields(
+            [{"name": "Department", "value": "Navan-Dept-X"}]
+        )
+
+        assert resolved == [{"field_id": "field-1", "field_value_id": "val-new"}]
+        sink.request_api.assert_called_once_with(
+            "POST",
+            endpoint="/fields/field-1/values",
+            request_data={"name": "Navan-Dept-X"},
+        )
+        assert created_value in sink._lookup_cache["fields"]["Department"]["values"]
+        # Second resolve hits the updated cache (no extra create).
+        sink.request_api.reset_mock()
+        assert sink._resolve_custom_fields(
+            [{"name": "Department", "value": "Navan-Dept-X"}]
+        ) == [{"field_id": "field-1", "field_value_id": "val-new"}]
+        sink.request_api.assert_not_called()
+
+    def test_skips_missing_value_when_flag_disabled(self, caplog):
+        sink = make_sink(ChargesSink, "charges", lookup_cache=deepcopy(LOOKUP_CACHE))
+        sink.request_api = MagicMock()
+
+        with caplog.at_level("WARNING"):
+            resolved = sink._resolve_custom_fields(
+                [{"name": "Department", "value": "Navan-Dept-X"}]
+            )
+
+        assert resolved == []
+        sink.request_api.assert_not_called()
+        assert "Field value Navan-Dept-X for field Department not found" in caplog.text
+
+    def test_skips_missing_field_definition(self, caplog):
+        sink = make_sink(ChargesSink, "charges", lookup_cache=deepcopy(LOOKUP_CACHE))
+        sink.request_api = MagicMock()
+
+        with caplog.at_level("WARNING"):
+            resolved = sink._resolve_custom_fields(
+                [{"name": "Unknown Field", "value": "Anything"}]
+            )
+
+        assert resolved == []
+        sink.request_api.assert_not_called()
+        assert "Field name Unknown Field not found" in caplog.text
+
+    def test_passthrough_already_resolved_ids(self):
+        sink = make_sink(ChargesSink, "charges", lookup_cache=deepcopy(LOOKUP_CACHE))
+        sink.request_api = MagicMock()
+        resolved = sink._resolve_custom_fields(
+            [{"field_id": "field-1", "field_value_id": "val-1"}]
+        )
+        assert resolved == [{"field_id": "field-1", "field_value_id": "val-1"}]
+        sink.request_api.assert_not_called()
+
+    def test_exact_match_wins_over_hierarchy_leaf(self):
+        cache = deepcopy(LOOKUP_CACHE)
+        cache["fields"]["Department"]["values"] = [
+            {"id": "val-finance", "name": "Finance", "deactivated": False},
+            {
+                "id": "val-ga-finance",
+                "name": "General & Administrative: Finance",
+                "deactivated": False,
+            },
+        ]
+        sink = make_sink(ChargesSink, "charges", lookup_cache=cache)
+        resolved = sink._resolve_custom_fields(
+            [{"name": "Department", "value": "Finance"}]
+        )
+        assert resolved == [{"field_id": "field-1", "field_value_id": "val-finance"}]
+
+    def test_trimmed_full_name_wins_over_hierarchy_leaf(self):
+        cache = deepcopy(LOOKUP_CACHE)
+        cache["fields"]["Department"]["values"] = [
+            {"id": "val-finance", "name": "Finance", "deactivated": False},
+            {
+                "id": "val-ga-finance",
+                "name": "General & Administrative: Finance",
+                "deactivated": False,
+            },
+        ]
+        sink = make_sink(ChargesSink, "charges", lookup_cache=cache)
+        resolved = sink._resolve_custom_fields(
+            [{"name": "Department", "value": " Finance "}]
+        )
+        assert resolved == [{"field_id": "field-1", "field_value_id": "val-finance"}]
+
+    def test_hierarchy_leaf_match_after_split_and_strip(self):
+        cache = deepcopy(LOOKUP_CACHE)
+        cache["fields"]["Department"]["values"] = [
+            {
+                "id": "val-ga-finance",
+                "name": "General & Administrative: Finance",
+                "deactivated": False,
+            },
+            {
+                "id": "val-sales",
+                "name": "Sales & Marketing: Sales : New Sales",
+                "deactivated": False,
+            },
+        ]
+        sink = make_sink(ChargesSink, "charges", lookup_cache=cache)
+        resolved = sink._resolve_custom_fields(
+            [
+                {"name": "Department", "value": "Finance"},
+                {"name": "Department", "value": " New Sales "},
+            ]
+        )
+        assert resolved == [
+            {"field_id": "field-1", "field_value_id": "val-ga-finance"},
+            {"field_id": "field-1", "field_value_id": "val-sales"},
+        ]
+
+    def test_multi_segment_incoming_matches_hierarchy_suffix(self):
+        cache = deepcopy(LOOKUP_CACHE)
+        cache["fields"]["Department"]["values"] = [
+            {
+                "id": "val-ga-admin",
+                "name": "General & Administrative: G&A: Administration",
+                "deactivated": False,
+            },
+            {
+                "id": "val-cx-admin",
+                "name": "Customer Experience: CX: Administration",
+                "deactivated": False,
+            },
+        ]
+        sink = make_sink(ChargesSink, "charges", lookup_cache=cache)
+        resolved = sink._resolve_custom_fields(
+            [{"name": "Department", "value": "G&A: Administration"}]
+        )
+        assert resolved == [{"field_id": "field-1", "field_value_id": "val-ga-admin"}]
+
+    def test_multi_match_hierarchy_leaf_raises(self):
+        cache = deepcopy(LOOKUP_CACHE)
+        cache["fields"]["Department"]["values"] = [
+            {
+                "id": "val-1",
+                "name": "General & Administrative: Finance",
+                "deactivated": False,
+            },
+            {
+                "id": "val-2",
+                "name": "Corporate: Finance",
+                "deactivated": False,
+            },
+        ]
+        sink = make_sink(ChargesSink, "charges", lookup_cache=cache)
+        sink.request_api = MagicMock()
+
+        with pytest.raises(ValueError, match="Multiple field values matched 'Finance'"):
+            sink._resolve_custom_fields(
+                [{"name": "Department", "value": "Finance"}]
+            )
+
+        sink.request_api.assert_not_called()
+
+    def test_unknown_value_still_skips_when_create_disabled(self, caplog):
+        cache = deepcopy(LOOKUP_CACHE)
+        cache["fields"]["Department"]["values"] = [
+            {
+                "id": "val-ga-finance",
+                "name": "General & Administrative: Finance",
+                "deactivated": False,
+            },
+        ]
+        sink = make_sink(ChargesSink, "charges", lookup_cache=cache)
+        sink.request_api = MagicMock()
+
+        with caplog.at_level("WARNING"):
+            resolved = sink._resolve_custom_fields(
+                [{"name": "Department", "value": "Human Resources"}]
+            )
+
+        assert resolved == []
+        sink.request_api.assert_not_called()
+        assert "Field value Human Resources for field Department not found" in caplog.text
+
+    def test_non_string_value_skips_when_create_disabled(self, caplog):
+        sink = make_sink(ChargesSink, "charges", lookup_cache=deepcopy(LOOKUP_CACHE))
+        sink.request_api = MagicMock()
+
+        with caplog.at_level("WARNING"):
+            resolved = sink._resolve_custom_fields(
+                [{"name": "Department", "value": 42}]
+            )
+
+        assert resolved == []
+        sink.request_api.assert_not_called()
+        assert "Field value 42 for field Department not found" in caplog.text
 
 
 class TestUpdateLookupCacheObjectList:
