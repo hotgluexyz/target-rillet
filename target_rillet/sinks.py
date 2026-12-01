@@ -205,6 +205,8 @@ class FallbackSink(RilletSink):
     lookup_subsidiary = True
     lookup_vendor = False
     supports_line_prepayments = False
+    supports_line_taxes = False
+    supports_lookup_accounts = False
 
     @property
     def name(self) -> str:
@@ -261,8 +263,19 @@ class FallbackSink(RilletSink):
             vendor_id = self._resolve_vendor(record)
             record["vendor_id"] = vendor_id
             record.pop("vendorName", None)
+        if self.supports_lookup_accounts:
+            for item in record.get(self.lines_field, []):
+                if not item.get("account_code"):
+                    item["account_code"] = self._resolve_account(item)
+                # clean payload if needed
+                item.pop("accountNumber", None)
+                item.pop("accountName", None)
+                item.pop("accountId", None)
         if self.supports_line_prepayments:
             record[self.lines_field] = self.process_prepaid_lines(record.get(self.lines_field))
+        if self.supports_line_taxes:
+            for item in record.get(self.lines_field, []):
+                item = self.map_line_taxes(item, record.get("currency"))
         return record
 
 
@@ -335,6 +348,9 @@ class ChargesSink(FallbackSink):
     allows_upserts = False
     lookup_vendor = True
     api_version = "4"
+    supports_lookup_accounts = True
+    lines_field = "items"
+    supports_line_prepayments = True
 
     relation_fields = [
         {
@@ -342,6 +358,7 @@ class ChargesSink(FallbackSink):
             "objectName": "vendors",
         },
     ]
+    
 
     def preprocess_record(self, record: dict, context: dict) -> dict:
         """Resolve line level accounts and custom fields to Rillet IDs."""
@@ -483,6 +500,9 @@ class ReimbursementsSink(FallbackSink):
     lookup_vendor = True
     supports_line_prepayments = True
     lines_field = "items"
+    supports_line_taxes = True
+    supports_lookup_accounts = True
+    api_version = "4"
 
     relation_fields = [
         {
