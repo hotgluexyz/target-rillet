@@ -281,6 +281,7 @@ class FallbackSink(RilletSink):
 
 class BankTransactionsSink(FallbackSink):
     name = "bank-transactions"
+    api_version = "4"
     relation_fields = [
         {
             "field": "bank_account_id",
@@ -470,6 +471,7 @@ class ReconcileTransactionsSink(FallbackSink):
         """
         # Synthetic snapshot key only — not part of the Rillet match body.
         record_id = record.pop("id", None)
+        record.pop("externalId", None)
 
         if self._failed_matched_record_for_external_id(record_id):
             self.logger.info(
