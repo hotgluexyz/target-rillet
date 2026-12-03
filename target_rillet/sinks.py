@@ -267,13 +267,12 @@ class FallbackSink(RilletSink):
 
     def _stash_record_exchange_rate(self, record: dict, exchange_rate) -> None:
         """Store the exchange_rate returned by Rillet on the target
-        for same-job bank txn conversion."""
+        for same-job bank txn conversion.
+        """
         if exchange_rate is None:
             return
         refs = record.get("external_references") or []
-        external_id = record.get("externalId")
-        if not external_id and refs and isinstance(refs[0], dict):
-            external_id = refs[0].get("id")
+        external_id = refs[0].get("id") if refs and isinstance(refs[0], dict) else None
         if not external_id:
             return
         rates = getattr(self._target, "_record_exchange_rates", None)
@@ -377,18 +376,14 @@ class ChargesSink(FallbackSink):
     def upsert_record(self, record: dict, context: dict):
         """Create a charge in Rillet, then upload any attachments."""
         attachments = record.pop("attachments", [])
-        # externalId may still be present; keep a copy for FX cache key
-        external_id = record.get("externalId")
         refs = record.get("external_references") or []
-        if not external_id and refs and isinstance(refs[0], dict):
-            external_id = refs[0].get("id")
 
         id, success, state_updates = super().upsert_record(record, context)
 
         if success and not state_updates.get("existing"):
             payload = getattr(self, "_last_upsert_response", None) or {}
             self._stash_record_exchange_rate(
-                {"externalId": external_id, "external_references": refs},
+                {"external_references": refs},
                 payload.get("exchange_rate"),
             )
 
@@ -502,18 +497,14 @@ class ReimbursementsSink(FallbackSink):
     def upsert_record(self, record: dict, context: dict):
         """Create a reimbursement in Rillet, then upload any attachments."""
         attachments = record.pop("attachments", [])
-        # externalId may still be present
-        external_id = record.get("externalId")
         refs = record.get("external_references") or []
-        if not external_id and refs and isinstance(refs[0], dict):
-            external_id = refs[0].get("id")
 
         id, success, state_updates = super().upsert_record(record, context)
 
         if success and not state_updates.get("existing"):
             payload = getattr(self, "_last_upsert_response", None) or {}
             self._stash_record_exchange_rate(
-                {"externalId": external_id, "external_references": refs},
+                {"external_references": refs},
                 payload.get("exchange_rate"),
             )
 
