@@ -434,7 +434,7 @@ class TestBankTransactionsSinkPreprocessRecord:
         sink = make_sink(
             BankTransactionsSink, "bank-transactions", lookup_cache=LOOKUP_CACHE
         )
-        sink._target._charge_exchange_rates = {
+        sink._target._record_exchange_rates = {
             "ext-fx": {
                 "base": "USD",
                 "target": "GBP",
@@ -499,7 +499,7 @@ class TestBankTransactionsSinkPreprocessRecord:
         sink = make_sink(
             BankTransactionsSink, "bank-transactions", lookup_cache=LOOKUP_CACHE
         )
-        sink._target._charge_exchange_rates = {
+        sink._target._record_exchange_rates = {
             "ext-fx": {
                 "base": "EUR",
                 "target": "CAD",
@@ -588,7 +588,45 @@ class TestChargesSinkExchangeRateCache:
 
         assert record_id == "ch-1"
         assert success is True
-        assert sink._target._charge_exchange_rates["navan-1"]["rate"] == "0.75"
+        assert sink._target._record_exchange_rates["navan-1"]["rate"] == "0.75"
+
+
+class TestReimbursementsSinkExchangeRateCache:
+    def test_upsert_stashes_exchange_rate_on_target(self, monkeypatch):
+        sink = make_sink(
+            ReimbursementsSink, "reimbursements", lookup_cache=LOOKUP_CACHE
+        )
+
+        class FakeResponse:
+            def json(self):
+                return {
+                    "id": "reimb-1",
+                    "exchange_rate": {
+                        "base": "USD",
+                        "target": "GBP",
+                        "rate": "0.75",
+                    },
+                }
+
+        monkeypatch.setattr(
+            sink,
+            "request_api",
+            lambda *args, **kwargs: FakeResponse(),
+        )
+
+        record_id, success, _ = sink.upsert_record(
+            {
+                "vendor_id": "vendor-1",
+                "subsidiary_id": "sub-uk",
+                "items": [],
+                "external_references": [{"type": "Navan-Hotglue", "id": "navan-reimb-1"}],
+            },
+            {},
+        )
+
+        assert record_id == "reimb-1"
+        assert success is True
+        assert sink._target._record_exchange_rates["navan-reimb-1"]["rate"] == "0.75"
 
 
 class TestChargesSinkPreprocessRecord:
