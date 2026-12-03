@@ -5,6 +5,7 @@ from typing import Optional, Type
 from unittest.mock import MagicMock
 
 import pytest
+from hotglue_etl_exceptions import InvalidPayloadError
 
 from target_rillet.client import RilletSink
 from target_rillet.sinks import (
@@ -1220,3 +1221,28 @@ class TestUpdateLookupCacheObjectList:
         )
         vendors = sink._lookup_cache["vendors"]
         assert [vendor["id"] for vendor in vendors] == ["vendor-1", "vendor-2"]
+
+
+class TestValidateResponse:
+    def test_problem_details_error_is_cleaned(self):
+        sink = make_sink(FallbackSink, "fallback")
+
+        class FakeResponse:
+            status_code = 409
+            text = ""
+
+            def json(self):
+                return {
+                    "type": "https://rillet.com/exception/cash_transaction_reconciled",
+                    "title": "CashTransactionReconciled",
+                    "status": 409,
+                    "detail": "Operation not allowed for reconciled cash transaction: abc",
+                }
+
+        with pytest.raises(InvalidPayloadError) as exc_info:
+            sink.validate_response(FakeResponse())
+
+        assert str(exc_info.value) == (
+            "Operation not allowed for reconciled cash transaction: abc"
+            " - See: https://rillet.com/exception/cash_transaction_reconciled"
+        )
