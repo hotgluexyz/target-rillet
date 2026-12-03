@@ -8,7 +8,7 @@ import requests
 from hotglue_singer_sdk.plugin_base import PluginBase
 from hotglue_singer_sdk.target_sdk.client import HotglueSink
 from hotglue_etl_exceptions import InvalidCredentialsError, InvalidPayloadError
-from hotglue_singer_sdk.exceptions import RetriableAPIError
+from hotglue_singer_sdk.exceptions import FatalAPIError, RetriableAPIError
 from target_rillet.attachment_helpers import resolve_attachment_filename_and_type
 
 
@@ -77,6 +77,11 @@ class RilletSink(HotglueSink):
             if "violations" in json_data and isinstance(json_data["violations"], list):
                 messages = [item.get("field") + ": " + item.get("message") for item in json_data["violations"]]
                 error_message = "\n".join(messages)
+            elif json_data.get("detail"):
+                # Problem details format: {"type": ..., "title": ..., "status": ..., "detail": ...}
+                error_message = json_data["detail"]
+                if json_data.get("type"):
+                    error_message = f"{error_message} - See: {json_data['type']}"
             else:
                 error_message = json_data["message"]
         except Exception:
@@ -91,6 +96,8 @@ class RilletSink(HotglueSink):
                 raise RetriableAPIError(self.get_error_message(response))
             self.logger.error("Invalid payload. Body sent: %s", response.request.body)
             raise InvalidPayloadError(self.get_error_message(response))
+        elif 400 <= response.status_code < 500 and response.status_code != 429:
+            raise FatalAPIError(self.get_error_message(response))
         super().validate_response(response)
     
     def get_paginated_response(self, endpoint: str, cfg: str = None) -> list:
