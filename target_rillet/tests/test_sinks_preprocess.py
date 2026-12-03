@@ -5,7 +5,7 @@ from typing import Optional, Type
 from unittest.mock import MagicMock
 
 import pytest
-from hotglue_singer_sdk.exceptions import FatalAPIError
+from hotglue_etl_exceptions import InvalidPayloadError
 
 from target_rillet.client import RilletSink
 from target_rillet.sinks import (
@@ -1201,7 +1201,7 @@ class TestValidateResponse:
                     "detail": "Operation not allowed for reconciled cash transaction: abc",
                 }
 
-        with pytest.raises(FatalAPIError) as exc_info:
+        with pytest.raises(InvalidPayloadError) as exc_info:
             sink.validate_response(FakeResponse())
 
         assert str(exc_info.value) == (

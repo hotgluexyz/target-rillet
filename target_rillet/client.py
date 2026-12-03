@@ -96,6 +96,8 @@ class RilletSink(HotglueSink):
                 raise RetriableAPIError(self.get_error_message(response))
             self.logger.error("Invalid payload. Body sent: %s", response.request.body)
             raise InvalidPayloadError(self.get_error_message(response))
+        elif response.status_code == 409:
+            raise InvalidPayloadError(self.get_error_message(response))
         elif 400 <= response.status_code < 500 and response.status_code != 429:
             raise FatalAPIError(self.get_error_message(response))
         super().validate_response(response)
