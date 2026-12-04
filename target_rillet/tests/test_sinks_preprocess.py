@@ -266,6 +266,42 @@ class TestBillsSinkPreprocessRecord:
             },
         ]
 
+    @pytest.mark.parametrize("existing_id", [None, "bill-9"])
+    def test_uploads_base64_attachments_only_to_new_bills(self, monkeypatch, existing_id):
+        sink = make_sink(BillsSink, "Bills", lookup_cache=LOOKUP_CACHE)
+        monkeypatch.setattr(
+            RilletSink, "upsert_record", lambda self, record, context: (existing_id or "bill-1", True, {})
+        )
+        uploads = []
+
+        def fake_post(url, files, headers):
+            uploads.append((url, files["file"]))
+            return MagicMock(status_code=204, ok=True)
+
+        monkeypatch.setattr("target_rillet.client.requests.post", fake_post)
+        monkeypatch.setattr(sink, "validate_response", lambda response: None)
+        # base64 content wins over a URL; the URL would serve a different file.
+        monkeypatch.setattr(
+            "target_rillet.client.requests.get",
+            lambda url: MagicMock(content=b"\x89PNG\r\n\x1a\n", headers={}),
+        )
+        record = {
+            "attachments": [
+                {"name": "INV-10482", "content": "JVBERi0xLjQK", "url": "https://files.test/x"}
+            ]
+        }
+        if existing_id:
+            record["id"] = existing_id
+
+        sink.upsert_record(record, {})
+
+        if existing_id:
+            assert uploads == []
+        else:
+            assert uploads == [
+                (f"{sink.get_base_url()}/bills/bill-1", ("INV-10482.pdf", b"%PDF-1.4\n", "application/pdf"))
+            ]
+
     def test_maps_impact_date(self):
         sink = make_sink(BillsSink, "Bills", lookup_cache=LOOKUP_CACHE)
         sink._lookup_cache["accounts_with_prepaid_account"] = set()
