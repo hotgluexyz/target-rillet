@@ -171,12 +171,14 @@ class BillsSink(RilletSink):
         return payload
 
     def upsert_record(self, record: dict, context: dict):
-        """Create or update a bill in Rillet, then upload any attachments."""
+        """Create or update a bill in Rillet, then upload attachments to new bills."""
         attachments = record.pop("attachments", [])
+        # Rillet cannot list a bill's documents, so re-uploading on updates would duplicate them.
+        is_new = not record.get("id")
         id, success, state_updates = super().upsert_record(record, context)
 
         try:
-            if id and attachments:
+            if id and attachments and is_new:
                 for index, attachment in enumerate(attachments):
                     self.post_attachment(id, attachment, index)
         except Exception as e:

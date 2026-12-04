@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 from typing import Dict, List, Optional
 
 import requests
@@ -409,14 +410,16 @@ class RilletSink(HotglueSink):
         return f"{record_id}_{index}"
 
     def post_attachment(self, record_id: str, attachment: dict, index: int) -> None:
-        """Download an attachment by URL and upload it to a Rillet entity."""
-        attachment_url = attachment.get("url")
-        if not attachment_url:
-            raise ValueError("Attachment URL is required")
-
-        resp = requests.get(attachment_url)
-        content = resp.content
-        content_type = (resp.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+        """Upload an attachment, given by URL or base64 content, to a Rillet entity."""
+        if attachment.get("content"):
+            content = base64.b64decode(attachment["content"])
+            content_type = ""
+        elif attachment.get("url"):
+            resp = requests.get(attachment["url"])
+            content = resp.content
+            content_type = (resp.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+        else:
+            raise ValueError("Attachment URL or content is required")
 
         att_name = self.get_attachment_name(record_id, attachment, index)
         filename, content_type = resolve_attachment_filename_and_type(
