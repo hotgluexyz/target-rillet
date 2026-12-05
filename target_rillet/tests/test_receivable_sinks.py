@@ -259,6 +259,10 @@ def test_mapped_ids_are_checked_against_rillet(rillet, change):
         snapshot(directory, stream, state)
     if change == "application_amount":
         snapshot(directory, "credit-memo-applications", state)
+        # The unchanged event resolves through the snapshot and is reused without writing.
+        writes.clear()
+        assert bookmark(sync(application()), "credit-memo-applications")["success"]
+        assert writes == []
         record = application(amount=usd("100.00"))
     else:
         snapshot(directory, "invoice_payments", state)
@@ -269,7 +273,10 @@ def test_mapped_ids_are_checked_against_rillet(rillet, change):
     # No retained state: only the snapshot maps the source event to its remote ID.
     replay = sync(record)
 
-    assert bookmark(replay, record[0])["success"] is False
+    result = bookmark(replay, record[0])
+    assert result["success"] is False
+    expected = "different amount or date" if change == "application_amount" else "failed in Rillet"
+    assert expected in str(result["error"])
     assert writes == []
 
 

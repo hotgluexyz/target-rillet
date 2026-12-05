@@ -329,8 +329,9 @@ reference, `invoice_reference` is required, even with a direct invoice UUID, for
 example `{ "type": "Hotglue", "id": "recurly:<invoice id>" }` (supply
 `credit_memo_reference` if the memo was mapped under a different identity).
 Rillet has no conditional update for application sets: two writers that read the
-same memo before either writes can drop each other's application. Run one import
-per Rillet organization at a time.
+same memo before either writes can drop each other's application. While an
+import runs, make sure nothing else writes credit memo applications in that Rillet
+organization: no other import, integration, or manual application.
 
 **`invoice_payments`** require `invoice_id`, `amount` (MonetaryAmount), `date`, and
 `account_code`, the GL code of the cash account that received the money. Rillet

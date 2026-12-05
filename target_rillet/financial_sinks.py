@@ -2,11 +2,13 @@
 
 import hashlib
 import json
+import os
 from copy import deepcopy
 from decimal import Decimal
 from uuid import NAMESPACE_URL, UUID, uuid5
 
 import hotglue_singer_sdk.target_sdk.target as sdk_target
+import pandas as pd
 
 from target_rillet.ar_sinks import ReferencedSink
 
@@ -612,7 +614,14 @@ class InvoicePaymentsSink(FinancialSink):
             for row in rows
             if row.get("id") and row.get("success") and row.get("externalId") != external_id
         }
-        snapshot = self._target.read_snapshot(f"{self.name}_{sdk_target.flow_id}")
+        name = f"{self.name}_{sdk_target.flow_id}"
+        csv_path = os.path.join(sdk_target.SNAPSHOT_DIR, f"{name}.snapshot.csv")
+        # Read source IDs literally: pandas defaults turn IDs such as "NA" into NaN.
+        snapshot = (
+            pd.read_csv(csv_path, dtype=str, keep_default_na=False)
+            if os.path.exists(csv_path)
+            else self._target.read_snapshot(name)
+        )
         if snapshot is not None:
             claimed |= {
                 str(remote)
