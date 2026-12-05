@@ -56,12 +56,12 @@ def rillet(monkeypatch, tmp_path):
         return response
 
     def request(method, url, params=None, json=None, headers=None, **kwargs):
-        parts = url.removeprefix(BASE).split("/")
+        parts = url[len(BASE):].split("/")
         collection = parts[0]
         if parts[-1] == "payments":
             if method == "GET":
                 return respond(200, {"payments": deepcopy(payments.get(parts[1], []))})
-            writes.append((method, url.removeprefix(BASE), deepcopy(json)))
+            writes.append((method, url[len(BASE):], deepcopy(json)))
             payment = {
                 **deepcopy(json),
                 "id": f"payment-{len(writes)}",
@@ -79,7 +79,7 @@ def rillet(monkeypatch, tmp_path):
             return respond(
                 200, {collection.replace("-", "_"): deepcopy(list(rows.values())), "pagination": {}}
             )
-        writes.append((method, url.removeprefix(BASE), deepcopy(json)))
+        writes.append((method, url[len(BASE):], deepcopy(json)))
         if parts[-1] == "applications":
             memo = rows[parts[1]]
             current = {a["invoice_id"]: a["id"] for a in memo["applications"]}
@@ -104,7 +104,7 @@ def rillet(monkeypatch, tmp_path):
         return respond(200, deepcopy(data))
 
     monkeypatch.setattr(requests, "request", request)
-    return remote, payments, writes
+    return remote, payments, writes, tmp_path
 
 
 def documents():
@@ -173,7 +173,7 @@ def payment(**fields):
 
 
 def test_credit_application_and_payment_create_then_replay_without_state(rillet):
-    remote, payments, writes = rillet
+    remote, payments, writes, _ = rillet
     state = sync(*documents())
     memo_id = bookmark(state, "credit-memos")["id"]
     invoice_id = bookmark(state, "invoices")["id"]
@@ -231,7 +231,7 @@ def test_credit_application_and_payment_create_then_replay_without_state(rillet)
     ],
 )
 def test_conflicting_or_unresolved_children_fail_without_writing(rillet, record):
-    _, _, writes = rillet
+    _, _, writes, _ = rillet
     state = sync(*documents(), application())
     writes.clear()
     stream, data = record
@@ -242,3 +242,45 @@ def test_conflicting_or_unresolved_children_fail_without_writing(rillet, record)
 
     assert bookmark(state, stream)["success"] is False
     assert [w for w in writes if w[0] == "POST"] == []
+
+
+def snapshot(directory, stream, state):
+    (directory / f"{stream}_demo.snapshot.csv").write_text(
+        "InputId,RemoteId\n"
+        + "".join(f"{row['externalId']},{row['id']}\n" for row in state["bookmarks"][stream])
+    )
+
+
+@pytest.mark.parametrize("change", ["application_amount", "failed_payment"])
+def test_mapped_ids_are_checked_against_rillet(rillet, change):
+    remote, payments, writes, directory = rillet
+    state = sync(*documents(), application(), payment())
+    for stream in ("customers", "products", "invoices", "credit-memos"):
+        snapshot(directory, stream, state)
+    if change == "application_amount":
+        snapshot(directory, "credit-memo-applications", state)
+        record = application(amount=usd("100.00"))
+    else:
+        snapshot(directory, "invoice_payments", state)
+        payments[bookmark(state, "invoices")["id"]][0]["status"] = "FAILED"
+        record = payment()
+    writes.clear()
+
+    # No retained state: only the snapshot maps the source event to its remote ID.
+    replay = sync(record)
+
+    assert bookmark(replay, record[0])["success"] is False
+    assert writes == []
+
+
+def test_distinct_receipts_with_identical_details_each_post(rillet):
+    _, payments, _, _ = rillet
+    state = sync(*documents(), payment(amount=usd(500)))
+    second = payment(amount=usd(500))[1]
+    second.update(source("transaction-2"))
+    state = sync(("invoice_payments", second), state=state)
+
+    invoice_id = bookmark(state, "invoices")["id"]
+    assert len(payments[invoice_id]) == 2
+    first, second = state["bookmarks"]["invoice_payments"]
+    assert first["id"] != second["id"]

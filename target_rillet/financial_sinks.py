@@ -6,6 +6,8 @@ from copy import deepcopy
 from decimal import Decimal
 from uuid import NAMESPACE_URL, UUID, uuid5
 
+import hotglue_singer_sdk.target_sdk.target as sdk_target
+
 from target_rillet.ar_sinks import ReferencedSink
 
 
@@ -419,6 +421,14 @@ def monetary_amount(value):
     return {"amount": format(Decimal(str(value["amount"])), "f"), "currency": value["currency"]}
 
 
+def invoice_reference(record):
+    """Invoices keep only Rillet's built-in reference, so the typed one is always required."""
+    reference = record["invoice_reference"]
+    if not isinstance(reference, dict) or not reference.get("type") or not reference.get("id"):
+        raise ValueError("invoice_reference must be a typed reference with type and id")
+    return reference
+
+
 def same_amount(left, right):
     return Decimal(str(left["amount"])) == Decimal(str(right["amount"])) and left.get(
         "currency"
@@ -472,7 +482,13 @@ class CreditMemoApplicationsSink(FinancialSink):
     """
 
     name = "credit-memo-applications"
-    required_fields = ("credit_memo_id", "invoice_id", "amount", "application_date")
+    required_fields = (
+        "credit_memo_id",
+        "invoice_id",
+        "invoice_reference",
+        "amount",
+        "application_date",
+    )
 
     def preprocess_record(self, record, context):
         identity = self.source_identity(record)
@@ -489,7 +505,7 @@ class CreditMemoApplicationsSink(FinancialSink):
                 "invoices",
                 record["invoice_id"],
                 identity["type"],
-                record.get("invoice_reference"),
+                invoice_reference(record),
             ),
             "amount": monetary_amount(record["amount"]),
             "application_date": record["application_date"],
@@ -508,6 +524,13 @@ class CreditMemoApplicationsSink(FinancialSink):
                 raise ValueError(
                     f"Credit memo application {record['id']} is no longer on this memo and "
                     "invoice in Rillet; reconcile before retrying"
+                )
+            if not same_amount(match["amount"], record["amount"]) or (
+                match["application_date"] != record["application_date"]
+            ):
+                raise ValueError(
+                    f"Credit memo application {record['id']} has a different amount or date "
+                    "in Rillet; reconcile before retrying"
                 )
             return match["id"], True, {"existing": True}
         for application in applications:
@@ -559,7 +582,7 @@ class InvoicePaymentsSink(FinancialSink):
     """
 
     name = "invoice_payments"
-    required_fields = ("invoice_id", "amount", "date", "account_code")
+    required_fields = ("invoice_id", "invoice_reference", "amount", "date", "account_code")
 
     def preprocess_record(self, record, context):
         identity = self.source_identity(record)
@@ -570,7 +593,7 @@ class InvoicePaymentsSink(FinancialSink):
                 "invoices",
                 record["invoice_id"],
                 identity["type"],
-                record.get("invoice_reference"),
+                invoice_reference(record),
             ),
             "amount": monetary_amount(record["amount"]),
             "date": record["date"],
@@ -580,19 +603,45 @@ class InvoicePaymentsSink(FinancialSink):
             payload["id"] = record["id"]
         return payload
 
+    def claimed_payment_ids(self, external_id):
+        """Remote payment IDs already recorded for a different source receipt."""
+        rows = list(self._target._latest_state.get("bookmarks", {}).get(self.name, []))
+        rows += (self.get_previous_state() or {}).get("bookmarks", {}).get(self.name, [])
+        claimed = {
+            row["id"]
+            for row in rows
+            if row.get("id") and row.get("success") and row.get("externalId") != external_id
+        }
+        snapshot = self._target.read_snapshot(f"{self.name}_{sdk_target.flow_id}")
+        if snapshot is not None:
+            claimed |= {
+                str(remote)
+                for source, remote in zip(snapshot["InputId"], snapshot["RemoteId"])
+                if str(source) != external_id
+            }
+        return claimed
+
     def upsert_record(self, record, context):
         endpoint = f"/invoices/{record['invoice_id']}/payments"
         payments = self.request_api("GET", endpoint=endpoint).json().get("payments") or []
         if record.get("id"):
-            if not any(p["id"] == record["id"] for p in payments):
+            match = next((p for p in payments if p["id"] == record["id"]), None)
+            if not match:
                 raise ValueError(
                     f"Invoice payment {record['id']} is no longer on this invoice in Rillet; "
                     "reconcile before retrying"
                 )
+            if match.get("status") == "FAILED":
+                raise ValueError(
+                    f"Invoice payment {record['id']} failed in Rillet; reconcile it before "
+                    "recording this receipt again"
+                )
             return record["id"], True, {"existing": True}
+        claimed = self.claimed_payment_ids(record["externalId"])
         for payment in payments:
             if (
-                payment.get("status") != "FAILED"
+                payment["id"] not in claimed
+                and payment.get("status") != "FAILED"
                 and same_amount(payment["amount"], record["amount"])
                 and payment.get("date") == record["date"]
                 and str(payment.get("account_code")) == record["account_code"]

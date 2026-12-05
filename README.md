@@ -323,23 +323,33 @@ the memo's whole application set, so the sink reads the memo and resends its
 existing applications with this one added. An application already on the memo for
 the same invoice, amount, and date is reported as existing; one with a different
 amount or date fails rather than being overwritten. The remote ID is the
-application ID. Because invoices keep only the built-in reference, supply
-`invoice_reference`, for example `{ "type": "Hotglue", "id": "recurly:<invoice id>" }`
-(and `credit_memo_reference` if the memo was mapped under a different identity).
+application ID; a mapped (state/snapshot) application ID must still match the
+invoice, amount, and date in Rillet. Because invoices keep only the built-in
+reference, `invoice_reference` is required, even with a direct invoice UUID, for
+example `{ "type": "Hotglue", "id": "recurly:<invoice id>" }` (supply
+`credit_memo_reference` if the memo was mapped under a different identity).
+Rillet has no conditional update for application sets: two writers that read the
+same memo before either writes can drop each other's application. Run one import
+per Rillet organization at a time.
 
 **`invoice_payments`** require `invoice_id`, `amount` (MonetaryAmount), `date`, and
 `account_code`, the GL code of the cash account that received the money. Rillet
 resolves the code to a cash account and rejects a code shared by several bank
-accounts; the sink reports that as a mapping error. Supply `invoice_reference` as
-above. Rillet payments carry no external references: after lost state or a lost
-response, a non-failed payment already on the invoice with the same amount, date,
-and account code is reported as existing instead of posting again. Two genuinely
-separate payments with identical amount, date, and account on one invoice
-therefore collapse into one; writes are never retried automatically.
+accounts; the sink reports that as a mapping error. `invoice_reference` is
+required as above. Rillet payments carry no external references: after lost state
+or a lost response, a non-failed payment already on the invoice with the same
+amount, date, and account code is reported as existing instead of posting again.
+Payment IDs already recorded for a different source receipt (same-job bookmarks,
+prior target state, or snapshots) are never reused, so distinct identical receipts
+each post. With all state and snapshots lost, such a match is a reconciliation
+decision, not proof. A mapped payment that is missing or `FAILED` in Rillet fails
+the record for review rather than posting a replacement. Writes are never retried
+automatically.
 
 Local Singer-path tests cover create, merge with another integration's
-application, replay without state, conflicting applications, and unresolved
-invoices. A live sandbox run with Recurly records created two invoices, a USD 250
+application, replay without state, conflicting applications, unresolved invoices,
+missing `invoice_reference`, snapshot-mapped IDs whose amount changed or whose
+payment failed, and distinct receipts with identical details. A live sandbox run with Recurly records created two invoices, a USD 250
 credit memo applied to one of them (status `PARTIALLY_CREDITED`, USD 1,750 due), and
 a USD 150.01 payment on the other (`PARTIALLY_PAID`). Replaying the same input
 with no state or snapshots reused every remote ID and posted nothing; an unsynced
