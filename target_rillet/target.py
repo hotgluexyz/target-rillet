@@ -5,7 +5,14 @@ from hotglue_singer_sdk.target_sdk.target import TargetHotglue
 from typing import Type
 from hotglue_singer_sdk.sinks import Sink
 from target_rillet.ar_sinks import CustomersSink, ProductsSink
-from target_rillet.financial_sinks import ContractsSink, ContractAmendmentsSink, InvoicesSink
+from target_rillet.financial_sinks import (
+    ContractAmendmentsSink,
+    ContractsSink,
+    CreditMemoApplicationsSink,
+    CreditMemosSink,
+    InvoicePaymentsSink,
+    InvoicesSink,
+)
 from target_rillet.sinks import (
     JournalsSink,
     FallbackSink,
@@ -63,6 +70,9 @@ class TargetRillet(TargetHotglue):
         ContractsSink,
         ContractAmendmentsSink,
         InvoicesSink,
+        CreditMemosSink,
+        CreditMemoApplicationsSink,
+        InvoicePaymentsSink,
         JournalsSink,
         BillsSink,
         ChargesSink,

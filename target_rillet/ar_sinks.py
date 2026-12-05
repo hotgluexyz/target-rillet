@@ -8,7 +8,16 @@ from target_rillet.client import RilletSink
 class ReferencedSink(RilletSink):
     """Match AR resources by typed source identity, never by display name."""
 
-    allows_externalid = ("customers", "products", "contracts", "contract-amendments", "invoices")
+    allows_externalid = (
+        "customers",
+        "products",
+        "contracts",
+        "contract-amendments",
+        "invoices",
+        "credit-memos",
+        "credit-memo-applications",
+        "invoice_payments",
+    )
 
     @property
     def api_version(self):
@@ -41,15 +50,15 @@ class ReferencedSink(RilletSink):
                 )
         else:
             params = {"limit": 100}
-            # Contracts do not expose external-reference list filters in v4.
-            if collection != "contracts":
+            # Contracts and credit memos do not expose external-reference list filters in v4.
+            if collection not in ("contracts", "credit-memos"):
                 params["external_reference_id"] = source_id
                 if collection != "products":
                     params["external_reference_type"] = identity["type"]
             matches = []
             while True:
                 page = self.request_api("GET", endpoint=endpoint, params=params).json()
-                for item in page[collection]:
+                for item in page[collection.replace("-", "_")]:
                     if any(
                         ref.get("id") == source_id and ref.get("type") == identity["type"]
                         for ref in item.get("external_references", [])

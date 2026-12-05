@@ -10,6 +10,7 @@ This target allows you to sync data to Rillet via their REST API. It currently s
 - **Bank accounts** - Create cash/bank accounts; reuse existing matches by GL mapping
 - **Customers / products** - Create/update via API v4 with typed external-reference matching
 - **Contracts / contract amendments / invoices** - Externally billed AR documents via API v4
+- **Credit memos / credit memo applications / invoice payments** - Customer credits applied to invoices and cash receipts via API v4
 
 ## Installation
 
@@ -132,8 +133,8 @@ are retrieved and validated. The target does not match relationships by names.
 identity lookup follows every list page and verifies explicit/snapshot IDs. An
 existing document is reported as `existing`, even if incoming amounts changed;
 it is never silently PUT. Customer/subsidiary conflicts fail. Use the explicit
-amendment stream for contract changes. Invoice replacement/update, payments,
-credits, and sending are outside these sinks' current contract.
+amendment stream for contract changes. Invoice replacement/update and sending are outside these sinks' current contract;
+credits and payments use the sinks below.
 
 #### Contracts
 
@@ -298,6 +299,51 @@ demo contract and two demo invoices, and all 1,272 pre-existing inventory rows
 were unchanged. No Nue writes, sends, or payment actions were performed. The
 end-to-end Nue ETL remains unvalidated; the native remaining-value/date-extension
 mapping is now proven for this sandbox fixture, not all amendment scenarios.
+
+### Credits and payments (`credit-memos`, `credit-memo-applications`, `invoice_payments`)
+
+These API v4 sinks follow the financial-document rules above: native request
+fields plus `externalId` and exactly one matching typed `external_references`
+entry, parents resolved through same-job bookmarks or snapshots (a failed parent
+blocks the child), and existing records reused, never replaced. Send them after
+customers, products, and invoices: credit memos, then applications, then payments.
+
+**`credit-memos`** require `customer_id`, `credit_memo_date`, and nonempty `items`.
+Each item requires `description` and `price: { product_id, quantity,
+amount_per_unit }`, where `product_id` may be a source ID and `amount_per_unit` is a
+MonetaryAmount (numbers are converted to decimal strings). Optional fields:
+`credit_memo_number`, `subsidiary_id`, `exchange_rate`, and item `revenue`,
+`tax_rate`, `fields`, or `customFields`. Credit memos keep the custom source
+reference (for example `recurly`), so that reference identifies them; Rillet
+rejects the built-in `HOTGLUE` type on credit memos. There is no billing `scope`.
+
+**`credit-memo-applications`** require `credit_memo_id`, `invoice_id`, `amount`
+(MonetaryAmount), and `application_date`. Rillet's applications endpoint replaces
+the memo's whole application set, so the sink reads the memo and resends its
+existing applications with this one added. An application already on the memo for
+the same invoice, amount, and date is reported as existing; one with a different
+amount or date fails rather than being overwritten. The remote ID is the
+application ID. Because invoices keep only the built-in reference, supply
+`invoice_reference`, for example `{ "type": "Hotglue", "id": "recurly:<invoice id>" }`
+(and `credit_memo_reference` if the memo was mapped under a different identity).
+
+**`invoice_payments`** require `invoice_id`, `amount` (MonetaryAmount), `date`, and
+`account_code`, the GL code of the cash account that received the money. Rillet
+resolves the code to a cash account and rejects a code shared by several bank
+accounts; the sink reports that as a mapping error. Supply `invoice_reference` as
+above. Rillet payments carry no external references: after lost state or a lost
+response, a non-failed payment already on the invoice with the same amount, date,
+and account code is reported as existing instead of posting again. Two genuinely
+separate payments with identical amount, date, and account on one invoice
+therefore collapse into one; writes are never retried automatically.
+
+Local Singer-path tests cover create, merge with another integration's
+application, replay without state, conflicting applications, and unresolved
+invoices. A live sandbox run with Recurly records created two invoices, a USD 250
+credit memo applied to one of them (status `PARTIALLY_CREDITED`, USD 1,750 due), and
+a USD 150.01 payment on the other (`PARTIALLY_PAID`). Replaying the same input
+with no state or snapshots reused every remote ID and posted nothing; an unsynced
+invoice and a shared cash account code each failed without writing.
 
 ### Journals
 

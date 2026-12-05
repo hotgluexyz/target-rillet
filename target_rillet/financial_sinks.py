@@ -3,6 +3,7 @@
 import hashlib
 import json
 from copy import deepcopy
+from decimal import Decimal
 from uuid import NAMESPACE_URL, UUID, uuid5
 
 from target_rillet.ar_sinks import ReferencedSink
@@ -410,3 +411,204 @@ class InvoicesSink(FinancialSink):
                 record.get("contract_reference"),
             )
         return payload
+
+
+def monetary_amount(value):
+    """Normalize a MonetaryAmount; Rillet expects the amount as a decimal string."""
+    FinancialSink.require(value, ("amount", "currency"))
+    return {"amount": format(Decimal(str(value["amount"])), "f"), "currency": value["currency"]}
+
+
+def same_amount(left, right):
+    return Decimal(str(left["amount"])) == Decimal(str(right["amount"])) and left.get(
+        "currency"
+    ) == right.get("currency")
+
+
+class CreditMemosSink(FinancialSink):
+    """Customer credit memos, reused (never replaced) when their source reference exists.
+
+    Rillet keeps custom reference types on credit memos and rejects the built-in
+    HOTGLUE type, so the source identity alone is used for reconciliation.
+    """
+
+    name = "credit-memos"
+    endpoint = "/credit-memos"
+    required_fields = ("customer_id", "credit_memo_date", "items")
+    payload_fields = (
+        "customer_id",
+        "subsidiary_id",
+        "credit_memo_date",
+        "credit_memo_number",
+        "items",
+        "external_references",
+        "exchange_rate",
+    )
+
+    def preprocess_record(self, record, context):
+        payload = super().preprocess_record(record, context)
+        if not payload["items"]:
+            raise ValueError("A credit memo requires at least one item")
+        source_type = self.source_identity(record)["type"]
+        for item in payload["items"]:
+            self.require(item, ("description", "price"))
+            price = item["price"]
+            self.require(price, ("product_id", "quantity", "amount_per_unit"))
+            price["amount_per_unit"] = monetary_amount(price["amount_per_unit"])
+            price["product_id"] = self.resolve_parent(
+                "products", price["product_id"], source_type
+            )
+            if "customFields" in item:
+                item["fields"] = self._resolve_custom_fields(item.pop("customFields"))
+        return payload
+
+
+class CreditMemoApplicationsSink(FinancialSink):
+    """Apply a credit memo to an invoice.
+
+    Rillet's applications endpoint replaces the memo's whole application set, so the
+    current set is read and resent with this application added. The remote ID is the
+    application ID.
+    """
+
+    name = "credit-memo-applications"
+    required_fields = ("credit_memo_id", "invoice_id", "amount", "application_date")
+
+    def preprocess_record(self, record, context):
+        identity = self.source_identity(record)
+        self.require(record, self.required_fields)
+        payload = {
+            "externalId": record["externalId"],
+            "credit_memo_id": self.resolve_parent(
+                "credit-memos",
+                record["credit_memo_id"],
+                identity["type"],
+                record.get("credit_memo_reference"),
+            ),
+            "invoice_id": self.resolve_parent(
+                "invoices",
+                record["invoice_id"],
+                identity["type"],
+                record.get("invoice_reference"),
+            ),
+            "amount": monetary_amount(record["amount"]),
+            "application_date": record["application_date"],
+        }
+        if record.get("id"):
+            payload["id"] = record["id"]
+        return payload
+
+    def upsert_record(self, record, context):
+        memo_id = record["credit_memo_id"]
+        memo = self.request_api("GET", endpoint=f"/credit-memos/{memo_id}").json()
+        applications = memo.get("applications") or []
+        if record.get("id"):
+            match = next((a for a in applications if a["id"] == record["id"]), None)
+            if not match or match["invoice_id"] != record["invoice_id"]:
+                raise ValueError(
+                    f"Credit memo application {record['id']} is no longer on this memo and "
+                    "invoice in Rillet; reconcile before retrying"
+                )
+            return match["id"], True, {"existing": True}
+        for application in applications:
+            if application["invoice_id"] != record["invoice_id"]:
+                continue
+            if same_amount(application["amount"], record["amount"]) and (
+                application["application_date"] == record["application_date"]
+            ):
+                return application["id"], True, {"existing": True}
+            raise ValueError(
+                "Credit memo already has a different application to this invoice; "
+                "reconcile in Rillet before retrying"
+            )
+        desired = [
+            {
+                "invoice_id": a["invoice_id"],
+                "amount": a["amount"],
+                "application_date": a["application_date"],
+            }
+            for a in applications
+        ] + [
+            {
+                "invoice_id": record["invoice_id"],
+                "amount": record["amount"],
+                "application_date": record["application_date"],
+            }
+        ]
+        response = self.request_api(
+            "POST",
+            endpoint=f"/credit-memos/{memo_id}/applications",
+            request_data={"applications": desired},
+        )
+        created = [
+            a
+            for a in response.json().get("applications") or []
+            if a["invoice_id"] == record["invoice_id"]
+        ]
+        if len(created) != 1:
+            raise ValueError("Rillet response did not include the new credit memo application")
+        return created[0]["id"], True, {}
+
+
+class InvoicePaymentsSink(FinancialSink):
+    """Record a cash receipt against an invoice.
+
+    Rillet payments carry no external references. A payment already on the invoice
+    with the same amount, date, and cash account code is reused instead of posting a
+    duplicate after lost state or a lost response.
+    """
+
+    name = "invoice_payments"
+    required_fields = ("invoice_id", "amount", "date", "account_code")
+
+    def preprocess_record(self, record, context):
+        identity = self.source_identity(record)
+        self.require(record, self.required_fields)
+        payload = {
+            "externalId": record["externalId"],
+            "invoice_id": self.resolve_parent(
+                "invoices",
+                record["invoice_id"],
+                identity["type"],
+                record.get("invoice_reference"),
+            ),
+            "amount": monetary_amount(record["amount"]),
+            "date": record["date"],
+            "account_code": str(record["account_code"]),
+        }
+        if record.get("id"):
+            payload["id"] = record["id"]
+        return payload
+
+    def upsert_record(self, record, context):
+        endpoint = f"/invoices/{record['invoice_id']}/payments"
+        payments = self.request_api("GET", endpoint=endpoint).json().get("payments") or []
+        if record.get("id"):
+            if not any(p["id"] == record["id"] for p in payments):
+                raise ValueError(
+                    f"Invoice payment {record['id']} is no longer on this invoice in Rillet; "
+                    "reconcile before retrying"
+                )
+            return record["id"], True, {"existing": True}
+        for payment in payments:
+            if (
+                payment.get("status") != "FAILED"
+                and same_amount(payment["amount"], record["amount"])
+                and payment.get("date") == record["date"]
+                and str(payment.get("account_code")) == record["account_code"]
+            ):
+                return payment["id"], True, {"existing": True}
+        try:
+            response = self.request_api(
+                "POST",
+                endpoint=endpoint,
+                request_data={key: record[key] for key in ("amount", "date", "account_code")},
+            )
+        except Exception as error:
+            if "Multiple cash accounts" in str(error):
+                raise ValueError(
+                    f"account_code {record['account_code']} maps to more than one Rillet cash "
+                    "account; map payments to a code used by exactly one bank account"
+                ) from error
+            raise
+        return self.write_result(response), True, {}
