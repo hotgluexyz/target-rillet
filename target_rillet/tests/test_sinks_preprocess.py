@@ -5,6 +5,7 @@ from typing import Optional, Type
 from unittest.mock import MagicMock
 
 import pytest
+from hotglue_etl_exceptions import InvalidPayloadError
 
 from target_rillet.client import RilletSink
 from target_rillet.sinks import (
@@ -426,9 +427,207 @@ class TestBankTransactionsSinkPreprocessRecord:
         )
 
         assert record_id is None
-        assert success is True
-        assert state_updates == {"existing": True}
+        assert success is False
+        assert state_updates == {}
         assert called == []
+
+    def test_upsert_converts_net_amount_when_flagged(self, monkeypatch):
+        sink = make_sink(
+            BankTransactionsSink, "bank-transactions", lookup_cache=LOOKUP_CACHE
+        )
+        sink._target._record_exchange_rates = {
+            "ext-fx": {
+                "base": "USD",
+                "target": "GBP",
+                "rate": "0.75",
+                "date": "2026-09-24",
+            }
+        }
+        captured = {}
+
+        def fake_upsert(self, record, context):
+            captured["record"] = record
+            return "bt-1", True, {}
+
+        monkeypatch.setattr(FallbackSink, "upsert_record", fake_upsert)
+
+        record_id, success, _ = sink.upsert_record(
+            {
+                "bank_account_id": "ba-gbp",
+                "process_transaction_exchange_rate": True,
+                "net_amount": {"amount": -100.0, "currency": "USD"},
+                "external_references": [{"type": "Navan-Hotglue", "id": "ext-fx"}],
+            },
+            {},
+        )
+
+        assert record_id == "bt-1"
+        assert success is True
+        assert captured["record"]["net_amount"] == {
+            "amount": -75.0,
+            "currency": "GBP",
+        }
+        assert "process_transaction_exchange_rate" not in captured["record"]
+
+    def test_upsert_fails_when_exchange_rate_missing(self, monkeypatch):
+        sink = make_sink(
+            BankTransactionsSink, "bank-transactions", lookup_cache=LOOKUP_CACHE
+        )
+        called = []
+
+        def fail_if_called(*args, **kwargs):
+            called.append(True)
+            raise AssertionError("should not POST bank-transaction")
+
+        monkeypatch.setattr(FallbackSink, "upsert_record", fail_if_called)
+
+        with pytest.raises(ValueError, match="requires exchange rate conversion"):
+            sink.upsert_record(
+                {
+                    "bank_account_id": "ba-gbp",
+                    "process_transaction_exchange_rate": True,
+                    "net_amount": {"amount": -100.0, "currency": "USD"},
+                    "external_references": [
+                        {"type": "Navan-Hotglue", "id": "ext-no-rate"}
+                    ],
+                },
+                {},
+            )
+
+        assert called == []
+
+    def test_upsert_fails_when_exchange_rate_pair_unsupported(self, monkeypatch):
+        sink = make_sink(
+            BankTransactionsSink, "bank-transactions", lookup_cache=LOOKUP_CACHE
+        )
+        sink._target._record_exchange_rates = {
+            "ext-fx": {
+                "base": "EUR",
+                "target": "CAD",
+                "rate": "1.5",
+                "date": "2026-09-24",
+            }
+        }
+        called = []
+
+        def fail_if_called(*args, **kwargs):
+            called.append(True)
+            raise AssertionError("should not POST bank-transaction")
+
+        monkeypatch.setattr(FallbackSink, "upsert_record", fail_if_called)
+
+        with pytest.raises(ValueError, match="does not match"):
+            sink.upsert_record(
+                {
+                    "bank_account_id": "ba-gbp",
+                    "process_transaction_exchange_rate": True,
+                    "net_amount": {"amount": -100.0, "currency": "USD"},
+                    "external_references": [{"type": "Navan-Hotglue", "id": "ext-fx"}],
+                },
+                {},
+            )
+
+        assert called == []
+
+    def test_upsert_unflagged_is_noop(self, monkeypatch):
+        sink = make_sink(
+            BankTransactionsSink, "bank-transactions", lookup_cache=LOOKUP_CACHE
+        )
+        captured = {}
+
+        def fake_upsert(self, record, context):
+            captured["record"] = record
+            return "bt-1", True, {}
+
+        monkeypatch.setattr(FallbackSink, "upsert_record", fake_upsert)
+
+        sink.upsert_record(
+            {
+                "bank_account_id": "ba-usd",
+                "net_amount": {"amount": -50.0, "currency": "USD"},
+                "external_references": [{"type": "Navan-Hotglue", "id": "ext-same"}],
+            },
+            {},
+        )
+
+        assert captured["record"]["net_amount"] == {
+            "amount": -50.0,
+            "currency": "USD",
+        }
+
+
+class TestChargesSinkExchangeRateCache:
+    def test_upsert_stashes_exchange_rate_on_target(self, monkeypatch):
+        sink = make_sink(ChargesSink, "charges", lookup_cache=LOOKUP_CACHE)
+
+        class FakeResponse:
+            def json(self):
+                return {
+                    "id": "ch-1",
+                    "exchange_rate": {
+                        "base": "USD",
+                        "target": "GBP",
+                        "rate": "0.75",
+                    },
+                }
+
+        monkeypatch.setattr(
+            sink,
+            "request_api",
+            lambda *args, **kwargs: FakeResponse(),
+        )
+
+        record_id, success, _ = sink.upsert_record(
+            {
+                "vendor_id": "vendor-1",
+                "subsidiary_id": "sub-uk",
+                "items": [],
+                "external_references": [{"type": "Navan-Hotglue", "id": "navan-1"}],
+            },
+            {},
+        )
+
+        assert record_id == "ch-1"
+        assert success is True
+        assert sink._target._record_exchange_rates["navan-1"]["rate"] == "0.75"
+
+
+class TestReimbursementsSinkExchangeRateCache:
+    def test_upsert_stashes_exchange_rate_on_target(self, monkeypatch):
+        sink = make_sink(
+            ReimbursementsSink, "reimbursements", lookup_cache=LOOKUP_CACHE
+        )
+
+        class FakeResponse:
+            def json(self):
+                return {
+                    "id": "reimb-1",
+                    "exchange_rate": {
+                        "base": "USD",
+                        "target": "GBP",
+                        "rate": "0.75",
+                    },
+                }
+
+        monkeypatch.setattr(
+            sink,
+            "request_api",
+            lambda *args, **kwargs: FakeResponse(),
+        )
+
+        record_id, success, _ = sink.upsert_record(
+            {
+                "vendor_id": "vendor-1",
+                "subsidiary_id": "sub-uk",
+                "items": [],
+                "external_references": [{"type": "Navan-Hotglue", "id": "navan-reimb-1"}],
+            },
+            {},
+        )
+
+        assert record_id == "reimb-1"
+        assert success is True
+        assert sink._target._record_exchange_rates["navan-reimb-1"]["rate"] == "0.75"
 
 
 class TestChargesSinkPreprocessRecord:
@@ -1022,3 +1221,28 @@ class TestUpdateLookupCacheObjectList:
         )
         vendors = sink._lookup_cache["vendors"]
         assert [vendor["id"] for vendor in vendors] == ["vendor-1", "vendor-2"]
+
+
+class TestValidateResponse:
+    def test_problem_details_error_is_cleaned(self):
+        sink = make_sink(FallbackSink, "fallback")
+
+        class FakeResponse:
+            status_code = 409
+            text = ""
+
+            def json(self):
+                return {
+                    "type": "https://rillet.com/exception/cash_transaction_reconciled",
+                    "title": "CashTransactionReconciled",
+                    "status": 409,
+                    "detail": "Operation not allowed for reconciled cash transaction: abc",
+                }
+
+        with pytest.raises(InvalidPayloadError) as exc_info:
+            sink.validate_response(FakeResponse())
+
+        assert str(exc_info.value) == (
+            "Operation not allowed for reconciled cash transaction: abc"
+            " - See: https://rillet.com/exception/cash_transaction_reconciled"
+        )

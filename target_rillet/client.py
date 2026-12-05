@@ -10,7 +10,7 @@ from typing import Dict, List, Optional
 
 import requests
 from hotglue_etl_exceptions import InvalidCredentialsError, InvalidPayloadError
-from hotglue_singer_sdk.exceptions import RetriableAPIError
+from hotglue_singer_sdk.exceptions import FatalAPIError, RetriableAPIError
 from hotglue_singer_sdk.plugin_base import PluginBase
 from hotglue_singer_sdk.target_sdk.client import HotglueSink
 
@@ -102,6 +102,11 @@ class RilletSink(HotglueSink):
             if "violations" in json_data and isinstance(json_data["violations"], list):
                 messages = [item.get("field") + ": " + item.get("message") for item in json_data["violations"]]
                 error_message = "\n".join(messages)
+            elif json_data.get("detail"):
+                # Problem details format: {"type": ..., "title": ..., "status": ..., "detail": ...}
+                error_message = json_data["detail"]
+                if json_data.get("type"):
+                    error_message = f"{error_message} - See: {json_data['type']}"
             else:
                 error_message = json_data["message"]
         except Exception:
@@ -116,6 +121,10 @@ class RilletSink(HotglueSink):
                 raise RetriableAPIError(self.get_error_message(response))
             self.logger.error("Invalid payload. Body sent: %s", response.request.body)
             raise InvalidPayloadError(self.get_error_message(response))
+        elif response.status_code == 409:
+            raise InvalidPayloadError(self.get_error_message(response))
+        elif 400 <= response.status_code < 500 and response.status_code != 429:
+            raise FatalAPIError(self.get_error_message(response))
         super().validate_response(response)
     
     def get_paginated_response(self, endpoint: str, cfg: str = None) -> list:
@@ -210,7 +219,11 @@ class RilletSink(HotglueSink):
             return record.get("id"), True, {"existing": True}
 
         response = self.request_api(method, endpoint=endpoint, request_data=record)
-        return response.json().get("id"), True, state_updates
+        payload = response.json()
+        # Sinks (e.g. ChargesSink) may read response fields like exchange_rate.
+        # So we store the response
+        self._last_upsert_response = payload
+        return payload.get("id"), True, state_updates
 
     def _resolve_subsidiary(self, record: dict) -> str:
         """Resolve subsidiary ID from direct ID or cached name lookup."""
@@ -469,3 +482,21 @@ class RilletSink(HotglueSink):
             )
        
         return lines
+    
+
+    def map_line_taxes(self, line: dict, currency: str) -> dict: 
+        if line.get("taxCode"):
+            if "taxAmount" not in line:
+                raise ValueError(f"taxAmount is required for line item {line} if taxCode is provided")
+            tax_rate = self._resolve_tax_rate(line)
+            line["tax_rate"] = {
+                "tax_code": line.pop("taxCode", None),
+                "coverage": "INCLUSIVE" if line.pop("taxInclusive", None) else "EXCLUSIVE",
+                "tax_amount": {
+                    "amount": line.pop("taxAmount", 0),
+                    "currency": currency
+                },
+                **tax_rate
+            }
+        return line
+

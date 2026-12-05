@@ -205,6 +205,8 @@ class FallbackSink(RilletSink):
     lookup_subsidiary = True
     lookup_vendor = False
     supports_line_prepayments = False
+    supports_line_taxes = False
+    supports_lookup_accounts = False
 
     @property
     def name(self) -> str:
@@ -261,9 +263,36 @@ class FallbackSink(RilletSink):
             vendor_id = self._resolve_vendor(record)
             record["vendor_id"] = vendor_id
             record.pop("vendorName", None)
+        if self.supports_lookup_accounts:
+            for item in record.get(self.lines_field, []):
+                if not item.get("account_code"):
+                    item["account_code"] = self._resolve_account(item)
+                # clean payload if needed
+                item.pop("accountNumber", None)
+                item.pop("accountName", None)
+                item.pop("accountId", None)
         if self.supports_line_prepayments:
             record[self.lines_field] = self.process_prepaid_lines(record.get(self.lines_field))
+        if self.supports_line_taxes:
+            for item in record.get(self.lines_field, []):
+                item = self.map_line_taxes(item, record.get("currency"))
         return record
+
+    def _stash_record_exchange_rate(self, record: dict, exchange_rate) -> None:
+        """Store the exchange_rate returned by Rillet on the target
+        for same-job bank txn conversion.
+        """
+        if exchange_rate is None:
+            return
+        refs = record.get("external_references") or []
+        external_id = refs[0].get("id") if refs and isinstance(refs[0], dict) else None
+        if not external_id:
+            return
+        rates = getattr(self._target, "_record_exchange_rates", None)
+        if rates is None:
+            rates = {}
+            self._target._record_exchange_rates = rates
+        rates[str(external_id)] = exchange_rate
 
 
 class BankTransactionsSink(FallbackSink):
@@ -274,7 +303,43 @@ class BankTransactionsSink(FallbackSink):
             "objectName": "bank-accounts",
         },
     ]
-    
+
+    def _apply_record_exchange_rate(
+        self, record: dict, external_id: str | None
+    ) -> None:
+        """Convert net_amount using per-job record FX cache when ETL flags the BT.
+
+        ETL sets process_transaction_exchange_rate when posted currency differs
+        from the subsidiary/bank currency. Raises when the flag is set but no
+        usable rate is available.
+        """
+        if not record.pop("process_transaction_exchange_rate", None):
+            return
+
+        net_amount_transaction = record.get("net_amount") or {}
+        bt_currency = net_amount_transaction.get("currency")
+        rates = getattr(self._target, "_record_exchange_rates", None) or {}
+        exchange_rate = rates.get(str(external_id)) if external_id else None
+        if not exchange_rate:
+            raise ValueError(
+                f"Bank transaction {external_id} requires exchange rate conversion "
+                "but no record exchange_rate was cached in this job"
+            )
+
+        rate = float(exchange_rate["rate"])
+        base_currency = exchange_rate.get("base")
+        target_currency = exchange_rate.get("target")
+        if not bt_currency or base_currency != bt_currency or not target_currency:
+            raise ValueError(
+                f"Bank transaction {external_id} exchange rate "
+                f"{base_currency}->{target_currency} does not match "
+                f"net_amount currency {bt_currency}"
+            )
+
+        amount = float(net_amount_transaction["amount"])
+        net_amount_transaction["amount"] = round(amount * rate, 2)
+        net_amount_transaction["currency"] = target_currency
+
     def upsert_record(self, record: dict, context: dict):
         # externalId is popped before upsert; ETL pairs ledger/BT via external_references.id
         refs = record.get("external_references") or []
@@ -284,7 +349,8 @@ class BankTransactionsSink(FallbackSink):
                 "Skipping bank-transaction %s because matching record failed",
                 external_id,
             )
-            return None, True, {"existing": True}
+            return None, False, {}
+        self._apply_record_exchange_rate(record, external_id)
         try:
             return super().upsert_record(record, context)
         except Exception as e:
@@ -298,6 +364,9 @@ class ChargesSink(FallbackSink):
     allows_upserts = False
     lookup_vendor = True
     api_version = "4"
+    supports_lookup_accounts = True
+    lines_field = "items"
+    supports_line_prepayments = True
 
     relation_fields = [
         {
@@ -305,6 +374,7 @@ class ChargesSink(FallbackSink):
             "objectName": "vendors",
         },
     ]
+    
 
     def preprocess_record(self, record: dict, context: dict) -> dict:
         """Resolve line level accounts and custom fields to Rillet IDs."""
@@ -323,7 +393,16 @@ class ChargesSink(FallbackSink):
     def upsert_record(self, record: dict, context: dict):
         """Create a charge in Rillet, then upload any attachments."""
         attachments = record.pop("attachments", [])
+        refs = record.get("external_references") or []
+
         id, success, state_updates = super().upsert_record(record, context)
+
+        if success and not state_updates.get("existing"):
+            payload = getattr(self, "_last_upsert_response", None) or {}
+            self._stash_record_exchange_rate(
+                {"external_references": refs},
+                payload.get("exchange_rate"),
+            )
 
         try:
             if id and attachments:
@@ -416,6 +495,9 @@ class ReimbursementsSink(FallbackSink):
     lookup_vendor = True
     supports_line_prepayments = True
     lines_field = "items"
+    supports_line_taxes = True
+    supports_lookup_accounts = True
+    api_version = "4"
 
     relation_fields = [
         {
@@ -435,7 +517,16 @@ class ReimbursementsSink(FallbackSink):
     def upsert_record(self, record: dict, context: dict):
         """Create a reimbursement in Rillet, then upload any attachments."""
         attachments = record.pop("attachments", [])
+        refs = record.get("external_references") or []
+
         id, success, state_updates = super().upsert_record(record, context)
+
+        if success and not state_updates.get("existing"):
+            payload = getattr(self, "_last_upsert_response", None) or {}
+            self._stash_record_exchange_rate(
+                {"external_references": refs},
+                payload.get("exchange_rate"),
+            )
 
         try:
             if id and attachments:
