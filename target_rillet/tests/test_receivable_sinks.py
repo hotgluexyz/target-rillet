@@ -1,0 +1,293 @@
+"""Credit memos, credit memo applications, and invoice payments through Singer input."""
+
+import json
+from copy import deepcopy
+from uuid import NAMESPACE_URL, uuid5
+
+import pytest
+import requests
+
+from target_rillet.tests.test_financial_sinks import bookmark, sync
+
+BASE = "https://sandbox.api.rillet.com/"
+OTHER_INVOICE = "00000000-0000-4000-8000-0000000000ff"
+
+
+def source(source_id, **fields):
+    return {
+        "externalId": source_id,
+        "external_references": [{"type": "recurly", "id": source_id}],
+        **fields,
+    }
+
+
+def usd(value):
+    return {"amount": value, "currency": "USD"}
+
+
+def hotglue(source_id):
+    return {"type": "HOTGLUE", "id": f"recurly:{source_id}", "url": "https://acme.recurly.com/"}
+
+
+def invoice_reference(source_id):
+    # Rillet keeps only the built-in reference on invoices, spelled "Hotglue".
+    return {"type": "Hotglue", "id": f"recurly:{source_id}"}
+
+
+@pytest.fixture
+def rillet(monkeypatch, tmp_path):
+    import hotglue_singer_sdk.target_sdk.target as sdk
+
+    monkeypatch.setattr(sdk, "SNAPSHOT_DIR", str(tmp_path))
+    monkeypatch.setattr(sdk, "flow_id", "demo")
+    from target_rillet.target import TargetRillet
+
+    monkeypatch.setattr(
+        TargetRillet, "incremental_target_state_path", str(tmp_path / "state.json")
+    )
+    remote = {name: {} for name in ("customers", "products", "invoices", "credit-memos")}
+    payments = {}
+    writes = []
+
+    def respond(status, data):
+        response = requests.Response()
+        response.status_code = status
+        response._content = json.dumps(data).encode()
+        return response
+
+    def request(method, url, params=None, json=None, headers=None, **kwargs):
+        parts = url[len(BASE):].split("/")
+        collection = parts[0]
+        if parts[-1] == "payments":
+            if method == "GET":
+                return respond(200, {"payments": deepcopy(payments.get(parts[1], []))})
+            writes.append((method, url[len(BASE):], deepcopy(json)))
+            payment = {
+                **deepcopy(json),
+                "id": f"payment-{len(writes)}",
+                "status": "UNCLEARED",
+                "invoice_id": parts[1],
+            }
+            payments.setdefault(parts[1], []).append(payment)
+            return respond(200, payment)
+        rows = remote[collection]
+        if method == "GET":
+            if len(parts) > 1:
+                if parts[1] not in rows:
+                    return respond(404, {"detail": "Not found"})
+                return respond(200, deepcopy(rows[parts[1]]))
+            return respond(
+                200, {collection.replace("-", "_"): deepcopy(list(rows.values())), "pagination": {}}
+            )
+        writes.append((method, url[len(BASE):], deepcopy(json)))
+        if parts[-1] == "applications":
+            memo = rows[parts[1]]
+            current = {a["invoice_id"]: a["id"] for a in memo["applications"]}
+            memo["applications"] = [
+                {
+                    **deepcopy(a),
+                    "id": current.get(a["invoice_id"], f"application-{len(writes)}"),
+                    "credit_memo_id": memo["id"],
+                }
+                for a in json["applications"]
+            ]
+            return respond(200, deepcopy(memo))
+        remote_id = parts[1] if method == "PUT" else str(uuid5(NAMESPACE_URL, f"{collection}/{len(rows)}"))
+        data = {**deepcopy(json), "id": remote_id}
+        if collection == "invoices":
+            data["external_references"] = [
+                {**ref, "type": "Hotglue"} for ref in json["external_references"] if ref["type"] == "HOTGLUE"
+            ]
+        if collection == "credit-memos":
+            data["applications"] = []
+        rows[remote_id] = data
+        return respond(200, deepcopy(data))
+
+    monkeypatch.setattr(requests, "request", request)
+    return remote, payments, writes, tmp_path
+
+
+def documents():
+    return [
+        ("customers", source("acct-1", name="Cascade Ridge Software")),
+        ("products", source("item-1", name="Onboarding Fee")),
+        (
+            "invoices",
+            {
+                **source("inv-1"),
+                "external_references": [{"type": "recurly", "id": "inv-1"}, hotglue("inv-1")],
+                "customer_id": "acct-1",
+                "invoice_date": "2026-12-05",
+                "invoice_number": "1011",
+                "items": [
+                    {
+                        "product_id": "item-1",
+                        "description": "Onboarding Fee",
+                        "quantity": 1,
+                        "total_amount": usd("2000.00"),
+                        "external_references": [hotglue("line-1")],
+                    }
+                ],
+            },
+        ),
+        (
+            "credit-memos",
+            source(
+                "credit-1",
+                customer_id="acct-1",
+                credit_memo_date="2026-12-05",
+                credit_memo_number="1012",
+                items=[
+                    {
+                        "description": "Service credit",
+                        "price": {"product_id": "item-1", "quantity": 1, "amount_per_unit": usd(250.0)},
+                    }
+                ],
+            ),
+        ),
+    ]
+
+
+def application(**fields):
+    record = source(
+        "credit-payment-1",
+        credit_memo_id="credit-1",
+        invoice_id="inv-1",
+        invoice_reference=invoice_reference("inv-1"),
+        amount=usd("250.00"),
+        application_date="2026-12-05",
+    )
+    return "credit-memo-applications", {**record, **fields}
+
+
+def payment(**fields):
+    record = source(
+        "transaction-1",
+        invoice_id="inv-1",
+        invoice_reference=invoice_reference("inv-1"),
+        amount=usd(1750),
+        date="2026-12-06",
+        account_code="11160",
+    )
+    return "invoice_payments", {**record, **fields}
+
+
+def test_credit_application_and_payment_create_then_replay_without_state(rillet):
+    remote, payments, writes, _ = rillet
+    state = sync(*documents())
+    memo_id = bookmark(state, "credit-memos")["id"]
+    invoice_id = bookmark(state, "invoices")["id"]
+    product_id = bookmark(state, "products")["id"]
+    customer_id = bookmark(state, "customers")["id"]
+    # Another integration already applied part of this memo elsewhere.
+    remote["credit-memos"][memo_id]["applications"] = [
+        {"id": "kept", "invoice_id": OTHER_INVOICE, "amount": usd("10"), "application_date": "2026-12-01"}
+    ]
+
+    state = sync(application(), payment(), state=state)
+
+    memo_write = next(w for w in writes if w[1] == "credit-memos")
+    assert memo_write[2]["customer_id"] == customer_id
+    assert memo_write[2]["items"][0]["price"] == {
+        "product_id": product_id,
+        "quantity": 1,
+        "amount_per_unit": usd("250.0"),
+    }
+    assert "scope" not in memo_write[2] and "externalId" not in memo_write[2]
+    applied = remote["credit-memos"][memo_id]["applications"]
+    assert {(a["id"], a["invoice_id"]) for a in applied} == {
+        ("kept", OTHER_INVOICE),
+        (bookmark(state, "credit-memo-applications")["id"], invoice_id),
+    }
+    assert payments[invoice_id] == [
+        {
+            "amount": usd("1750"),
+            "date": "2026-12-06",
+            "account_code": "11160",
+            "id": bookmark(state, "invoice_payments")["id"],
+            "status": "UNCLEARED",
+            "invoice_id": invoice_id,
+        }
+    ]
+
+    # Lost local state: everything resolves to the same remote records, nothing is posted.
+    writes.clear()
+    replay = sync(*documents(), application(), payment())
+    assert [w for w in writes if w[0] == "POST"] == []
+    for stream in ("invoices", "credit-memos", "credit-memo-applications", "invoice_payments"):
+        assert bookmark(replay, stream)["success"]
+        assert bookmark(replay, stream)["id"] == bookmark(state, stream)["id"]
+    assert len(payments[invoice_id]) == 1
+    assert len(remote["credit-memos"][memo_id]["applications"]) == 2
+
+
+@pytest.mark.parametrize(
+    "record",
+    [
+        application(amount=usd("100.00")),  # conflicts with the existing application
+        application(externalId="credit-payment-2", invoice_id="inv-missing"),
+        payment(externalId="transaction-2", invoice_id="inv-missing"),
+        application(invoice_reference=None),  # invoice keeps only its Hotglue reference
+    ],
+)
+def test_conflicting_or_unresolved_children_fail_without_writing(rillet, record):
+    _, _, writes, _ = rillet
+    state = sync(*documents(), application())
+    writes.clear()
+    stream, data = record
+    data = {k: v for k, v in data.items() if v is not None}
+    data["external_references"] = [{"type": "recurly", "id": data["externalId"]}]
+
+    state = sync((stream, data), state=state)
+
+    assert bookmark(state, stream)["success"] is False
+    assert [w for w in writes if w[0] == "POST"] == []
+
+
+def snapshot(directory, stream, state):
+    (directory / f"{stream}_demo.snapshot.csv").write_text(
+        "InputId,RemoteId\n"
+        + "".join(f"{row['externalId']},{row['id']}\n" for row in state["bookmarks"][stream])
+    )
+
+
+@pytest.mark.parametrize("change", ["application_amount", "failed_payment"])
+def test_mapped_ids_are_checked_against_rillet(rillet, change):
+    remote, payments, writes, directory = rillet
+    state = sync(*documents(), application(), payment())
+    for stream in ("customers", "products", "invoices", "credit-memos"):
+        snapshot(directory, stream, state)
+    if change == "application_amount":
+        snapshot(directory, "credit-memo-applications", state)
+        # The unchanged event resolves through the snapshot and is reused without writing.
+        writes.clear()
+        assert bookmark(sync(application()), "credit-memo-applications")["success"]
+        assert writes == []
+        record = application(amount=usd("100.00"))
+    else:
+        snapshot(directory, "invoice_payments", state)
+        payments[bookmark(state, "invoices")["id"]][0]["status"] = "FAILED"
+        record = payment()
+    writes.clear()
+
+    # No retained state: only the snapshot maps the source event to its remote ID.
+    replay = sync(record)
+
+    result = bookmark(replay, record[0])
+    assert result["success"] is False
+    expected = "different amount or date" if change == "application_amount" else "failed in Rillet"
+    assert expected in str(result["error"])
+    assert writes == []
+
+
+def test_distinct_receipts_with_identical_details_each_post(rillet):
+    _, payments, _, _ = rillet
+    state = sync(*documents(), payment(amount=usd(500)))
+    second = payment(amount=usd(500))[1]
+    second.update(source("transaction-2"))
+    state = sync(("invoice_payments", second), state=state)
+
+    invoice_id = bookmark(state, "invoices")["id"]
+    assert len(payments[invoice_id]) == 2
+    first, second = state["bookmarks"]["invoice_payments"]
+    assert first["id"] != second["id"]
