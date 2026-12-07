@@ -154,15 +154,16 @@ class BillsSink(RilletSink):
                 tax_amount = expense.get("taxAmount")
                 if tax_amount is None or tax_amount == "":
                     raise ValueError(f"taxAmount is required for line item {expense} if taxCode is provided")
-                tax_rate = self._resolve_tax_rate(expense)
+                resolved = self._resolve_tax_rate(expense)
+                code = resolved.pop("code", None) or expense.get("taxCode")
                 mapped_expense["tax_rate"] = {
-                    "tax_code": expense.get("taxCode"),
+                    "tax_code": code,
                     "coverage": "INCLUSIVE" if expense.get("taxInclusive") else "EXCLUSIVE",
                     "tax_amount": {
                         "amount": tax_amount,
                         "currency": record.get("currency")
                     },
-                    **tax_rate
+                    **resolved,
                 }
             expenses.append(mapped_expense)
 
@@ -374,11 +375,28 @@ class ChargesSink(FallbackSink):
             "objectName": "vendors",
         },
     ]
-    
+
+    def _resolve_header_account_code(self, record: dict, id_field: str, code_field: str) -> None:
+        """Resolve a header GL account UUID to account_code when only the id is set."""
+        account_id = record.pop(id_field, None)
+        if record.get(code_field):
+            return
+        if not account_id:
+            return
+        code = self.lookup_in_cache_by_id("accounts", account_id)
+        if not code:
+            raise ValueError(f"Account id {account_id} not found in Rillet")
+        record[code_field] = code
 
     def preprocess_record(self, record: dict, context: dict) -> dict:
         """Resolve line level accounts and custom fields to Rillet IDs."""
         record = super().preprocess_record(record, context)
+        self._resolve_header_account_code(
+            record, "credit_card_account_id", "credit_card_account_code"
+        )
+        self._resolve_header_account_code(
+            record, "funding_account_id", "funding_account_code"
+        )
         for item in record.get("items", []):
             if not item.get("account_code"):
                 item["account_code"] = self._resolve_account(item)
@@ -542,6 +560,10 @@ class VendorCreditsSink(FallbackSink):
     name = "vendor-credits"
     allows_upserts = False
     lookup_vendor = True
+    supports_lookup_accounts = True
+    supports_line_taxes = True
+    lines_field = "line_items"
+    api_version = "4"
 
     relation_fields = [
         {
@@ -549,6 +571,14 @@ class VendorCreditsSink(FallbackSink):
             "objectName": "vendors",
         },
     ]
+
+    def preprocess_record(self, record: dict, context: dict) -> dict:
+        """Resolve line accounts, taxes, and custom fields to Rillet IDs."""
+        record = super().preprocess_record(record, context)
+        for item in record.get("line_items", []):
+            if item.get("fields"):
+                item["fields"] = self._resolve_custom_fields(item["fields"])
+        return record
 
 class VendorsSink(FallbackSink):
     name = "vendors"

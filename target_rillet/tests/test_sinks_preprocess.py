@@ -59,11 +59,22 @@ LOOKUP_CACHE = {
     },
     "tax_rates": {
         "ZERO": {
+            "code": "ZERO",
             "percentage": "0",
             "country": "US",
             "description": "Zero tax",
         },
         "VAT20": {
+            "code": "VAT20",
+            "percentage": "20",
+            "country": "GB",
+            "description": "VAT 20%",
+        },
+    },
+    "tax_rates_by_id": {
+        "tax-uuid-1": {
+            "id": "tax-uuid-1",
+            "code": "VAT20",
             "percentage": "20",
             "country": "GB",
             "description": "VAT 20%",
@@ -662,6 +673,20 @@ class TestChargesSinkPreprocessRecord:
         assert "accountId" not in payload["items"][2]
         assert payload["items"][3]["account_code"] == "5000"
 
+    def test_resolves_header_credit_card_account_id(self):
+        sink = make_sink(ChargesSink, "charges", lookup_cache=LOOKUP_CACHE)
+        payload = sink.preprocess_record(
+            {
+                "vendor_id": "vendor-1",
+                "subsidiaryId": "sub-1",
+                "credit_card_account_id": "acc-1",
+                "items": [{"account_code": "6100", "amount": "10.00"}],
+            },
+            {},
+        )
+        assert payload["credit_card_account_code"] == "6300"
+        assert "credit_card_account_id" not in payload
+
     def test_raises_hg_error_on_preprocess(self):
         sink = make_sink(ChargesSink, "charges", lookup_cache=LOOKUP_CACHE)
         with pytest.raises(ValueError, match="Failed to parse amortization date"):
@@ -953,6 +978,68 @@ class TestVendorCreditsSinkPreprocessRecord:
             {},
         )
         assert payload["subsidiary_id"] == "sub-123"
+
+    def test_resolves_line_account_tax_and_fields(self):
+        sink = make_sink(VendorCreditsSink, "vendor-credits", lookup_cache=LOOKUP_CACHE)
+        payload = sink.preprocess_record(
+            {
+                "vendor_id": "vendor-1",
+                "subsidiaryId": "sub-123",
+                "currency": "EUR",
+                "line_items": [
+                    {
+                        "description": "Apples",
+                        "accountId": "acc-1",
+                        "amount": {"amount": "50.0", "currency": "EUR"},
+                        "taxCode": "tax-uuid-1",
+                        "taxAmount": "3.0",
+                        "fields": [{"name": "Department", "value": "Sales"}],
+                    }
+                ],
+            },
+            {},
+        )
+        line = payload["line_items"][0]
+        assert line["account_code"] == "6300"
+        assert "accountId" not in line
+        assert line["tax_rate"]["tax_code"] == "VAT20"
+        assert line["tax_rate"]["coverage"] == "EXCLUSIVE"
+        assert line["tax_rate"]["tax_amount"] == {"amount": "3.0", "currency": "EUR"}
+        assert line["tax_rate"]["percentage"] == "20"
+        assert line["tax_rate"]["type"] == "VAT"
+        assert line["fields"] == [{"field_id": "field-1", "field_value_id": "val-2"}]
+
+
+class TestResolveTaxRateById:
+    def test_map_line_taxes_accepts_tax_rate_uuid(self):
+        sink = make_sink(VendorCreditsSink, "vendor-credits", lookup_cache=LOOKUP_CACHE)
+        line = sink.map_line_taxes(
+            {"taxCode": "tax-uuid-1", "taxAmount": "4.00"},
+            "EUR",
+        )
+        assert line["tax_rate"]["tax_code"] == "VAT20"
+        assert line["tax_rate"]["country"] == "GB"
+
+    def test_bills_sink_resolves_tax_uuid_to_code(self):
+        sink = make_sink(BillsSink, "Bills", lookup_cache=LOOKUP_CACHE)
+        payload = sink.preprocess_record(
+            {
+                "vendorId": "vendor-1",
+                "subsidiaryId": "sub-123",
+                "currency": "USD",
+                "lineItems": [
+                    {
+                        "description": "Item",
+                        "accountId": "acc-1",
+                        "amount": 100,
+                        "taxCode": "tax-uuid-1",
+                        "taxAmount": "20",
+                    }
+                ],
+            },
+            {},
+        )
+        assert payload["items"][0]["tax_rate"]["tax_code"] == "VAT20"
 
 
 class TestVendorsSinkPreprocessRecord:
