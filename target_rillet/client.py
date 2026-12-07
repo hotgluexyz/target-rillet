@@ -127,6 +127,11 @@ class RilletSink(HotglueSink):
             self._lookup_cache[lookup_name] = {
                 item[cfg["key"]]: item for item in items
             }
+            # Also index by id so taxCode can be a Rillet tax-rate UUID.
+            if lookup_name == "tax_rates":
+                self._lookup_cache["tax_rates_by_id"] = {
+                    item["id"]: item for item in items if item.get("id")
+                }
         elif cfg["value"] == "OBJECT_LIST":
             self._lookup_cache[lookup_name] = items
         else:
@@ -250,19 +255,29 @@ class RilletSink(HotglueSink):
         raise ValueError(f"One of accountNumber, accountId or accountName is required for record {record}")
     
 
-    def _resolve_tax_rate(self, record: dict) -> str:
-        """Resolve account code from number or cached name lookup."""
-        if record.get("taxCode"):
-            tax = self.lookup_in_cache("tax_rates", record.get("taxCode"))
-            if not tax:
-                raise ValueError(f"Tax code {record.get('taxCode')} not found in Rillet")
-            tax_rate = {
-                "percentage": tax.get("percentage"),
-                "country": tax.get("country"),
-                "description": tax.get("description"),
-                "type": "SALES_TAX" if tax.get("country") == "US" else "VAT", # there is no type field in the taxes, but Bills requires the tax rate type, for now most reliable way seems to be based in country "Nearly every country outside the US uses a multi-stage VAT/GST framework"
-            }
-            return tax_rate    
+    def _resolve_tax_rate(self, record: dict) -> dict:
+        """Resolve a tax rate by code or Rillet tax-rate UUID.
+
+        Returns percentage/country/description/type plus canonical ``code`` so
+        callers can set ``tax_rate.tax_code`` even when the input was a UUID.
+        """
+        tax_code = record.get("taxCode")
+        if not tax_code:
+            return {}
+        tax = self.lookup_in_cache("tax_rates", tax_code)
+        if not tax:
+            if "tax_rates" not in self._lookup_cache:
+                self._refresh_lookup_cache("tax_rates")
+            tax = self._lookup_cache.get("tax_rates_by_id", {}).get(tax_code)
+        if not tax:
+            raise ValueError(f"Tax code {tax_code} not found in Rillet")
+        return {
+            "code": tax.get("code") or tax_code,
+            "percentage": tax.get("percentage"),
+            "country": tax.get("country"),
+            "description": tax.get("description"),
+            "type": "SALES_TAX" if tax.get("country") == "US" else "VAT",  # Bills requires type; Rillet tax rates omit it — US→SALES_TAX, else VAT
+        }
 
     def _create_field_value(self, field: dict, field_name: str, value_name: str) -> dict | None:
         """
@@ -459,18 +474,20 @@ class RilletSink(HotglueSink):
         return lines
     
 
-    def map_line_taxes(self, line: dict, currency: str) -> dict: 
+    def map_line_taxes(self, line: dict, currency: str) -> dict:
         if line.get("taxCode"):
             if "taxAmount" not in line:
                 raise ValueError(f"taxAmount is required for line item {line} if taxCode is provided")
-            tax_rate = self._resolve_tax_rate(line)
+            resolved = self._resolve_tax_rate(line)
+            code = resolved.pop("code", None) or line.get("taxCode")
+            line.pop("taxCode", None)
             line["tax_rate"] = {
-                "tax_code": line.pop("taxCode", None),
+                "tax_code": code,
                 "coverage": "INCLUSIVE" if line.pop("taxInclusive", None) else "EXCLUSIVE",
                 "tax_amount": {
                     "amount": line.pop("taxAmount", 0),
-                    "currency": currency
+                    "currency": currency,
                 },
-                **tax_rate
+                **resolved,
             }
         return line
