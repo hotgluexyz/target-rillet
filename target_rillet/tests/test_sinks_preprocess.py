@@ -1,10 +1,13 @@
 """Unit tests for sink preprocess_record methods."""
 
+import io
+import json
 from copy import deepcopy
 from typing import Optional, Type
 from unittest.mock import MagicMock
 
 import pytest
+import requests
 from hotglue_etl_exceptions import InvalidPayloadError
 
 from target_rillet.client import RilletSink
@@ -1333,3 +1336,45 @@ class TestValidateResponse:
             "Operation not allowed for reconciled cash transaction: abc"
             " - See: https://rillet.com/exception/cash_transaction_reconciled"
         )
+
+
+@pytest.mark.parametrize("existing_id", [None, "reference-type-remote"])
+def test_external_reference_type_create_or_reuse(existing_id, monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(TargetRillet, "incremental_target_state_path", str(tmp_path / "state.json"))
+    monkeypatch.setattr("hotglue_singer_sdk.target_sdk.target.SNAPSHOT_DIR", str(tmp_path))
+
+    def request(method, url, **kwargs):
+        response = requests.Response()
+        if method == "POST" and url.endswith("/external-reference-types"):
+            response.status_code = 200
+            response._content = json.dumps({"id": "reference-type-remote"}).encode()
+        else:
+            response.status_code = 404
+            response._content = json.dumps({"message": "Endpoint does not exist"}).encode()
+        return response
+
+    monkeypatch.setattr(requests, "request", request)
+    record = {"externalId": "demo", "slug": "demo", "name": "Demo"}
+    if existing_id:
+        record["id"] = existing_id
+    schema = {
+        "type": "SCHEMA",
+        "stream": "external-reference-types",
+        "key_properties": ["externalId"],
+        "schema": {
+            "type": "object",
+            "properties": {key: {"type": "string"} for key in record},
+        },
+    }
+    message = {"type": "RECORD", "stream": schema["stream"], "record": record}
+    target = TargetRillet(config=SAMPLE_CONFIG)
+    target.listen(io.StringIO(json.dumps(schema) + "\n" + json.dumps(message) + "\n"))
+    state = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    summary = state["summary"][schema["stream"]]
+    assert summary["fail"] == 0
+    assert summary["existing"] == int(existing_id is not None)
+    assert summary["updated"] == 0
+    bookmark = state["bookmarks"][schema["stream"]][0]
+    assert bookmark["success"] is True
+    assert bookmark["id"] == "reference-type-remote"
+    assert bookmark["externalId"] == "demo"

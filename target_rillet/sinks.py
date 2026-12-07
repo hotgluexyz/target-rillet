@@ -799,3 +799,4 @@ class ExternalReferenceTypesSink(FallbackSink):
     """
     name = "external-reference-types"
     api_version = "4"
+    allows_upserts = False
