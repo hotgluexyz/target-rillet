@@ -7,6 +7,7 @@ from uuid import NAMESPACE_URL, uuid5
 import pytest
 import requests
 
+from target_rillet.financial_sinks import INTEGRATION_REFERENCE_TYPES
 from target_rillet.tests.test_financial_sinks import bookmark, sync
 
 BASE = "https://sandbox.api.rillet.com/"
@@ -25,13 +26,13 @@ def usd(value):
     return {"amount": value, "currency": "USD"}
 
 
-def hotglue(source_id):
-    return {"type": "HOTGLUE", "id": f"recurly:{source_id}", "url": "https://acme.recurly.com/"}
+def integration_ref(source_id):
+    return {"type": "CUSTOMER_CUSTOM", "id": f"recurly:{source_id}", "url": "https://acme.recurly.com/"}
 
 
 def invoice_reference(source_id):
-    # Rillet keeps only the built-in reference on invoices, spelled "Hotglue".
-    return {"type": "Hotglue", "id": f"recurly:{source_id}"}
+    # Rillet keeps only the built-in reference on invoices, spelled "Customer_Custom".
+    return {"type": "Customer_Custom", "id": f"recurly:{source_id}"}
 
 
 @pytest.fixture
@@ -96,7 +97,9 @@ def rillet(monkeypatch, tmp_path):
         data = {**deepcopy(json), "id": remote_id}
         if collection == "invoices":
             data["external_references"] = [
-                {**ref, "type": "Hotglue"} for ref in json["external_references"] if ref["type"] == "HOTGLUE"
+                {**ref, "type": INTEGRATION_REFERENCE_TYPES[ref["type"]]}
+                for ref in json["external_references"]
+                if ref["type"] in INTEGRATION_REFERENCE_TYPES
             ]
         if collection == "credit-memos":
             data["applications"] = []
@@ -115,7 +118,7 @@ def documents():
             "invoices",
             {
                 **source("inv-1"),
-                "external_references": [{"type": "recurly", "id": "inv-1"}, hotglue("inv-1")],
+                "external_references": [{"type": "recurly", "id": "inv-1"}, integration_ref("inv-1")],
                 "customer_id": "acct-1",
                 "invoice_date": "2026-12-05",
                 "invoice_number": "1011",
@@ -125,7 +128,7 @@ def documents():
                         "description": "Onboarding Fee",
                         "quantity": 1,
                         "total_amount": usd("2000.00"),
-                        "external_references": [hotglue("line-1")],
+                        "external_references": [integration_ref("line-1")],
                     }
                 ],
             },
@@ -227,7 +230,7 @@ def test_credit_application_and_payment_create_then_replay_without_state(rillet)
         application(amount=usd("100.00")),  # conflicts with the existing application
         application(externalId="credit-payment-2", invoice_id="inv-missing"),
         payment(externalId="transaction-2", invoice_id="inv-missing"),
-        application(invoice_reference=None),  # invoice keeps only its Hotglue reference
+        application(invoice_reference=None),  # invoice keeps only its integration reference
     ],
 )
 def test_conflicting_or_unresolved_children_fail_without_writing(rillet, record):

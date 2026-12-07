@@ -115,11 +115,17 @@ and customer/product mappings remain `nue`. The URL above is the source app's
 landing page, not a verified record deep link.
 
 The live API drops the custom `nue` reference on these financial documents and
-returns the built-in reference as **`Hotglue`**, even when sent as `HOTGLUE`.
-When a Hotglue integration reference is supplied, financial reconciliation uses
-that exact ID with the canonical response type. It still retains the original
-source `externalId` in SDK bookmarks/snapshots and in create idempotency keys.
-Only this verified built-in spelling is normalized; custom types remain exact.
+returns the built-in reference in its own spelling: **`Hotglue`** for `HOTGLUE` and
+**`Customer_Custom`** for `CUSTOMER_CUSTOM`. When one of these integration references
+is supplied, financial reconciliation uses that exact ID with the canonical response
+type. It still retains the original source `externalId` in SDK bookmarks/snapshots
+and in create idempotency keys. Only these verified built-in spellings are
+normalized; custom types remain exact.
+
+Prefer `CUSTOMER_CUSTOM`: Rillet's web app fails to open invoices whose provider is
+`HOTGLUE` (its invoice page validates the provider against a fixed list that does
+not include it), while `CUSTOMER_CUSTOM` invoices render and show the reference ID
+as their source.
 
 Send streams in dependency order: customers, products, contracts, amendments,
 invoices. Customer IDs and nested product IDs can be source IDs resolved through
@@ -326,7 +332,7 @@ amount or date fails rather than being overwritten. The remote ID is the
 application ID; a mapped (state/snapshot) application ID must still match the
 invoice, amount, and date in Rillet. Because invoices keep only the built-in
 reference, `invoice_reference` is required, even with a direct invoice UUID, for
-example `{ "type": "Hotglue", "id": "recurly:<invoice id>" }` (supply
+example `{ "type": "Customer_Custom", "id": "recurly:<invoice id>" }` (supply
 `credit_memo_reference` if the memo was mapped under a different identity).
 Rillet has no conditional update for application sets: two writers that read the
 same memo before either writes can drop each other's application. While an

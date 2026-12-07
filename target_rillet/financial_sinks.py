@@ -12,6 +12,11 @@ import pandas as pd
 
 from target_rillet.ar_sinks import ReferencedSink
 
+# Built-in integration reference types accepted on revenue-only documents, mapped to
+# the spelling Rillet returns. Rillet's web app only renders invoices whose provider is
+# in its own list, which includes CUSTOMER_CUSTOM but not HOTGLUE.
+INTEGRATION_REFERENCE_TYPES = {"HOTGLUE": "Hotglue", "CUSTOMER_CUSTOM": "Customer_Custom"}
+
 
 class FinancialSink(ReferencedSink):
     """Create/reuse financial documents without implicitly replacing them."""
@@ -100,16 +105,19 @@ class FinancialSink(ReferencedSink):
     def upsert_record(self, record, context):
         identity = self.source_identity(record)
         # Revenue-only writes retain the built-in integration reference, not
-        # custom source references. Rillet returns HOTGLUE as "Hotglue".
+        # custom source references, and return it in Rillet's canonical spelling.
         integration_refs = [
             ref
             for ref in record["external_references"]
-            if ref.get("type") in ("HOTGLUE", "Hotglue")
+            if str(ref.get("type", "")).upper() in INTEGRATION_REFERENCE_TYPES
         ]
         if len(integration_refs) > 1:
-            raise ValueError("Supply only one Hotglue integration reference")
+            raise ValueError("Supply only one integration reference")
         remote_identity = (
-            {"type": "Hotglue", "id": integration_refs[0]["id"]}
+            {
+                "type": INTEGRATION_REFERENCE_TYPES[integration_refs[0]["type"].upper()],
+                "id": integration_refs[0]["id"],
+            }
             if integration_refs
             else identity
         )
