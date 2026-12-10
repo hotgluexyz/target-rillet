@@ -16,6 +16,7 @@ from target_rillet.sinks import (
     JournalsSink,
     ReconcileTransactionsSink,
     ReimbursementsSink,
+    VendorCreditsPaymentsSink,
     VendorCreditsSink,
     VendorsSink,
 )
@@ -1333,3 +1334,122 @@ class TestValidateResponse:
             "Operation not allowed for reconciled cash transaction: abc"
             " - See: https://rillet.com/exception/cash_transaction_reconciled"
         )
+
+
+class TestVendorCreditsPaymentsSink:
+    def test_passthrough_when_bill_id_present(self):
+        sink = make_sink(VendorCreditsPaymentsSink, "vendor_credit_payments")
+        payload = sink.preprocess_record(
+            {
+                "vendor_credit_id": "vc-1",
+                "bill_id": "bill-1",
+                "amount": {"amount": "50.00", "currency": "EUR"},
+            },
+            {},
+        )
+        assert payload["vendor_credit_id"] == "vc-1"
+        assert payload["applications"][0]["bill_id"] == "bill-1"
+        assert "bill_expense_number" not in payload["applications"][0]
+
+    def test_resolves_bill_id_from_expense_number(self):
+        sink = make_sink(
+            VendorCreditsPaymentsSink,
+            "vendor_credit_payments",
+            lookup_cache={
+                "bills": [
+                    {
+                        "id": "rillet-bill-1",
+                        "expense_number": "INV-9",
+                        "vendor_id": "vend-1",
+                        "subsidiary_id": "sub-1",
+                    }
+                ]
+            },
+        )
+        payload = sink.preprocess_record(
+            {
+                "vendor_credit_id": "vc-1",
+                "bill_expense_number": "INV-9",
+                "vendor_id": "vend-1",
+                "subsidiary_id": "sub-1",
+                "amount": {"amount": "50.00", "currency": "EUR"},
+            },
+            {},
+        )
+        assert payload["applications"][0]["bill_id"] == "rillet-bill-1"
+        assert "bill_expense_number" not in payload["applications"][0]
+        assert "vendor_id" not in payload["applications"][0]
+
+    def test_uses_shared_bills_lookup_cache(self):
+        sink = make_sink(
+            VendorCreditsPaymentsSink,
+            "vendor_credit_payments",
+            lookup_cache={
+                "bills": [
+                    {
+                        "id": "rillet-bill-1",
+                        "expense_number": "INV-9",
+                        "vendor_id": "vend-1",
+                        "subsidiary_id": "sub-1",
+                    }
+                ]
+            },
+        )
+        sink._refresh_lookup_cache = MagicMock(
+            side_effect=AssertionError("should use seeded bills cache")
+        )
+        sink.preprocess_record(
+            {
+                "vendor_credit_id": "vc-1",
+                "bill_expense_number": "INV-9",
+                "vendor_id": "vend-1",
+                "subsidiary_id": "sub-1",
+            },
+            {},
+        )
+        sink.preprocess_record(
+            {
+                "vendor_credit_id": "vc-2",
+                "bill_expense_number": "INV-9",
+                "vendor_id": "vend-1",
+                "subsidiary_id": "sub-1",
+            },
+            {},
+        )
+
+    def test_ambiguous_expense_number_raises(self):
+        sink = make_sink(
+            VendorCreditsPaymentsSink,
+            "vendor_credit_payments",
+            lookup_cache={
+                "bills": [
+                    {
+                        "id": "b1",
+                        "expense_number": "INV-9",
+                        "vendor_id": "vend-1",
+                        "subsidiary_id": "sub-1",
+                    },
+                    {
+                        "id": "b2",
+                        "expense_number": "INV-9",
+                        "vendor_id": "vend-1",
+                        "subsidiary_id": "sub-1",
+                    },
+                ]
+            },
+        )
+        with pytest.raises(InvalidPayloadError, match="Could not uniquely resolve bill"):
+            sink.preprocess_record(
+                {
+                    "vendor_credit_id": "vc-1",
+                    "bill_expense_number": "INV-9",
+                    "vendor_id": "vend-1",
+                    "subsidiary_id": "sub-1",
+                },
+                {},
+            )
+
+    def test_missing_bill_id_and_lookup_keys_raises(self):
+        sink = make_sink(VendorCreditsPaymentsSink, "vendor_credit_payments")
+        with pytest.raises(InvalidPayloadError, match="bill_id is required"):
+            sink.preprocess_record({"vendor_credit_id": "vc-1"}, {})
