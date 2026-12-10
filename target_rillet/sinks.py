@@ -432,44 +432,10 @@ class ChargesSink(FallbackSink):
         return id, success, state_updates
 
 
-class ReconcileTransactionsSink(FallbackSink):
-    """Match bank transactions to ledger records via Rillet cash matching.
-
-    ETL forwards external IDs in transaction_ids and optional matched-record
-    id lists (charges, bills, reimbursements, etc.). SDK relation_fields
-    resolves each id from same-job target state or flow snapshots.
-
-    ETL sends synthetic id and externalId fields
-    so successful matches are written to the target snapshot for debugging
-
-    Example payload:
-        {
-        "id": "navan-txn-1",
-        "externalId": "navan-txn-1",
-        "transaction_ids": ["17509021-a931-4e66-9161-f77308bd501d"],
-        "charge_ids": ["17509021-a931-4e66-9161-f77308bd501d"]
-        }
-    """
-
-    name = "reconcile-transactions"
-    endpoint = "/bank-transactions/reconcile/transactions"
+class CashMatchingSink(FallbackSink):
     api_version = "4"
     allows_upserts = False
     lookup_subsidiary = False
-
-    # All supported objects https://docs.api.rillet.com/reference/match-bank-transactions-to-records
-    relation_fields = [
-        {"field": "transaction_ids", "objectName": "bank-transactions", "valueType": "list"},
-        {"field": "bill_ids", "objectName": "Bills", "valueType": "list"},
-        {"field": "reimbursement_ids", "objectName": "reimbursements", "valueType": "list"},
-        {"field": "charge_ids", "objectName": "charges", "valueType": "list"},
-        {"field": "invoice_ids", "objectName": "invoices", "valueType": "list"},
-        {"field": "credit_memo_ids", "objectName": "credit-memos", "valueType": "list"},
-        {"field": "bill_payment_ids", "objectName": "bill_payments", "valueType": "list"},
-        {"field": "invoice_payment_ids", "objectName": "invoice_payments", "valueType": "list"},
-        {"field": "journal_entry_ids", "objectName": "JournalEntries", "valueType": "list"},
-        {"field": "vendor_credit_ids", "objectName": "vendor-credits", "valueType": "list"},
-    ]
 
     def upsert_record(self, record: dict, context: dict):
         """POST the match request.
@@ -497,7 +463,7 @@ class ReconcileTransactionsSink(FallbackSink):
             json=record,
             headers=self.auth_headers,
         )
-        if response.status_code == 400 and "EntriesAlreadySettled" in response.text:
+        if response.status_code == 400 and self.reconciled_txn_error in response.text:
             self.logger.info(
                 "Skipping reconcile - entries already settled: %s",
                 response.text,
@@ -505,6 +471,68 @@ class ReconcileTransactionsSink(FallbackSink):
             return record_id, True, {"existing": True}
         self.validate_response(response)
         return record_id, True, {}
+
+
+class ReconcileTransactionsSink(CashMatchingSink):
+    """Match bank transactions to ledger records via Rillet cash matching.
+
+    ETL forwards external IDs in transaction_ids and optional matched-record
+    id lists (charges, bills, reimbursements, etc.). SDK relation_fields
+    resolves each id from same-job target state or flow snapshots.
+
+    ETL sends synthetic id and externalId fields
+    so successful matches are written to the target snapshot for debugging
+
+    Example payload:
+        {
+        "id": "navan-txn-1",
+        "externalId": "navan-txn-1",
+        "transaction_ids": ["17509021-a931-4e66-9161-f77308bd501d"],
+        "charge_ids": ["17509021-a931-4e66-9161-f77308bd501d"]
+        }
+    """
+
+    name = "reconcile-transactions"
+    endpoint = "/bank-transactions/reconcile/transactions"
+    reconciled_txn_error = "EntriesAlreadySettled"
+
+    # All supported objects https://docs.api.rillet.com/reference/match-bank-transactions-to-records
+    relation_fields = [
+        {"field": "transaction_ids", "objectName": "bank-transactions", "valueType": "list"},
+        {"field": "bill_ids", "objectName": "Bills", "valueType": "list"},
+        {"field": "reimbursement_ids", "objectName": "reimbursements", "valueType": "list"},
+        {"field": "charge_ids", "objectName": "charges", "valueType": "list"},
+        {"field": "invoice_ids", "objectName": "invoices", "valueType": "list"},
+        {"field": "credit_memo_ids", "objectName": "credit-memos", "valueType": "list"},
+        {"field": "bill_payment_ids", "objectName": "bill_payments", "valueType": "list"},
+        {"field": "invoice_payment_ids", "objectName": "invoice_payments", "valueType": "list"},
+        {"field": "journal_entry_ids", "objectName": "JournalEntries", "valueType": "list"},
+        {"field": "vendor_credit_ids", "objectName": "vendor-credits", "valueType": "list"},
+    ]
+
+
+class QuickEntrySink(CashMatchingSink):
+    """Create and match quick entries for bank transactions.
+
+    ETL may send a synthetic ``id`` for target snapshot keys; SDK
+    ``relation_fields`` resolves ``transaction_ids`` from flow state or snapshots.
+    """
+
+    name = "quick_entries"
+    endpoint = "/bank-transactions/reconcile/quick-entry"
+    reconciled_txn_error = "CashTransactionReconciled"
+
+    relation_fields = [
+        {"field": "transaction_ids", "objectName": "bank-transactions", "valueType": "list"},
+    ]
+
+    def preprocess_record(self, record: dict, context: dict) -> dict:
+        account_code = record.pop("account_code", None)
+        if account_code:
+            record["account_id"] = self.lookup_account_id_by_code(account_code)
+        else:
+            raise ValueError("No account provided for quick entry")
+        return record
 
 
 class ReimbursementsSink(FallbackSink):

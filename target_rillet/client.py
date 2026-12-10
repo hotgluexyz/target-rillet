@@ -174,6 +174,15 @@ class RilletSink(HotglueSink):
         if lookup_name not in self._lookup_cache:
             self._refresh_lookup_cache(lookup_name)
         return self._lookup_cache.get(f"{lookup_name}_by_id", {}).get(id)
+
+    def lookup_account_id_by_code(self, account_code: str) -> str:
+        """Lazy-cached lookup: returns the Rillet account UUID for *account_code*."""
+        if "accounts_by_id" not in self._lookup_cache:
+            self._refresh_lookup_cache("accounts")
+        for account_id, code in self._lookup_cache.get("accounts_by_id", {}).items():
+            if code == account_code:
+                return account_id
+        raise ValueError(f"Account code {account_code} not found in Rillet")
     
     def lookup_in_cache_object_list(self, lookup_name: str, key: str, value: str) -> List[dict] | None:
         """Lazy-cached lookup: returns the full object for *name*, or None."""
