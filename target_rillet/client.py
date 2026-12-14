@@ -30,6 +30,7 @@ class RilletSink(HotglueSink):
         "vendors": {"endpoint": "/vendors", "collection": "vendors", "value": "OBJECT_LIST"},
         # API v4 required so account_code is present on bank accounts; list keeps all rows per GL code
         "bank-accounts": {"endpoint": "/bank-accounts", "collection": "accounts", "value": "OBJECT_LIST", "api_version": "4"},
+        "bills": {"endpoint": "/bills", "collection": "bills", "value": "OBJECT_LIST", "api_version": "4"},
         "tax_rates": {"endpoint": "/tax-rates", "collection": "tax_rates", "key": "code", "value": "FULL_OBJECT"},
     }
 

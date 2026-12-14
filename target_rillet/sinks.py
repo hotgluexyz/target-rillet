@@ -5,6 +5,7 @@ from __future__ import annotations
 from copy import deepcopy
 
 import requests
+from hotglue_etl_exceptions import InvalidPayloadError
 from hotglue_singer_sdk.exceptions import FatalAPIError
 
 from target_rillet.client import RilletSink
@@ -763,6 +764,16 @@ class BillPaymentsSink(FallbackSink):
 
 
 class VendorCreditsPaymentsSink(FallbackSink):
+    """Apply a vendor credit to a bill.
+
+    Bill resolution in the ETL:
+    - If the payload includes bill_id (source external id), relation_fields
+      resolves it from same-job state or Bills snapshots.
+    - If bill_id is omitted (cold start / bill not created by us), send
+      bill_expense_number + vendor_id (optional subsidiary_id) so
+      _resolve_bill_id can look the bill up in the Rillet bills cache.
+    """
+
     name = "vendor_credit_payments"
     lookup_subsidiary = False
     relation_fields = [
@@ -776,13 +787,50 @@ class VendorCreditsPaymentsSink(FallbackSink):
         },
     ]
 
+    def _resolve_bill_id(self, expense_number: str, vendor_id: str, subsidiary_id: str | None) -> str:
+        """
+        Resolve the bill ID for a vendor credit payment.
+        If the bill ID is not provided, we lookup the bill by expense number, vendor ID, and subsidiary ID.
+        If the bill ID is not found, we raise an error.
+        If the bill ID is found, we return the bill ID.
+
+        Args:
+            expense_number: The expense number of the bill.
+            vendor_id: The vendor ID of the bill.
+            subsidiary_id: The subsidiary ID of the bill.
+
+        Returns:
+            The bill ID.
+        """
+        matches = self.lookup_in_cache_object_list("bills", "expense_number", expense_number) or []
+        matches = [
+            row
+            for row in matches
+            if row.get("vendor_id") == vendor_id
+            and (not subsidiary_id or row.get("subsidiary_id", subsidiary_id) == subsidiary_id)
+        ]
+        unique = list(dict.fromkeys(row["id"] for row in matches))
+        if len(unique) != 1:
+            raise InvalidPayloadError(
+                f"Could not uniquely resolve bill expense_number={expense_number!r} "
+                f"for vendor_id={vendor_id}"
+            )
+        return unique[0]
+
     def preprocess_record(self, record: dict, context: dict) -> dict:
         vendor_credit_id = record.pop("vendor_credit_id", None)
         if not vendor_credit_id:
             raise ValueError("vendor_credit_id is required")
-        bill_id = record.get("bill_id", None)
+        # Prefer payload bill_id (resolved via relation_fields). Expense-number
+        # lookup is only for records that intentionally omit bill_id.
+        bill_id = record.get("bill_id")
+        expense_number = record.pop("bill_expense_number", None)
+        vendor_id = record.pop("vendor_id", None)
+        subsidiary_id = record.pop("subsidiary_id", None)
         if not bill_id:
-            raise ValueError("bill_id is required")
+            if not expense_number or not vendor_id:
+                raise InvalidPayloadError("bill_id is required")
+            record["bill_id"] = self._resolve_bill_id(expense_number, vendor_id, subsidiary_id)
         # wrap record in applications array
         record = {"applications": [record], "vendor_credit_id": vendor_credit_id}
         return record
