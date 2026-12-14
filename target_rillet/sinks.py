@@ -295,6 +295,31 @@ class FallbackSink(RilletSink):
             rates = {}
             self._target._record_exchange_rates = rates
         rates[str(external_id)] = exchange_rate
+    
+    def _ensure_bank_accounts_cache(self) -> list[dict]:
+        """Load all Rillet bank accounts once; cache is a list (not code-keyed)."""
+        cache = self._lookup_cache.get("bank-accounts")
+        if not isinstance(cache, list):
+            self._refresh_lookup_cache("bank-accounts")
+        return self._lookup_cache["bank-accounts"]
+
+    def get_existing_bank_account(self, account_code: str, currency: str, subsidiary_id: str) -> dict | None:
+        """Return a cached bank account when account_code, currency, and subsidiary_id all match."""
+        matches = [
+            item
+            for item in self._ensure_bank_accounts_cache()
+            if account_code and item.get("account_code") == account_code
+            and currency and item.get("currency") == currency
+            and subsidiary_id and item.get("subsidiary_id") == subsidiary_id
+        ]
+        if not matches:
+            return None
+        if len(matches) > 1:
+            raise ValueError(
+                f"Multiple bank accounts found for account_code={account_code}, "
+                f"currency={currency}, subsidiary_id={subsidiary_id}."
+            )
+        return matches[0]
 
 
 class BankTransactionsSink(FallbackSink):
@@ -305,6 +330,23 @@ class BankTransactionsSink(FallbackSink):
             "objectName": "bank-accounts",
         },
     ]
+
+    def preprocess_record(self, record: dict, context: dict) -> dict:
+        """Convert net_amount using per-job record FX cache when ETL flags the BT."""
+        record = super().preprocess_record(record, context)
+        # if bank_account_id is not set, and account_code is set, try to resolve the bank_account_id from the account_code
+        currency = record.get("net_amount").get("currency")
+        subsidiary_id = record.pop("subsidiary_id", None)
+        account_code = record.pop("account_code", None)
+        if account_code and subsidiary_id:
+            if not currency:
+                record["currency"] = currency
+            bank_account = self.get_existing_bank_account(account_code, currency, subsidiary_id)
+            if bank_account:
+                record["bank_account_id"] = bank_account["id"]
+            else:
+                raise ValueError(f"Bank account not found for account_code={record.get('account_code')}, subsidiary_id={record.get('subsidiary_id')}")
+        return record
 
     def _apply_record_exchange_rate(
         self, record: dict, external_id: str | None
@@ -665,35 +707,6 @@ class BankAccountsSink(FallbackSink):
     name = "bank-accounts"
     allows_upserts = False
 
-    def _ensure_bank_accounts_cache(self) -> list[dict]:
-        """Load all Rillet bank accounts once; cache is a list (not code-keyed)."""
-        cache = self._lookup_cache.get("bank-accounts")
-        if not isinstance(cache, list):
-            self._refresh_lookup_cache("bank-accounts")
-        return self._lookup_cache["bank-accounts"]
-
-    def get_existing_bank_account(self, record: dict) -> dict | None:
-        """Return a cached bank account when account_code, currency, and subsidiary_id all match."""
-        account_code = record.get("account_code")
-        currency = record.get("currency")
-        subsidiary_id = record.get("subsidiary_id")
-
-        matches = [
-            item
-            for item in self._ensure_bank_accounts_cache()
-            if account_code and item.get("account_code") == account_code
-            and currency and item.get("currency") == currency
-            and subsidiary_id and item.get("subsidiary_id") == subsidiary_id
-        ]
-        if not matches:
-            return None
-        if len(matches) > 1:
-            raise ValueError(
-                f"Multiple bank accounts found for account_code={account_code}, "
-                f"currency={currency}, subsidiary_id={subsidiary_id}."
-            )
-        return matches[0]
-
     def preprocess_record(self, record: dict, context: dict) -> dict:
         record = super().preprocess_record(record, context)
         # If Rillet already has a cash account mapped to this GL account_code, reuse it
@@ -701,7 +714,7 @@ class BankAccountsSink(FallbackSink):
 
         if not record.get("id"):
             account_code = record.get("account_code")
-            bank_account = self.get_existing_bank_account(record)
+            bank_account = self.get_existing_bank_account(account_code, record.get("currency"), record.get("subsidiary_id"))
             if bank_account:
                 self.logger.info(
                     f"Existing bank account {bank_account.get('id')} found for GL account code {account_code}"
