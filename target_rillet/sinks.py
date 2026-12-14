@@ -764,6 +764,16 @@ class BillPaymentsSink(FallbackSink):
 
 
 class VendorCreditsPaymentsSink(FallbackSink):
+    """Apply a vendor credit to a bill.
+
+    Bill resolution in the ETL:
+    - If the payload includes bill_id (source external id), relation_fields
+      resolves it from same-job state or Bills snapshots.
+    - If bill_id is omitted (cold start / bill not created by us), send
+      bill_expense_number + vendor_id (optional subsidiary_id) so
+      _resolve_bill_id can look the bill up in the Rillet bills cache.
+    """
+
     name = "vendor_credit_payments"
     lookup_subsidiary = False
     relation_fields = [
@@ -811,6 +821,8 @@ class VendorCreditsPaymentsSink(FallbackSink):
         vendor_credit_id = record.pop("vendor_credit_id", None)
         if not vendor_credit_id:
             raise ValueError("vendor_credit_id is required")
+        # Prefer payload bill_id (resolved via relation_fields). Expense-number
+        # lookup is only for records that intentionally omit bill_id.
         bill_id = record.get("bill_id")
         expense_number = record.pop("bill_expense_number", None)
         vendor_id = record.pop("vendor_id", None)
