@@ -338,6 +338,17 @@ class BankTransactionsSink(FallbackSink):
         """
         record = super().preprocess_record(record, context)
 
+        # externalId is popped before upsert; ETL pairs ledger/BT via external_references.id
+        refs = record.get("external_references") or []
+        external_id = refs[0].get("id") if refs and isinstance(refs[0], dict) else None
+        if self._failed_matched_record_for_external_id(external_id):
+            self.logger.info(
+                "Skipping bank-transaction %s because matching record failed",
+                external_id,
+            )
+            raise ValueError(f"Skipping bank-transaction {external_id} because matching record failed")
+        self._apply_record_exchange_rate(record, external_id)
+
         # if bank_account_id is not set, and account_code is set, try to resolve the bank_account_id from the account_code
         currency = record.get("net_amount", {}).get("currency")
         subsidiary_id = record.pop("subsidiary_id", None)
@@ -389,16 +400,6 @@ class BankTransactionsSink(FallbackSink):
         net_amount_transaction["currency"] = target_currency
 
     def upsert_record(self, record: dict, context: dict):
-        # externalId is popped before upsert; ETL pairs ledger/BT via external_references.id
-        refs = record.get("external_references") or []
-        external_id = refs[0].get("id") if refs and isinstance(refs[0], dict) else None
-        if self._failed_matched_record_for_external_id(external_id):
-            self.logger.info(
-                "Skipping bank-transaction %s because matching record failed",
-                external_id,
-            )
-            return None, False, {}
-        self._apply_record_exchange_rate(record, external_id)
         try:
             return super().upsert_record(record, context)
         except Exception as e:
