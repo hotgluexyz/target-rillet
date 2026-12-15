@@ -349,7 +349,7 @@ class BankTransactionsSink(FallbackSink):
             if bank_account:
                 record["bank_account_id"] = bank_account["id"]
             else:
-                raise ValueError(f"Bank account not found for account_code={record.get('account_code')}, subsidiary_id={record.get('subsidiary_id')}")
+                raise ValueError(f"Bank account not found for account_code={account_code}, subsidiary_id={subsidiary_id}")
         return record
 
     def _apply_record_exchange_rate(
