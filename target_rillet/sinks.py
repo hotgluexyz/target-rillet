@@ -354,8 +354,6 @@ class BankTransactionsSink(FallbackSink):
         subsidiary_id = record.pop("subsidiary_id", None)
         account_code = record.pop("account_code", None)
         if not record.get("bank_account_id") and account_code and subsidiary_id:
-            if not currency:
-                record["currency"] = currency
             bank_account = self.get_existing_bank_account(account_code, currency, subsidiary_id)
             if bank_account:
                 record["bank_account_id"] = bank_account["id"]
