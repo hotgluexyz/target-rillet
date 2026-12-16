@@ -295,6 +295,31 @@ class FallbackSink(RilletSink):
             rates = {}
             self._target._record_exchange_rates = rates
         rates[str(external_id)] = exchange_rate
+    
+    def _ensure_bank_accounts_cache(self) -> list[dict]:
+        """Load all Rillet bank accounts once; cache is a list (not code-keyed)."""
+        cache = self._lookup_cache.get("bank-accounts")
+        if not isinstance(cache, list):
+            self._refresh_lookup_cache("bank-accounts")
+        return self._lookup_cache["bank-accounts"]
+
+    def get_existing_bank_account(self, account_code: str, currency: str, subsidiary_id: str) -> dict | None:
+        """Return a cached bank account when account_code, currency, and subsidiary_id all match."""
+        matches = [
+            item
+            for item in self._ensure_bank_accounts_cache()
+            if account_code and item.get("account_code") == account_code
+            and currency and item.get("currency") == currency
+            and subsidiary_id and item.get("subsidiary_id") == subsidiary_id
+        ]
+        if not matches:
+            return None
+        if len(matches) > 1:
+            raise ValueError(
+                f"Multiple bank accounts found for account_code={account_code}, "
+                f"currency={currency}, subsidiary_id={subsidiary_id}."
+            )
+        return matches[0]
 
 
 class BankTransactionsSink(FallbackSink):
@@ -305,6 +330,36 @@ class BankTransactionsSink(FallbackSink):
             "objectName": "bank-accounts",
         },
     ]
+
+    def preprocess_record(self, record: dict, context: dict) -> dict:
+        """
+        Resolve bank account if bank_account_id is not set.
+        Resolve exchange rate for the bank transaction if the associated record has a matching external_id.
+        """
+        record = super().preprocess_record(record, context)
+
+        # externalId is popped before upsert; ETL pairs ledger/BT via external_references.id
+        refs = record.get("external_references") or []
+        external_id = refs[0].get("id") if refs and isinstance(refs[0], dict) else None
+        if self._failed_matched_record_for_external_id(external_id):
+            self.logger.info(
+                "Skipping bank-transaction %s because matching record failed",
+                external_id,
+            )
+            raise ValueError(f"Skipping bank-transaction {external_id} because matching record failed")
+        self._apply_record_exchange_rate(record, external_id)
+
+        # if bank_account_id is not set, and account_code is set, try to resolve the bank_account_id from the account_code
+        currency = record.get("net_amount", {}).get("currency")
+        subsidiary_id = record.pop("subsidiary_id", None)
+        account_code = record.pop("account_code", None)
+        if not record.get("bank_account_id") and account_code and subsidiary_id:
+            bank_account = self.get_existing_bank_account(account_code, currency, subsidiary_id)
+            if bank_account:
+                record["bank_account_id"] = bank_account["id"]
+            else:
+                raise ValueError(f"Bank account not found for account_code={account_code}, subsidiary_id={subsidiary_id}")
+        return record
 
     def _apply_record_exchange_rate(
         self, record: dict, external_id: str | None
@@ -343,16 +398,6 @@ class BankTransactionsSink(FallbackSink):
         net_amount_transaction["currency"] = target_currency
 
     def upsert_record(self, record: dict, context: dict):
-        # externalId is popped before upsert; ETL pairs ledger/BT via external_references.id
-        refs = record.get("external_references") or []
-        external_id = refs[0].get("id") if refs and isinstance(refs[0], dict) else None
-        if self._failed_matched_record_for_external_id(external_id):
-            self.logger.info(
-                "Skipping bank-transaction %s because matching record failed",
-                external_id,
-            )
-            return None, False, {}
-        self._apply_record_exchange_rate(record, external_id)
         try:
             return super().upsert_record(record, context)
         except Exception as e:
@@ -665,35 +710,6 @@ class BankAccountsSink(FallbackSink):
     name = "bank-accounts"
     allows_upserts = False
 
-    def _ensure_bank_accounts_cache(self) -> list[dict]:
-        """Load all Rillet bank accounts once; cache is a list (not code-keyed)."""
-        cache = self._lookup_cache.get("bank-accounts")
-        if not isinstance(cache, list):
-            self._refresh_lookup_cache("bank-accounts")
-        return self._lookup_cache["bank-accounts"]
-
-    def get_existing_bank_account(self, record: dict) -> dict | None:
-        """Return a cached bank account when account_code, currency, and subsidiary_id all match."""
-        account_code = record.get("account_code")
-        currency = record.get("currency")
-        subsidiary_id = record.get("subsidiary_id")
-
-        matches = [
-            item
-            for item in self._ensure_bank_accounts_cache()
-            if account_code and item.get("account_code") == account_code
-            and currency and item.get("currency") == currency
-            and subsidiary_id and item.get("subsidiary_id") == subsidiary_id
-        ]
-        if not matches:
-            return None
-        if len(matches) > 1:
-            raise ValueError(
-                f"Multiple bank accounts found for account_code={account_code}, "
-                f"currency={currency}, subsidiary_id={subsidiary_id}."
-            )
-        return matches[0]
-
     def preprocess_record(self, record: dict, context: dict) -> dict:
         record = super().preprocess_record(record, context)
         # If Rillet already has a cash account mapped to this GL account_code, reuse it
@@ -701,7 +717,7 @@ class BankAccountsSink(FallbackSink):
 
         if not record.get("id"):
             account_code = record.get("account_code")
-            bank_account = self.get_existing_bank_account(record)
+            bank_account = self.get_existing_bank_account(account_code, record.get("currency"), record.get("subsidiary_id"))
             if bank_account:
                 self.logger.info(
                     f"Existing bank account {bank_account.get('id')} found for GL account code {account_code}"
