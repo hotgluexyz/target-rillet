@@ -1,0 +1,3 @@
+{"type": "SCHEMA", "stream": "bank-accounts", "schema": {"type": "object", "properties": {"externalId": {}, "id": {}, "account_code": {}, "currency": {}, "subsidiary_id": {}}}, "key_properties": []}
+{"type": "RECORD", "stream": "bank-accounts", "record": {"externalId": "-Fallback-scrubbed-gaYUkKaiZbKufTeReV", "id": "019f3d60-853f-7172-8b69-67cad1be9749", "account_code": "21110", "currency": "USD", "subsidiary_id": "019d4ff9-183c-73a2-88ff-455050d76d93"}}
+{"type": "STATE", "value": {}}

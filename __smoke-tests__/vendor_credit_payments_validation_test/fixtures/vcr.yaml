@@ -1,0 +1,85 @@
+interactions:
+- request:
+    body: '{"applications": [{"bill_id": "01a27fd6-bcc2-70b4-bd49-d4b3e183741a", "amount":
+      {"amount": "1.00", "currency": "USD"}}]}'
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '120'
+      Content-Type:
+      - application/json
+      User-Agent:
+      - python-requests/2.34.2
+      X-Rillet-API-Version:
+      - '4'
+    method: POST
+    uri: https://sandbox.api.rillet.com/vendor-credits/01a27fe3-7741-7641-8ce3-97f27aaf0726/applications
+  response:
+    body:
+      string: '{"credit_number": "-Fallback-scrubbed-PXSgPfBuEDUAgUBqPcEhiGlOgekntM",
+        "date": "2026-12-16", "gl_impact_date": "2026-12-16", "line_items": [{"account_code":
+        "60215", "amount": {"amount": "1", "currency": "USD"}, "description": "-Fallback-scrubbed-OnIlDqmALYicaClsxuXLRaU",
+        "fields": [], "id": "01a27fe3-7741-76ef-a172-77140515c16e", "net_amount":
+        {"amount": "1", "currency": "USD"}, "tax_amount": {"amount": "0", "currency":
+        "USD"}}], "vendor_id": "01a20e31-6494-71ba-9791-28da0836e46f", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "id": "01a27fe3-7741-7641-8ce3-97f27aaf0726",
+        "organization_id": "019d4ff9-183c-7195-89a9-dee5e3b4f584", "status": "-Fallback-scrubbed-ruQjxwm",
+        "amount": {"amount": "1", "currency": "USD"}, "applied_amount": {"amount":
+        "1", "currency": "USD"}, "remaining_amount": {"amount": "0", "currency": "USD"},
+        "applications": [{"id": "01a27fe4-42e4-716e-86a4-70dadd3720b5", "vendor_credit_id":
+        "01a27fe3-7741-7641-8ce3-97f27aaf0726", "bill_id": "01a27fd6-bcc2-70b4-bd49-d4b3e183741a",
+        "bill_number": "-Fallback-scrubbed-OcGNSugwlrWHgXmbMOnWu", "amount": {"amount":
+        "1", "currency": "USD"}, "application_date": "2026-12-16"}], "updated_at":
+        "2026-12-16T17:26:35.424575Z"}'
+    headers:
+      Cache-Control:
+      - no-cache, no-store, max-age=0, must-revalidate
+      Connection:
+      - keep-alive
+      Content-Type:
+      - application/json
+      Date:
+      - Wed, 16 Dec 2026 17:26:35 GMT
+      Expires:
+      - '0'
+      Pragma:
+      - no-cache
+      Via:
+      - 1.1 8521e73c533d2aa6f132eff972afc236.cloudfront.net (CloudFront)
+      X-Amz-Cf-Id:
+      - 2RsLasLHiwoxz54TgZ_mSg0OIQ9S61ZJN9rgZVFp681tUwi48kU8og==
+      X-Amz-Cf-Pop:
+      - BCN50-P2
+      X-Cache:
+      - Miss from cloudfront
+      X-Content-Type-Options:
+      - nosniff
+      X-Frame-Options:
+      - DENY
+      X-Rillet-Release:
+      - 31b63a3e916c402da8b6ec354631069e1c0b0681
+      X-Trace-Id:
+      - e8ec369e878628b0c49f137da1aab1a9
+      X-XSS-Protection:
+      - '0'
+      content-length:
+      - '1058'
+      vary:
+      - accept-encoding
+      x-amz-apigw-id:
+      - IfR32EVNPHcEcsQ=
+      x-amzn-Remapped-Connection:
+      - keep-alive
+      x-amzn-Remapped-Date:
+      - Wed, 16 Dec 2026 17:26:35 GMT
+      x-amzn-RequestId:
+      - 5bf8e2c5-0739-40ac-bc63-fdd66416d4a5
+    status:
+      code: 200
+      message: OK
+version: 1

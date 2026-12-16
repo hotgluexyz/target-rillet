@@ -1,0 +1,81 @@
+interactions:
+- request:
+    body: '{"name": "Fake-Donald Butler", "currency": "USD", "date": "2026-12-16",
+      "items": [{"amount": {"amount": "1.00", "currency": "USD"}, "account_code":
+      "11320", "side": "-Fallback-scrubbed-BgXGZ", "description": "-Fallback-scrubbed-bBWCepunXWauOCKM"},
+      {"amount": {"amount": "1.00", "currency": "USD"}, "account_code": "11320", "side":
+      "-Fallback-scrubbed-ehmeiF", "description": "-Fallback-scrubbed-CQKBfvVcpJBhgkjvL"}]}'
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '416'
+      Content-Type:
+      - application/json
+      User-Agent:
+      - python-requests/2.34.2
+      X-Rillet-API-Version:
+      - '2'
+    method: POST
+    uri: https://sandbox.api.rillet.com/journal-entries
+  response:
+    body:
+      string: '{"id": "01a27f9c-6dd5-7660-91fa-69344b4f10f7", "subsidiary_id": "019d4ff9-183c-73a2-88ff-455050d76d93",
+        "name": "Fake-Donald Butler", "currency": "USD", "items": [{"id": "01a27f9c-6dd5-73c0-bfc5-4e934b86b222",
+        "description": "-Fallback-scrubbed-bBWCepunXWauOCKM", "amount": {"amount":
+        "1", "currency": "USD"}, "account_code": "11320", "side": "-Fallback-scrubbed-BgXGZ",
+        "fields": []}, {"id": "01a27f9c-6dd5-71ba-aeb8-81fb1e5627ce", "description":
+        "-Fallback-scrubbed-CQKBfvVcpJBhgkjvL", "amount": {"amount": "1", "currency":
+        "USD"}, "account_code": "11320", "side": "-Fallback-scrubbed-ehmeiF", "fields":
+        []}], "date": "2026-12-16", "updated_at": "2026-12-16T16:08:07.931589Z"}'
+    headers:
+      Cache-Control:
+      - no-cache, no-store, max-age=0, must-revalidate
+      Connection:
+      - keep-alive
+      Content-Type:
+      - application/json
+      Date:
+      - Wed, 16 Dec 2026 16:08:08 GMT
+      Expires:
+      - '0'
+      Pragma:
+      - no-cache
+      Via:
+      - 1.1 3fa7f6b10564455595120abd27031bfa.cloudfront.net (CloudFront)
+      X-Amz-Cf-Id:
+      - 5SUAQYiqMEqIZ62quTXQaQe2WLXcTpnI5e4p_6WIsYue96A4Bq1Hwg==
+      X-Amz-Cf-Pop:
+      - TLV55-P2
+      X-Cache:
+      - Miss from cloudfront
+      X-Content-Type-Options:
+      - nosniff
+      X-Frame-Options:
+      - DENY
+      X-Rillet-Release:
+      - a5278a5335d475cd1830dae1db6e05d48a70cdf6
+      X-Trace-Id:
+      - ccbd792ce02810b8797627516b1feff1
+      X-XSS-Protection:
+      - '0'
+      content-length:
+      - '561'
+      vary:
+      - accept-encoding
+      x-amz-apigw-id:
+      - IfGYSF6rPHcEmgQ=
+      x-amzn-Remapped-Connection:
+      - keep-alive
+      x-amzn-Remapped-Date:
+      - Wed, 16 Dec 2026 16:08:08 GMT
+      x-amzn-RequestId:
+      - 70a486ac-365a-47ae-9e01-36e5fd28ab99
+    status:
+      code: 200
+      message: OK
+version: 1

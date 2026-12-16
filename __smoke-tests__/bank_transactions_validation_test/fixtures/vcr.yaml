@@ -1,0 +1,79 @@
+interactions:
+- request:
+    body: '{"bank_account_id": "01a1ead9-f20e-77bc-98d0-ae78f1329943", "subsidiary_id":
+      "019d4ff9-183c-73a2-88ff-455050d76d93", "date": "2026-08-28", "name": "Fake-Cynthia
+      Leon", "merchant": "-Fallback-scrubbed-lMIoSzOUNDNLkB", "net_amount": {"amount":
+      "-56.92", "currency": "USD"}, "fee": {"amount": "0", "currency": "USD"}, "pending":
+      false, "excluded": false}'
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '351'
+      Content-Type:
+      - application/json
+      User-Agent:
+      - python-requests/2.34.2
+      X-Rillet-API-Version:
+      - '3'
+    method: PUT
+    uri: https://sandbox.api.rillet.com/bank-transactions/01a27bba-4c0f-737d-829a-4acc121a659c
+  response:
+    body:
+      string: '{"id": "01a27bba-4c0f-737d-829a-4acc121a659c", "bank_account_id": "01a1ead9-f20e-77bc-98d0-ae78f1329943",
+        "subsidiary_id": "019d4ff9-183c-73a2-88ff-455050d76d93", "date": "2026-08-28",
+        "name": "Fake-Cynthia Leon", "merchant": "-Fallback-scrubbed-lMIoSzOUNDNLkB",
+        "net_amount": {"amount": "-56.92", "currency": "USD"}, "fee": {"amount": "0",
+        "currency": "USD"}, "pending": false, "excluded": false, "external_references":
+        []}'
+    headers:
+      Cache-Control:
+      - no-cache, no-store, max-age=0, must-revalidate
+      Connection:
+      - keep-alive
+      Content-Type:
+      - application/json
+      Date:
+      - Wed, 16 Dec 2026 16:26:49 GMT
+      Expires:
+      - '0'
+      Pragma:
+      - no-cache
+      Via:
+      - 1.1 0bdcfd9f373a3f6bd484d313c5922e84.cloudfront.net (CloudFront)
+      X-Amz-Cf-Id:
+      - Mfr7pF4knA3VaSSYGBvZKkkDu75TwlN0JnnhJzlEhuDn1KJpATjn9g==
+      X-Amz-Cf-Pop:
+      - TLV55-P2
+      X-Cache:
+      - Miss from cloudfront
+      X-Content-Type-Options:
+      - nosniff
+      X-Frame-Options:
+      - DENY
+      X-Rillet-Release:
+      - a5278a5335d475cd1830dae1db6e05d48a70cdf6
+      X-Trace-Id:
+      - 516d3d673e21c69c4edd59ccf3f78c09
+      X-XSS-Protection:
+      - '0'
+      content-length:
+      - '383'
+      vary:
+      - accept-encoding
+      x-amz-apigw-id:
+      - IfJHmGQZPHcEvgQ=
+      x-amzn-Remapped-Connection:
+      - keep-alive
+      x-amzn-Remapped-Date:
+      - Wed, 16 Dec 2026 16:26:49 GMT
+      x-amzn-RequestId:
+      - ba636040-0e7c-447a-9c41-b6c9cacbbc5d
+    status:
+      code: 200
+      message: OK
+version: 1

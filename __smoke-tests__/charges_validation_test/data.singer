@@ -1,0 +1,3 @@
+{"type":"SCHEMA","stream":"charges","schema":{"type":"object","properties":{"externalId":{},"vendor_id":{},"subsidiary_id":{},"currency":{},"charge_date":{},"funding_account_code":{},"items":{}}},"key_properties":[]}
+{"type": "RECORD", "stream": "charges", "record": {"externalId": "-Fallback-scrubbed-cdXsvxnWfCYZXlOrcLCLopZ", "vendor_id": "01a20e31-6494-71ba-9791-28da0836e46f", "subsidiary_id": "019d4ff9-183c-73a2-88ff-455050d76d93", "currency": "USD", "charge_date": "2026-12-16", "funding_account_code": "11111", "items": [{"description": "-Fallback-scrubbed-jZxgJAtEXNtuGGqeMNylaInpRE", "account_code": "60215", "amount": {"amount": "56.92", "currency": "USD"}}]}}
+{"type":"STATE","value":{}}
