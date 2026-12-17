@@ -1,0 +1,3 @@
+{"type": "SCHEMA", "stream": "external-reference-types", "schema": {"type": ["object", "null"], "properties": {"slug": {"type": ["string", "null"]}, "name": {"type": ["string", "null"]}, "externalId": {"type": ["string", "null"]}}}, "key_properties": []}
+{"type": "RECORD", "stream": "external-reference-types", "record": {"slug": "Fake-Jesse Powell", "name": "Fake-Jesse Powell", "externalId": "-Fallback-scrubbed-gmbwNaDQe"}}
+{"type": "STATE", "value": {}}

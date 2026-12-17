@@ -1,0 +1,3 @@
+{"type":"SCHEMA","stream":"reconcile-transactions","schema":{"type":"object","properties":{"id":{},"externalId":{},"transaction_ids":{},"reimbursement_ids":{}}},"key_properties":[]}
+{"type": "RECORD", "stream": "reconcile-transactions", "record": {"id": "-Fallback-scrubbed-qFhSwEIfbDBvsNkBIIVJLZEFqB", "externalId": "-Fallback-scrubbed-qFhSwEIfbDBvsNkBIIVJLZEFqB", "transaction_ids": ["01a27bba-4c0f-737d-829a-4acc121a659c"], "reimbursement_ids": ["01a27fe5-fc0c-7445-bdf0-4ae2231f0345"]}}
+{"type":"STATE","value":{}}

@@ -1,0 +1,3 @@
+{"type":"SCHEMA","stream":"Bills","schema":{"type":"object","properties":{"externalId":{},"vendorId":{},"billNumber":{},"currency":{},"issueDate":{},"dueDate":{},"status":{},"subsidiaryId":{},"lineItems":{}}},"key_properties":[]}
+{"type": "RECORD", "stream": "Bills", "record": {"externalId": "-Fallback-scrubbed-OcGNSugwlrWHgXmbMOnWu", "vendorId": "01a20e31-6494-71ba-9791-28da0836e46f", "billNumber": "-Fallback-scrubbed-OcGNSugwlrWHgXmbMOnWu", "currency": "USD", "issueDate": "2026-12-16", "dueDate": "2026-12-30", "status": "-Fallback-scrubbed-qDiWnU", "subsidiaryId": "019d4ff9-183c-73a2-88ff-455050d76d93", "lineItems": [{"description": "-Fallback-scrubbed-UMXjrAssvRdjWI", "accountNumber": "60215", "amount": "1.00"}]}}
+{"type":"STATE","value":{}}

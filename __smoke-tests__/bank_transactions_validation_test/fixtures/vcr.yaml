@@ -1,0 +1,77 @@
+interactions:
+- request:
+    body: '{"bank_account_id": "019e51a1-7162-7470-b6b2-15220983fc1c", "date": "2026-11-17",
+      "name": "Fake-Brett Rasmussen", "merchant": "", "net_amount": {"amount": "100",
+      "currency": "USD"}, "fee": {"amount": "0", "currency": "USD"}, "pending": false,
+      "excluded": false}'
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '261'
+      Content-Type:
+      - application/json
+      User-Agent:
+      - python-requests/2.34.2
+      X-Rillet-API-Version:
+      - '3'
+    method: PUT
+    uri: https://sandbox.api.rillet.com/bank-transactions/01a1ea04-c69a-7677-9322-0574999dac40
+  response:
+    body:
+      string: '{"id": "01a1ea04-c69a-7677-9322-0574999dac40", "bank_account_id": "019e51a1-7162-7470-b6b2-15220983fc1c",
+        "subsidiary_id": "019d4ff9-183c-73a2-88ff-455050d76d93", "date": "2026-11-17",
+        "name": "Fake-Brett Rasmussen", "merchant": "", "net_amount": {"amount": "100",
+        "currency": "USD"}, "fee": {"amount": "0", "currency": "USD"}, "pending":
+        false, "excluded": false, "external_references": []}'
+    headers:
+      Cache-Control:
+      - no-cache, no-store, max-age=0, must-revalidate
+      Connection:
+      - keep-alive
+      Content-Type:
+      - application/json
+      Date:
+      - Thu, 17 Dec 2026 12:20:53 GMT
+      Expires:
+      - '0'
+      Pragma:
+      - no-cache
+      Via:
+      - 1.1 9d8b4a38fdbb4bbc6f2eb732c0ec4b4c.cloudfront.net (CloudFront)
+      X-Amz-Cf-Id:
+      - N-UAf6rs6XqtTttR2myWZXgxxKFfZA5C4St3SfdjHmUFln_xmZOhnQ==
+      X-Amz-Cf-Pop:
+      - TLV55-P2
+      X-Cache:
+      - Miss from cloudfront
+      X-Content-Type-Options:
+      - nosniff
+      X-Frame-Options:
+      - DENY
+      X-Rillet-Release:
+      - d6f0e019ffac68c06b3fc5cc57c771f27fff1772
+      X-Trace-Id:
+      - b16b0a892b4c4a365bbb4be1aef2b21f
+      X-XSS-Protection:
+      - '0'
+      content-length:
+      - '385'
+      vary:
+      - accept-encoding
+      x-amz-apigw-id:
+      - Ih4B7EycvHcEdbg=
+      x-amzn-Remapped-Connection:
+      - keep-alive
+      x-amzn-Remapped-Date:
+      - Thu, 17 Dec 2026 12:20:53 GMT
+      x-amzn-RequestId:
+      - dfff1047-94fd-464a-b079-8a12d661c7bb
+    status:
+      code: 200
+      message: OK
+version: 1
