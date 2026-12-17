@@ -18,7 +18,8 @@ from target_rillet.sinks import (
     VendorCreditsPaymentsSink,
     VendorCreditsSink,
     UnsupportedSink,
-    ExternalReferenceTypesSink
+    ExternalReferenceTypesSink,
+    QuickEntrySink
 )
 
 
@@ -68,7 +69,8 @@ class TargetRillet(TargetHotglue):
         VendorCreditsPaymentsSink,
         VendorCreditsSink,
         UnsupportedSink,
-        ExternalReferenceTypesSink
+        ExternalReferenceTypesSink,
+        QuickEntrySink
     ]
 
     def get_sink_class(self, stream_name: str) -> Type[Sink]:
