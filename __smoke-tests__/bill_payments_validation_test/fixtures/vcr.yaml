@@ -1,2 +1,73 @@
-interactions: []
+interactions:
+- request:
+    body: '{"bill_id": "01a26152-afb8-70d2-82f6-5add0b64b501", "account_code": "15964",
+      "amount": {"amount": "0.01", "currency": "USD"}, "date": "2026-12-17"}'
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '147'
+      Content-Type:
+      - application/json
+      User-Agent:
+      - python-requests/2.34.2
+      X-Rillet-API-Version:
+      - '2'
+    method: POST
+    uri: https://sandbox.api.rillet.com/bills/01a26152-afb8-70d2-82f6-5add0b64b501/payments
+  response:
+    body:
+      string: '{"id": "01a28476-549c-7366-a90e-99bce4a2320a", "status": "-Fallback-scrubbed-RjJicrEWw",
+        "bill_id": "01a26152-afb8-70d2-82f6-5add0b64b501", "amount": {"amount": "0.01",
+        "currency": "USD"}, "date": "2026-12-17", "account_code": "15964"}'
+    headers:
+      Cache-Control:
+      - no-cache, no-store, max-age=0, must-revalidate
+      Connection:
+      - keep-alive
+      Content-Type:
+      - application/json
+      Date:
+      - Thu, 17 Dec 2026 14:44:37 GMT
+      Expires:
+      - '0'
+      Pragma:
+      - no-cache
+      Via:
+      - 1.1 a086f9674a01c7542c440ffacd39476a.cloudfront.net (CloudFront)
+      X-Amz-Cf-Id:
+      - 5ZRiOixFPqWhSeIH-Z1OE7fDydoxkyi_J8KLKCqFCB3xrBWDlGnL9A==
+      X-Amz-Cf-Pop:
+      - JFK52-P9
+      X-Cache:
+      - Miss from cloudfront
+      X-Content-Type-Options:
+      - nosniff
+      X-Frame-Options:
+      - DENY
+      X-Rillet-Release:
+      - 07fcbdc07e25424c1b460291d9a95b204d74696b
+      X-Trace-Id:
+      - 61679639ead9d9b62bb0ab6bf4afcec5
+      X-XSS-Protection:
+      - '0'
+      content-length:
+      - '202'
+      vary:
+      - accept-encoding
+      x-amz-apigw-id:
+      - IiNFXEQJPHcEtCQ=
+      x-amzn-Remapped-Connection:
+      - keep-alive
+      x-amzn-Remapped-Date:
+      - Thu, 17 Dec 2026 14:44:37 GMT
+      x-amzn-RequestId:
+      - fd241373-468d-4653-9c63-1a8871c18749
+    status:
+      code: 200
+      message: OK
 version: 1
