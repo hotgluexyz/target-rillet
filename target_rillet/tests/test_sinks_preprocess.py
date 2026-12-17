@@ -399,7 +399,7 @@ class TestFallbackSinkPreprocessRecord:
 
 
 class TestBankTransactionsSinkPreprocessRecord:
-    def test_inherits_fallback_subsidiary_resolution(self):
+    def test_preprocess_pops_subsidiary_id_after_resolution(self):
         sink = make_sink(
             BankTransactionsSink, "bank-transactions", lookup_cache=LOOKUP_CACHE
         )
@@ -407,9 +407,10 @@ class TestBankTransactionsSinkPreprocessRecord:
             {"bank_account_id": "ba-1", "subsidiaryName": "US Entity"},
             {},
         )
-        assert payload["subsidiary_id"] == "sub-123"
+        assert payload["bank_account_id"] == "ba-1"
+        assert "subsidiary_id" not in payload
 
-    def test_upsert_skips_when_matching_record_failed(self, monkeypatch):
+    def test_preprocess_raises_when_matching_record_failed(self):
         sink = make_sink(
             BankTransactionsSink, "bank-transactions", lookup_cache=LOOKUP_CACHE
         )
@@ -420,30 +421,16 @@ class TestBankTransactionsSinkPreprocessRecord:
                 ],
             }
         }
-        called = []
+        with pytest.raises(ValueError, match="matching record failed"):
+            sink.preprocess_record(
+                {
+                    "bank_account_id": "ba-1",
+                    "external_references": [{"type": "Navan-Hotglue", "id": "ext-1"}],
+                },
+                {},
+            )
 
-        def fail_if_called(*args, **kwargs):
-            called.append(True)
-            raise AssertionError("should not POST bank-transaction")
-
-        monkeypatch.setattr(
-            FallbackSink, "upsert_record", fail_if_called
-        )
-
-        record_id, success, state_updates = sink.upsert_record(
-            {
-                "bank_account_id": "ba-1",
-                "external_references": [{"type": "Navan-Hotglue", "id": "ext-1"}],
-            },
-            {},
-        )
-
-        assert record_id is None
-        assert success is False
-        assert state_updates == {}
-        assert called == []
-
-    def test_upsert_converts_net_amount_when_flagged(self, monkeypatch):
+    def test_preprocess_converts_net_amount_when_flagged(self):
         sink = make_sink(
             BankTransactionsSink, "bank-transactions", lookup_cache=LOOKUP_CACHE
         )
@@ -455,15 +442,7 @@ class TestBankTransactionsSinkPreprocessRecord:
                 "date": "2026-09-24",
             }
         }
-        captured = {}
-
-        def fake_upsert(self, record, context):
-            captured["record"] = record
-            return "bt-1", True, {}
-
-        monkeypatch.setattr(FallbackSink, "upsert_record", fake_upsert)
-
-        record_id, success, _ = sink.upsert_record(
+        payload = sink.preprocess_record(
             {
                 "bank_account_id": "ba-gbp",
                 "process_transaction_exchange_rate": True,
@@ -473,28 +452,18 @@ class TestBankTransactionsSinkPreprocessRecord:
             {},
         )
 
-        assert record_id == "bt-1"
-        assert success is True
-        assert captured["record"]["net_amount"] == {
+        assert payload["net_amount"] == {
             "amount": -75.0,
             "currency": "GBP",
         }
-        assert "process_transaction_exchange_rate" not in captured["record"]
+        assert "process_transaction_exchange_rate" not in payload
 
-    def test_upsert_fails_when_exchange_rate_missing(self, monkeypatch):
+    def test_preprocess_fails_when_exchange_rate_missing(self):
         sink = make_sink(
             BankTransactionsSink, "bank-transactions", lookup_cache=LOOKUP_CACHE
         )
-        called = []
-
-        def fail_if_called(*args, **kwargs):
-            called.append(True)
-            raise AssertionError("should not POST bank-transaction")
-
-        monkeypatch.setattr(FallbackSink, "upsert_record", fail_if_called)
-
         with pytest.raises(ValueError, match="requires exchange rate conversion"):
-            sink.upsert_record(
+            sink.preprocess_record(
                 {
                     "bank_account_id": "ba-gbp",
                     "process_transaction_exchange_rate": True,
@@ -506,9 +475,7 @@ class TestBankTransactionsSinkPreprocessRecord:
                 {},
             )
 
-        assert called == []
-
-    def test_upsert_fails_when_exchange_rate_pair_unsupported(self, monkeypatch):
+    def test_preprocess_fails_when_exchange_rate_pair_unsupported(self):
         sink = make_sink(
             BankTransactionsSink, "bank-transactions", lookup_cache=LOOKUP_CACHE
         )
@@ -520,16 +487,8 @@ class TestBankTransactionsSinkPreprocessRecord:
                 "date": "2026-09-24",
             }
         }
-        called = []
-
-        def fail_if_called(*args, **kwargs):
-            called.append(True)
-            raise AssertionError("should not POST bank-transaction")
-
-        monkeypatch.setattr(FallbackSink, "upsert_record", fail_if_called)
-
         with pytest.raises(ValueError, match="does not match"):
-            sink.upsert_record(
+            sink.preprocess_record(
                 {
                     "bank_account_id": "ba-gbp",
                     "process_transaction_exchange_rate": True,
@@ -539,21 +498,11 @@ class TestBankTransactionsSinkPreprocessRecord:
                 {},
             )
 
-        assert called == []
-
-    def test_upsert_unflagged_is_noop(self, monkeypatch):
+    def test_preprocess_leaves_net_amount_unflagged(self):
         sink = make_sink(
             BankTransactionsSink, "bank-transactions", lookup_cache=LOOKUP_CACHE
         )
-        captured = {}
-
-        def fake_upsert(self, record, context):
-            captured["record"] = record
-            return "bt-1", True, {}
-
-        monkeypatch.setattr(FallbackSink, "upsert_record", fake_upsert)
-
-        sink.upsert_record(
+        payload = sink.preprocess_record(
             {
                 "bank_account_id": "ba-usd",
                 "net_amount": {"amount": -50.0, "currency": "USD"},
@@ -562,7 +511,7 @@ class TestBankTransactionsSinkPreprocessRecord:
             {},
         )
 
-        assert captured["record"]["net_amount"] == {
+        assert payload["net_amount"] == {
             "amount": -50.0,
             "currency": "USD",
         }
@@ -1453,3 +1402,158 @@ class TestVendorCreditsPaymentsSink:
         sink = make_sink(VendorCreditsPaymentsSink, "vendor_credit_payments")
         with pytest.raises(InvalidPayloadError, match="bill_id is required"):
             sink.preprocess_record({"vendor_credit_id": "vc-1"}, {})
+
+
+ROLL_PERIODS = [
+    {"start": "2025-03-01", "end": "2025-03-31", "status": "CLOSED"},
+    {"start": "2025-04-01", "end": "2025-04-30", "status": "CLOSED"},
+    {"start": "2025-05-01", "end": "2025-05-31", "status": "OPEN"},
+    {"start": "2025-06-01", "end": "2025-06-30", "status": "OPEN"},
+]
+
+ROLL_CONFIG = {**SAMPLE_CONFIG, "roll_to_next_open_period": True}
+
+
+class TestRollToNextOpenPeriodImpactDate:
+    def test_disabled_leaves_impact_date_unchanged(self):
+        sink = make_sink(BillsSink, "Bills", lookup_cache=LOOKUP_CACHE)
+        impact = "2025-04-15T00:00:00.000000Z"
+        payload = sink.preprocess_record(
+            {
+                "vendorId": "vendor-1",
+                "issueDate": "2024-01-01",
+                "impactDate": impact,
+                "expenses": [{"accountNumber": "6100", "amount": "1"}],
+            },
+            {},
+        )
+        assert payload["impact_date"] == impact
+
+    def test_open_period_leaves_impact_date_unchanged(self):
+        sink = make_sink(
+            BillsSink, "Bills", config=ROLL_CONFIG, lookup_cache=LOOKUP_CACHE
+        )
+        sink._target._accounting_periods = ROLL_PERIODS
+        impact = "2025-05-10T00:00:00.000000Z"
+        payload = sink.preprocess_record(
+            {
+                "vendorId": "vendor-1",
+                "issueDate": "2024-01-01",
+                "impactDate": impact,
+                "expenses": [{"accountNumber": "6100", "amount": "1"}],
+            },
+            {},
+        )
+        assert payload["impact_date"] == impact
+
+    def test_closed_period_rolls_bill_impact_date_preserves_bill_date(self):
+        sink = make_sink(
+            BillsSink, "Bills", config=ROLL_CONFIG, lookup_cache=LOOKUP_CACHE
+        )
+        sink._target._accounting_periods = ROLL_PERIODS
+        payload = sink.preprocess_record(
+            {
+                "vendorId": "vendor-1",
+                "issueDate": "2025-04-01T00:00:00.000000Z",
+                "impactDate": "2025-04-15T00:00:00.000000Z",
+                "expenses": [{"accountNumber": "6100", "amount": "1"}],
+            },
+            {},
+        )
+        assert payload["impact_date"] == "2025-05-01"
+        assert payload["bill_date"] == "2025-04-01T00:00:00.000000Z"
+
+    def test_closed_period_rolls_charge_impact_date_preserves_charge_date(self):
+        sink = make_sink(
+            ChargesSink, "charges", config=ROLL_CONFIG, lookup_cache=LOOKUP_CACHE
+        )
+        sink._target._accounting_periods = ROLL_PERIODS
+        payload = sink.preprocess_record(
+            {
+                "vendor_id": "vendor-1",
+                "subsidiaryId": "sub-1",
+                "charge_date": "2025-04-10T00:00:00.000000Z",
+                "impact_date": "2025-04-15T00:00:00.000000Z",
+                "items": [{"account_code": "6100", "amount": "10.00"}],
+            },
+            {},
+        )
+        assert payload["impact_date"] == "2025-05-01"
+        assert payload["charge_date"] == "2025-04-10T00:00:00.000000Z"
+
+    def test_closed_period_rolls_reimbursement_impact_date(self):
+        sink = make_sink(
+            ReimbursementsSink,
+            "reimbursements",
+            config=ROLL_CONFIG,
+            lookup_cache=LOOKUP_CACHE,
+        )
+        sink._target._accounting_periods = ROLL_PERIODS
+        payload = sink.preprocess_record(
+            {
+                "vendor_id": "vendor-1",
+                "subsidiaryId": "sub-1",
+                "reimbursement_date": "2025-04-01",
+                "impact_date": "2025-04-20",
+                "items": [{"account_code": "6100", "amount": "10.00"}],
+            },
+            {},
+        )
+        assert payload["impact_date"] == "2025-05-01"
+        assert payload["reimbursement_date"] == "2025-04-01"
+
+    def test_raises_when_no_subsequent_open_period(self):
+        sink = make_sink(
+            BillsSink, "Bills", config=ROLL_CONFIG, lookup_cache=LOOKUP_CACHE
+        )
+        sink._target._accounting_periods = [
+            {"start": "2025-04-01", "end": "2025-04-30", "status": "CLOSED"},
+        ]
+        with pytest.raises(ValueError, match="No open accounting period exists"):
+            sink.preprocess_record(
+                {
+                    "vendorId": "vendor-1",
+                    "impactDate": "2025-04-15",
+                    "expenses": [{"accountNumber": "6100", "amount": "1"}],
+                },
+                {},
+            )
+
+    def test_fetches_periods_once_per_sync(self):
+        sink = make_sink(
+            BillsSink, "Bills", config=ROLL_CONFIG, lookup_cache=LOOKUP_CACHE
+        )
+        response = MagicMock()
+        response.json.return_value = {"periods": ROLL_PERIODS}
+        sink.request_api = MagicMock(return_value=response)
+
+        for impact in ("2025-04-10", "2025-04-20"):
+            sink.preprocess_record(
+                {
+                    "vendorId": "vendor-1",
+                    "impactDate": impact,
+                    "expenses": [{"accountNumber": "6100", "amount": "1"}],
+                },
+                {},
+            )
+
+        sink.request_api.assert_called_once_with(
+            "GET",
+            endpoint="/books/periods",
+            headers={"X-Rillet-API-Version": "4"},
+        )
+
+    def test_raises_when_impact_date_not_in_any_period(self):
+        sink = make_sink(
+            BillsSink, "Bills", config=ROLL_CONFIG, lookup_cache=LOOKUP_CACHE
+        )
+        sink._target._accounting_periods = ROLL_PERIODS
+        with pytest.raises(ValueError, match="No accounting period contains"):
+            sink.preprocess_record(
+                {
+                    "vendorId": "vendor-1",
+                    "impactDate": "2010-01-01",
+                    "expenses": [{"accountNumber": "6100", "amount": "1"}],
+                },
+                {},
+            )

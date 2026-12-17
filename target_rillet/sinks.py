@@ -116,7 +116,7 @@ class BillsSink(RilletSink):
             "expense_number": record.get("billNumber"),
             "bill_date": record.get("issueDate"),
             "due_date": record.get("dueDate"),
-            "impact_date": record.get("impactDate"),
+            "impact_date": self.adjust_impact_date(record.get("impactDate")),
             "subsidiary_id": record.get("subsidiaryId"),
             "attachments": record.get("attachments", []),
             "description": record.get("description"),
@@ -452,6 +452,8 @@ class ChargesSink(FallbackSink):
             if item.get("fields"):
                 item["fields"] = self._resolve_custom_fields(item["fields"])
         record["items"] = self.process_prepaid_lines(record.get("items"))
+        if record.get("impact_date") is not None:
+            record["impact_date"] = self.adjust_impact_date(record["impact_date"])
         return record
 
     def upsert_record(self, record: dict, context: dict):
@@ -604,6 +606,8 @@ class ReimbursementsSink(FallbackSink):
         for item in record.get("items", []):
             if item.get("fields"):
                 item["fields"] = self._resolve_custom_fields(item["fields"])
+        if record.get("impact_date") is not None:
+            record["impact_date"] = self.adjust_impact_date(record["impact_date"])
         return record
 
     def upsert_record(self, record: dict, context: dict):

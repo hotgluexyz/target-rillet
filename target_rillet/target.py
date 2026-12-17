@@ -54,6 +54,15 @@ class TargetRillet(TargetHotglue):
             ),
             default=False,
         ),
+        th.Property(
+            "roll_to_next_open_period",
+            th.BooleanType,
+            description=(
+                "When true, roll bills, charges, and reimbursements with an "
+                "impact_date in a closed accounting period to the next open period."
+            ),
+            default=False,
+        ),
     ).to_dict()
 
     SINK_TYPES = [
