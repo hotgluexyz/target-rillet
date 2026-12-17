@@ -1,7 +1,7 @@
 {
     "sandbox": true,
     "id": "rillet",
-    "api_version": "2",
+    "api_version": "3",
     "input_path": "./etl-output/data.singer",
     "snapshot_dir": "./snapshots",
     "path_prefix": "",
