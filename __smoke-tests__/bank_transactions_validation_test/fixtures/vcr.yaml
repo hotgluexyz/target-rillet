@@ -1,10 +1,9 @@
 interactions:
 - request:
-    body: '{"bank_account_id": "01a1ead9-f20e-77bc-98d0-ae78f1329943", "subsidiary_id":
-      "019d4ff9-183c-73a2-88ff-455050d76d93", "date": "2026-08-28", "name": "Fake-Erica
-      Dixon", "merchant": "-Fallback-scrubbed-EGkvwohTcFxSnMNnCr", "net_amount": {"amount":
-      "-56.92", "currency": "USD"}, "fee": {"amount": "0", "currency": "USD"}, "pending":
-      false, "excluded": false}'
+    body: '{"bank_account_id": "019e51a1-7162-7470-b6b2-15220983fc1c", "subsidiary_id":
+      "019d4ff9-183c-73a2-88ff-455050d76d93", "date": "2026-11-17", "name": "Fake-Brett
+      Rasmussen", "merchant": "", "net_amount": {"amount": "100", "currency": "USD"},
+      "fee": {"amount": "0", "currency": "USD"}, "pending": false, "excluded": false}'
     headers:
       Accept:
       - '*/*'
@@ -13,7 +12,7 @@ interactions:
       Connection:
       - keep-alive
       Content-Length:
-      - '354'
+      - '318'
       Content-Type:
       - application/json
       User-Agent:
@@ -21,54 +20,58 @@ interactions:
       X-Rillet-API-Version:
       - '3'
     method: PUT
-    uri: https://sandbox.api.rillet.com/bank-transactions/01a27bba-4c0f-737d-829a-4acc121a659c
+    uri: https://sandbox.api.rillet.com/bank-transactions/01a1ea04-c69a-7677-9322-0574999dac40
   response:
     body:
-      string: '{"type": "https://rillet.com/exception/cash_transaction_reconciled",
-        "title": "-Fallback-scrubbed-xlxdbYTneXhbPMDdCPaJBvukt", "status": 409, "detail":
-        "-Fallback-scrubbed-jbsPmZAsifIhgZuOjLcHLrVniKxFjjwaafRTdVAskwjzISJiKXGlaYeeDNDITcmZwiPZXIIjZdNlYLJebHEdqeUrkvW"}'
+      string: '{"id": "01a1ea04-c69a-7677-9322-0574999dac40", "bank_account_id": "019e51a1-7162-7470-b6b2-15220983fc1c",
+        "subsidiary_id": "019d4ff9-183c-73a2-88ff-455050d76d93", "date": "2026-11-17",
+        "name": "Fake-Brett Rasmussen", "merchant": "", "net_amount": {"amount": "100",
+        "currency": "USD"}, "fee": {"amount": "0", "currency": "USD"}, "pending":
+        false, "excluded": false, "external_references": []}'
     headers:
       Cache-Control:
       - no-cache, no-store, max-age=0, must-revalidate
       Connection:
       - keep-alive
-      Content-Length:
-      - '264'
       Content-Type:
-      - application/problem+json
+      - application/json
       Date:
-      - Wed, 16 Dec 2026 20:09:39 GMT
+      - Thu, 17 Dec 2026 11:34:28 GMT
       Expires:
       - '0'
       Pragma:
       - no-cache
       Via:
-      - 1.1 826dea962bd7cfc5ba22e881cf311c46.cloudfront.net (CloudFront)
+      - 1.1 16d4018fa35a04e171d8b4d540fa2d5a.cloudfront.net (CloudFront)
       X-Amz-Cf-Id:
-      - GA3D_EGGusDXZ8KiHP8ksp6bma59Zigozm_hmzWQ6xfGjmtiJOBvWQ==
+      - FuVOlZoWlHpvgsMhT0bre3nCmeWicDIhHFO0giWCiXJzRK2mhwE0fw==
       X-Amz-Cf-Pop:
-      - BCN50-P2
+      - TLV55-P2
       X-Cache:
-      - Error from cloudfront
+      - Miss from cloudfront
       X-Content-Type-Options:
       - nosniff
       X-Frame-Options:
       - DENY
       X-Rillet-Release:
-      - 9bb1dac904b9a8c1bcc7aea211003eca71fa0494
+      - 66ece6e138693cb259021f3e65cb2c263806d140
       X-Trace-Id:
-      - fe01c55cb015ec557c8b85cc2b15978a
+      - fd203cc3ac32e1f267c0423d87bb74b0
       X-XSS-Protection:
       - '0'
+      content-length:
+      - '385'
+      vary:
+      - accept-encoding
       x-amz-apigw-id:
-      - IfpwqFSoPHcEbkA=
+      - IhxOzHRPPHcESLw=
       x-amzn-Remapped-Connection:
       - keep-alive
       x-amzn-Remapped-Date:
-      - Wed, 16 Dec 2026 20:09:39 GMT
+      - Thu, 17 Dec 2026 11:34:28 GMT
       x-amzn-RequestId:
-      - 48c6e92a-99bd-44d6-88a8-2d6c52e5d2f7
+      - 574d76c1-ef2a-488c-8c77-2863f482eb07
     status:
-      code: 409
-      message: Conflict
+      code: 200
+      message: OK
 version: 1
