@@ -151,6 +151,7 @@ class TestJournalsSinkPreprocessRecord:
             sink.preprocess_record(
                 {
                     "number": "NUM-1",
+                    "transactionDate": "2024-03-15",
                     "lineItems": [{"debitAmount": "1", "accountNumber": "1000"}],
                 },
                 {},
@@ -161,6 +162,7 @@ class TestJournalsSinkPreprocessRecord:
             sink.preprocess_record(
                 {
                     "description": "Monthly close",
+                    "transactionDate": "2024-03-15",
                     "lineItems": [{"debitAmount": "1", "accountNumber": "1000"}],
                 },
                 {},
@@ -173,6 +175,7 @@ class TestJournalsSinkPreprocessRecord:
         payload = sink.preprocess_record(
             {
                 "journalEntryNumber": "JE-002",
+                "transactionDate": "2024-03-15",
                 "lineItems": [{"debitAmount": "1", "accountNumber": "1000"}],
             },
             {},
@@ -184,6 +187,7 @@ class TestJournalsSinkPreprocessRecord:
         payload = sink.preprocess_record(
             {
                 "journalEntryNumber": "JE-003",
+                "transactionDate": "2024-03-15",
                 "subsidiaryName": "US Entity",
                 "lineItems": [{"debitAmount": "1", "accountNumber": "1000"}],
             },
@@ -196,6 +200,7 @@ class TestJournalsSinkPreprocessRecord:
         payload = sink.preprocess_record(
             {
                 "journalEntryNumber": "JE-004",
+                "transactionDate": "2024-03-15",
                 "lineItems": [
                     {
                         "debitAmount": "50",
