@@ -116,7 +116,6 @@ class BillsSink(RilletSink):
             "expense_number": record.get("billNumber"),
             "bill_date": record.get("issueDate"),
             "due_date": record.get("dueDate"),
-            "impact_date": self.adjust_impact_date(record.get("impactDate")),
             "subsidiary_id": record.get("subsidiaryId"),
             "attachments": record.get("attachments", []),
             "description": record.get("description"),
@@ -134,6 +133,10 @@ class BillsSink(RilletSink):
         if record.get("customFields", []):
             custom_fields = {field["name"]: field["value"] for field in record.get("customFields")}
             payload.update(custom_fields)
+        
+        impact_date = record.get("impactDate") or record.get("impact_date")
+        if impact_date:
+            payload["impact_date"] = self._target.adjust_impact_date(impact_date)
 
         expenses = []
         all_lines = record.get("expenses", []) + (record.get("lineItems", []))
