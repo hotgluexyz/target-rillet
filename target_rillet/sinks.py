@@ -137,7 +137,7 @@ class BillsSink(RilletSink):
             custom_fields = {field["name"]: field["value"] for field in record.get("customFields")}
             payload.update(custom_fields)
         
-        impact_date = record.get("impactDate") or record.get("impact_date")
+        impact_date = record.get("impactDate") or payload.get("impact_date")
         if impact_date:
             payload["impact_date"] = self.adjust_impact_date(impact_date)
 
