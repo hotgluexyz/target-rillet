@@ -2170,10 +2170,9 @@ interactions:
 - request:
     body: '{"vendor_id": "01a20e31-6494-71ba-9791-28da0836e46f", "expense_number":
       "-Fallback-scrubbed-OcGNSugwlrWHgXmbMOnWu", "bill_date": "2026-12-16", "due_date":
-      "2026-12-30", "impact_date": null, "subsidiary_id": "019d4ff9-183c-73a2-88ff-455050d76d93",
-      "description": null, "status": "-Fallback-scrubbed-qDiWnU", "items": [{"description":
-      "-Fallback-scrubbed-UMXjrAssvRdjWI", "account_code": "60215", "amount": {"amount":
-      "1.00", "currency": "USD"}}]}'
+      "2026-12-30", "subsidiary_id": "019d4ff9-183c-73a2-88ff-455050d76d93", "description":
+      null, "status": "-Fallback-scrubbed-qDiWnU", "items": [{"description": "-Fallback-scrubbed-UMXjrAssvRdjWI",
+      "account_code": "60215", "amount": {"amount": "1.00", "currency": "USD"}}]}'
     headers:
       Accept:
       - '*/*'
@@ -2182,7 +2181,7 @@ interactions:
       Connection:
       - keep-alive
       Content-Length:
-      - '445'
+      - '424'
       Content-Type:
       - application/json
       User-Agent:

@@ -84,7 +84,10 @@ class JournalsSink(RilletSink):
 
         currency = record.get("currency", "USD")
         payload["currency"] = currency
-        payload["date"] = record.get("transactionDate", "")
+        if not record.get("transactionDate"):
+            raise ValueError("transactionDate is required for journal entries")
+
+        payload["date"] = self.adjust_impact_date(record.get("transactionDate"))
 
         line_items = []
         for item in record.get("lineItems") or []:
@@ -116,7 +119,6 @@ class BillsSink(RilletSink):
             "expense_number": record.get("billNumber"),
             "bill_date": record.get("issueDate"),
             "due_date": record.get("dueDate"),
-            "impact_date": record.get("impactDate"),
             "subsidiary_id": record.get("subsidiaryId"),
             "attachments": record.get("attachments", []),
             "description": record.get("description"),
@@ -134,6 +136,10 @@ class BillsSink(RilletSink):
         if record.get("customFields", []):
             custom_fields = {field["name"]: field["value"] for field in record.get("customFields")}
             payload.update(custom_fields)
+        
+        impact_date = record.get("impactDate") or payload.get("impact_date")
+        if impact_date:
+            payload["impact_date"] = self.adjust_impact_date(impact_date)
 
         expenses = []
         all_lines = record.get("expenses", []) + (record.get("lineItems", []))
@@ -452,6 +458,8 @@ class ChargesSink(FallbackSink):
             if item.get("fields"):
                 item["fields"] = self._resolve_custom_fields(item["fields"])
         record["items"] = self.process_prepaid_lines(record.get("items"))
+        if record.get("impact_date") is not None:
+            record["impact_date"] = self.adjust_impact_date(record["impact_date"])
         return record
 
     def upsert_record(self, record: dict, context: dict):
@@ -604,6 +612,8 @@ class ReimbursementsSink(FallbackSink):
         for item in record.get("items", []):
             if item.get("fields"):
                 item["fields"] = self._resolve_custom_fields(item["fields"])
+        if record.get("impact_date") is not None:
+            record["impact_date"] = self.adjust_impact_date(record["impact_date"])
         return record
 
     def upsert_record(self, record: dict, context: dict):
@@ -778,7 +788,14 @@ class BillPaymentsSink(FallbackSink):
             "objectName": "Bills",
         },
     ]
-        
+
+    def preprocess_record(self, record: dict, context: dict) -> dict:
+        record = super().preprocess_record(record, context)
+        if not record.get("date"):
+            raise ValueError("date is required for bill payments")
+        record["date"] = self.adjust_impact_date(record["date"])
+        return record
+
     def handle_over_payment_error(self, bill_id: str) -> None:
         # When Rillet's Auto Rec is enabled and in the Cash account it identifies a corresponding bank transaction for a bill, 
         # Rillet creates the bill payment journal entry and automatically matches the transaction. This marks the bill as paid on the Rillet side.

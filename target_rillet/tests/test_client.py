@@ -3,7 +3,7 @@
 from unittest.mock import MagicMock
 
 from target_rillet.client import RilletSink
-from target_rillet.sinks import FallbackSink
+from target_rillet.sinks import BillsSink, FallbackSink
 from target_rillet.target import TargetRillet
 
 
@@ -94,6 +94,58 @@ def test_update_lookup_cache_object_list_replaces_matching_record():
         {"id": "vendor-1", "name": "Updated name"},
         {"id": "vendor-2", "name": "Other vendor"},
     ]
+
+
+ROLL_PERIODS = [
+    {"start": "2025-04-01", "end": "2025-04-30", "status": "CLOSED"},
+    {"start": "2025-05-01", "end": "2025-05-31", "status": "OPEN"},
+]
+
+
+def test_adjust_impact_date_disabled_returns_unchanged():
+    sink = BillsSink(
+        TargetRillet(config={"api_key": "test-api-key"}),
+        "Bills",
+        {"type": "object", "properties": {}},
+        [],
+    )
+    assert sink.adjust_impact_date("2025-04-15T00:00:00.000000Z") == (
+        "2025-04-15T00:00:00.000000Z"
+    )
+
+
+def test_adjust_impact_date_rolls_to_period_start():
+    sink = BillsSink(
+        TargetRillet(
+            config={"api_key": "test-api-key", "roll_to_next_open_period": True}
+        ),
+        "Bills",
+        {"type": "object", "properties": {}},
+        [],
+    )
+    sink._target._accounting_periods = ROLL_PERIODS
+    assert sink.adjust_impact_date("2025-04-15") == "2025-05-01"
+
+
+def test_get_accounting_periods_uses_api_v4():
+    sink = BillsSink(
+        TargetRillet(
+            config={"api_key": "test-api-key", "roll_to_next_open_period": True}
+        ),
+        "Bills",
+        {"type": "object", "properties": {}},
+        [],
+    )
+    response = MagicMock()
+    response.json.return_value = {"periods": ROLL_PERIODS}
+    sink.request_api = MagicMock(return_value=response)
+
+    assert sink._get_accounting_periods() == ROLL_PERIODS
+    sink.request_api.assert_called_once_with(
+        "GET",
+        endpoint="/books/periods",
+        headers={"X-Rillet-API-Version": "4"},
+    )
 
 
 def test_target_routes_every_named_sink_and_uses_fallback_for_unknown_streams():

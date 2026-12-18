@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date, datetime
 from typing import Dict, List, Optional
 
 import requests
@@ -102,7 +103,65 @@ class RilletSink(HotglueSink):
         elif 400 <= response.status_code < 500 and response.status_code != 429:
             raise FatalAPIError(self.get_error_message(response))
         super().validate_response(response)
-    
+
+    def _get_accounting_periods(self) -> list[dict]:
+        periods = getattr(self._target, "_accounting_periods", None)
+        if periods is None:
+            response = self.request_api(
+                "GET",
+                endpoint="/books/periods",
+                headers={"X-Rillet-API-Version": "4"},
+            )
+            periods = response.json().get("periods") or []
+            self._target._accounting_periods = periods
+        return periods
+
+    @staticmethod
+    def _parse_calendar_date(value: str) -> date:
+        normalized = value.replace("Z", "+00:00") if value.endswith("Z") else value
+        if "T" in normalized:
+            return datetime.fromisoformat(normalized).date()
+        return date.fromisoformat(normalized)
+
+    def _period_containing(self, impact_day: date, periods: list[dict]) -> dict | None:
+        for period in periods:
+            start = date.fromisoformat(period["start"])
+            end = date.fromisoformat(period["end"])
+            if start <= impact_day <= end:
+                return period
+        return None
+
+    def _next_open_period_start(self, closed_period: dict, periods: list[dict]) -> str:
+        closed_start = date.fromisoformat(closed_period["start"])
+        sorted_periods = sorted(periods, key=lambda item: item["start"])
+        for period in sorted_periods:
+            if date.fromisoformat(period["start"]) <= closed_start:
+                continue
+            if period.get("status") == "OPEN":
+                return period["start"]
+        raise ValueError(
+            f"No open accounting period exists after {closed_period['start']}; "
+            "cannot roll impact_date forward."
+        )
+
+    def adjust_impact_date(self, impact_date: str | None) -> str | None:
+        """Roll impact_date to the next open period when configured."""
+        if not (str(self.config.get("roll_to_next_open_period", "false")).lower() == "true") or not impact_date:
+            return impact_date
+
+        impact_day = self._parse_calendar_date(impact_date)
+        periods = self._get_accounting_periods()
+        containing = self._period_containing(impact_day, periods)
+        if not containing:
+            raise ValueError(
+                f"No accounting period contains impact_date {impact_date!r}."
+            )
+        if containing.get("status") == "OPEN":
+            return impact_date
+
+        next_open_period_start = self._next_open_period_start(containing, periods)
+        return next_open_period_start
+
     def get_paginated_response(self, endpoint: str, cfg: str = None) -> list:
         """Fetch a paginated response from Rillet."""
         all_items = []
