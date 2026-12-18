@@ -1,6 +1,8 @@
 """Unit tests for sink preprocess_record methods."""
 
+import json
 from copy import deepcopy
+from io import StringIO
 from typing import Optional, Type
 from unittest.mock import MagicMock
 
@@ -213,10 +215,31 @@ class TestJournalsSinkPreprocessRecord:
 
     def test_raises_when_name_is_missing(self):
         sink = make_sink(JournalsSink, "JournalEntries", lookup_cache=LOOKUP_CACHE)
-        with pytest.raises(
-            ValueError, match="Journal entry number, number, or description is required"
-        ):
+        with pytest.raises(ValueError) as error:
             sink.preprocess_record({"lineItems": []}, {})
+        assert str(error.value) == "Enter a journal entry number or description."
+
+    @pytest.mark.parametrize(
+        ("line", "message"),
+        [
+            ({"debitAmount": "10"}, "Each line item needs a GL account."),
+            (
+                {"accountNumber": "6100", "debitAmount": "0", "creditAmount": "-1"},
+                "Each journal line needs a debit or credit amount greater than zero.",
+            ),
+        ],
+    )
+    def test_line_validation_error_omits_line_payload(self, line, message):
+        sink = make_sink(JournalsSink, "JournalEntries", lookup_cache=LOOKUP_CACHE)
+        with pytest.raises(ValueError) as error:
+            sink.preprocess_record(
+                {
+                    "number": "JE-1",
+                    "lineItems": [{**line, "description": "private line memo"}],
+                },
+                {},
+            )
+        assert str(error.value) == message
 
 
 class TestBillsSinkPreprocessRecord:
@@ -274,6 +297,13 @@ class TestBillsSinkPreprocessRecord:
                 "amount": {"amount": "25.00", "currency": "USD"},
             },
         ]
+
+    def test_falls_back_to_vendor_name_when_id_is_not_found(self):
+        sink = make_sink(BillsSink, "Bills", lookup_cache=LOOKUP_CACHE)
+        payload = sink.preprocess_record(
+            {"vendorId": "missing-vendor", "vendorName": "Acme Corp"}, {}
+        )
+        assert payload["vendor_id"] == "vendor-456"
 
     def test_maps_impact_date(self):
         sink = make_sink(BillsSink, "Bills", lookup_cache=LOOKUP_CACHE)
@@ -352,9 +382,10 @@ class TestBillsSinkPreprocessRecord:
         assert payload["items"][0]["tax_rate"]["tax_amount"]["amount"] == 0
         assert payload["items"][0]["tax_rate"]["tax_code"] == "ZERO"
 
-    def test_raises_when_tax_code_without_tax_amount(self):
+    @pytest.mark.parametrize("tax_fields", [{}, {"taxAmount": None}, {"taxAmount": ""}])
+    def test_raises_when_tax_code_without_tax_amount(self, tax_fields):
         sink = make_sink(BillsSink, "Bills", lookup_cache=LOOKUP_CACHE)
-        with pytest.raises(ValueError, match="taxAmount is required"):
+        with pytest.raises(ValueError) as error:
             sink.preprocess_record(
                 {
                     "vendorId": "vendor-1",
@@ -364,11 +395,78 @@ class TestBillsSinkPreprocessRecord:
                             "accountNumber": "6100",
                             "amount": "10",
                             "taxCode": "VAT20",
+                            "description": "private line memo",
+                            **tax_fields,
                         }
                     ],
                 },
                 {},
             )
+        assert str(error.value) == (
+            "A tax amount is required when a line item has a tax code."
+        )
+
+
+@pytest.mark.parametrize(
+    ("fields", "message"),
+    [
+        ({}, "Bills require a vendor."),
+        (
+            {"vendorId": "missing-vendor"},
+            "Vendor ID 'missing-vendor' was not found in Rillet.",
+        ),
+        (
+            {"vendorId": "vendor-1", "expenses": [{"amount": "10"}]},
+            "Each line item needs a GL account.",
+        ),
+    ],
+)
+def test_bill_validation_message_in_emitted_state(fields, message, monkeypatch, capsys):
+    target = TargetRillet(config=dict(SAMPLE_CONFIG))
+    monkeypatch.setattr(target, "read_snapshot", lambda _name: None)
+    monkeypatch.setattr(
+        BillsSink,
+        "get_paginated_response",
+        MagicMock(return_value=LOOKUP_CACHE["vendors"]),
+    )
+    upsert = MagicMock()
+    monkeypatch.setattr(BillsSink, "upsert_record", upsert)
+    singer_messages = [
+        {
+            "type": "SCHEMA",
+            "stream": "Bills",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "externalId": {"type": "string"},
+                    "description": {"type": "string"},
+                    "vendorId": {"type": "string"},
+                    "expenses": {"type": "array", "items": {"type": "object"}},
+                },
+            },
+            "key_properties": [],
+        },
+        {
+            "type": "RECORD",
+            "stream": "Bills",
+            "record": {
+                "externalId": "bill-1",
+                "description": "private bill memo",
+                **fields,
+            },
+        },
+    ]
+
+    target.listen(StringIO("\n".join(map(json.dumps, singer_messages))))
+
+    state_output = capsys.readouterr().out
+    assert "private bill memo" not in state_output
+    state = json.loads(state_output)
+    [bookmark] = state["bookmarks"]["Bills"]
+    assert bookmark["success"] is False
+    assert bookmark["externalId"] == "bill-1"
+    assert bookmark["error"] == message
+    upsert.assert_not_called()
 
 
 class TestFallbackSinkPreprocessRecord:
@@ -972,6 +1070,22 @@ class TestReimbursementsSinkPreprocessRecord:
 
 
 class TestVendorCreditsSinkPreprocessRecord:
+    @pytest.mark.parametrize(
+        ("record", "message"),
+        [
+            ({}, "A vendor is required."),
+            (
+                {"vendor_id": "missing-vendor"},
+                "Vendor ID 'missing-vendor' was not found in Rillet.",
+            ),
+        ],
+    )
+    def test_vendor_validation_uses_credit_appropriate_copy(self, record, message):
+        sink = make_sink(VendorCreditsSink, "vendor-credits", lookup_cache=LOOKUP_CACHE)
+        with pytest.raises(ValueError) as error:
+            sink.preprocess_record(record, {})
+        assert str(error.value) == message
+
     def test_inherits_fallback_subsidiary_resolution(self):
         sink = make_sink(VendorCreditsSink, "vendor-credits", lookup_cache=LOOKUP_CACHE)
         payload = sink.preprocess_record(
@@ -1009,6 +1123,27 @@ class TestVendorCreditsSinkPreprocessRecord:
         assert line["tax_rate"]["percentage"] == "20"
         assert line["tax_rate"]["type"] == "VAT"
         assert line["fields"] == [{"field_id": "field-1", "field_value_id": "val-2"}]
+
+    def test_raises_when_tax_code_without_tax_amount(self):
+        sink = make_sink(VendorCreditsSink, "vendor-credits", lookup_cache=LOOKUP_CACHE)
+        with pytest.raises(ValueError) as error:
+            sink.preprocess_record(
+                {
+                    "vendor_id": "vendor-1",
+                    "currency": "USD",
+                    "line_items": [
+                        {
+                            "account_code": "6100",
+                            "taxCode": "ZERO",
+                            "description": "private line memo",
+                        }
+                    ],
+                },
+                {},
+            )
+        assert str(error.value) == (
+            "A tax amount is required when a line item has a tax code."
+        )
 
 
 class TestResolveTaxRateById:
@@ -1237,10 +1372,13 @@ class TestResolveCustomFields:
         sink = make_sink(ChargesSink, "charges", lookup_cache=cache)
         sink.request_api = MagicMock()
 
-        with pytest.raises(ValueError, match="Multiple field values matched 'Finance'"):
+        with pytest.raises(ValueError) as error:
             sink._resolve_custom_fields(
                 [{"name": "Department", "value": "Finance"}]
             )
+        assert str(error.value) == (
+            '"Finance" matches more than one value of the Department field in Rillet.'
+        )
 
         sink.request_api.assert_not_called()
 
