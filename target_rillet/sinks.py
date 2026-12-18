@@ -277,7 +277,8 @@ class FallbackSink(RilletSink):
             record[self.lines_field] = self.process_prepaid_lines(record.get(self.lines_field))
         if self.supports_line_taxes:
             for item in record.get(self.lines_field, []):
-                item = self.map_line_taxes(item, record.get("currency"))
+                currency = record.get("currency") or item.get("amount", {}).get("currency")
+                item = self.map_line_taxes(item, currency)
         return record
 
     def _stash_record_exchange_rate(self, record: dict, exchange_rate) -> None:
