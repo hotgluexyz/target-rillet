@@ -136,7 +136,7 @@ class BillsSink(RilletSink):
         
         impact_date = record.get("impactDate") or record.get("impact_date")
         if impact_date:
-            payload["impact_date"] = self._target.adjust_impact_date(impact_date)
+            payload["impact_date"] = self.adjust_impact_date(impact_date)
 
         expenses = []
         all_lines = record.get("expenses", []) + (record.get("lineItems", []))
