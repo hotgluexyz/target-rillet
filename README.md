@@ -32,7 +32,7 @@ pip install .
 | `api_key` | Your Rillet API key                      |
 | `sandbox` | Use the sandbox environment (default: false) |
 | `create_missing_field_values` | When `true`, create missing custom field values in Rillet during resolve (default: `false`) |
-| `roll_to_next_open_period` | When `true`, roll `impact_date` forward for bills, charges, and reimbursements in a closed books period (default: `false`) |
+| `roll_to_next_open_period` | When `true`, roll closed-period dates forward for bills/charges/reimbursements (`impact_date`) and journal entries/bill payments (`date`) (default: `false`) |
 
 Create a `config.json` file:
 
@@ -52,9 +52,9 @@ Set `"sandbox": true` in your config to use the sandbox environment.
 
 ### `roll_to_next_open_period`
 
-When enabled, the target loads accounting periods once per job from `GET /books/periods`. For each **Bills**, **charges**, or **reimbursements** record, if `impact_date` (or `impactDate` on bills) falls in a period with `status` `CLOSED`, it is set to the `start` date of the next period with `status` `OPEN`. Document dates (`issueDate` / `bill_date`, `charge_date`, `reimbursement_date`) are not changed.
+When enabled, the target loads accounting periods once per job from `GET /books/periods`. For each **Bills**, **charges**, or **reimbursements** record, if `impact_date` (or `impactDate` on bills) falls in a period with `status` `CLOSED`, it is set to the `start` date of the next period with `status` `OPEN`. Document dates (`issueDate` / `bill_date`, `charge_date`, `reimbursement_date`) are not changed. For **JournalEntries** and **bill_payments**, the posting `date` is rolled the same way (those streams have no separate impact date).
 
-When the flag is `false` or omitted, `impact_date` is passed through unchanged. The sync fails with a clear error if no later open period exists.
+When the flag is `false` or omitted, dates are passed through unchanged. The sync fails with a clear error if no later open period exists.
 
 ## Supported Streams
 
