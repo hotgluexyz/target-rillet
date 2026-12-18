@@ -10,6 +10,7 @@ from hotglue_etl_exceptions import InvalidPayloadError
 from target_rillet.client import RilletSink
 from target_rillet.sinks import (
     BankTransactionsSink,
+    BillPaymentsSink,
     BillsSink,
     ChargesSink,
     FallbackSink,
@@ -1557,3 +1558,37 @@ class TestRollToNextOpenPeriodImpactDate:
                 },
                 {},
             )
+
+    def test_closed_period_rolls_journal_entry_date(self):
+        sink = make_sink(
+            JournalsSink, "JournalEntries", config=ROLL_CONFIG, lookup_cache=LOOKUP_CACHE
+        )
+        sink._target._accounting_periods = ROLL_PERIODS
+        payload = sink.preprocess_record(
+            {
+                "journalEntryNumber": "JE-ROLL",
+                "transactionDate": "2025-04-15",
+                "lineItems": [
+                    {"debitAmount": "1", "accountNumber": "1000"},
+                    {"creditAmount": "1", "accountNumber": "6100"},
+                ],
+            },
+            {},
+        )
+        assert payload["date"] == "2025-05-01"
+
+    def test_closed_period_rolls_bill_payment_date(self):
+        sink = make_sink(
+            BillPaymentsSink, "bill_payments", config=ROLL_CONFIG
+        )
+        sink._target._accounting_periods = ROLL_PERIODS
+        payload = sink.preprocess_record(
+            {
+                "bill_id": "bill-1",
+                "account_code": "15964",
+                "amount": {"amount": "1.00", "currency": "USD"},
+                "date": "2025-04-15",
+            },
+            {},
+        )
+        assert payload["date"] == "2025-05-01"

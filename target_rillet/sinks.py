@@ -84,7 +84,10 @@ class JournalsSink(RilletSink):
 
         currency = record.get("currency", "USD")
         payload["currency"] = currency
-        payload["date"] = record.get("transactionDate", "")
+        if not record.get("transactionDate"):
+            raise ValueError("transactionDate is required for journal entries")
+
+        payload["date"] = self.adjust_impact_date(record.get("transactionDate"))
 
         line_items = []
         for item in record.get("lineItems") or []:
@@ -785,7 +788,13 @@ class BillPaymentsSink(FallbackSink):
             "objectName": "Bills",
         },
     ]
-        
+
+    def preprocess_record(self, record: dict, context: dict) -> dict:
+        record = super().preprocess_record(record, context)
+        if record.get("date") is not None:
+            record["date"] = self.adjust_impact_date(record["date"])
+        return record
+
     def handle_over_payment_error(self, bill_id: str) -> None:
         # When Rillet's Auto Rec is enabled and in the Cash account it identifies a corresponding bank transaction for a bill, 
         # Rillet creates the bill payment journal entry and automatically matches the transaction. This marks the bill as paid on the Rillet side.
