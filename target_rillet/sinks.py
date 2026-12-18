@@ -791,8 +791,9 @@ class BillPaymentsSink(FallbackSink):
 
     def preprocess_record(self, record: dict, context: dict) -> dict:
         record = super().preprocess_record(record, context)
-        if record.get("date") is not None:
-            record["date"] = self.adjust_impact_date(record["date"])
+        if not record.get("date"):
+            raise ValueError("date is required for bill payments")
+        record["date"] = self.adjust_impact_date(record["date"])
         return record
 
     def handle_over_payment_error(self, bill_id: str) -> None:
