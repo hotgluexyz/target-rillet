@@ -84,10 +84,10 @@ class JournalsSink(RilletSink):
 
         currency = record.get("currency", "USD")
         payload["currency"] = currency
-        if not record.get("transactionDate"):
+        if not record.get("transactionDate"):        
             raise ValueError("transactionDate is required for journal entries")
-
-        payload["date"] = self.adjust_impact_date(record.get("transactionDate"))
+        roll_to_next_open_period = record.pop("roll_to_next_open_period", False)
+        payload["date"] = self.adjust_impact_date(record.get("transactionDate"), roll_to_next_open_period)
 
         line_items = []
         for item in record.get("lineItems") or []:
@@ -138,8 +138,9 @@ class BillsSink(RilletSink):
             payload.update(custom_fields)
         
         impact_date = record.get("impactDate") or payload.get("impact_date")
+        roll_to_next_open_period = record.pop("roll_to_next_open_period", False)
         if impact_date:
-            payload["impact_date"] = self.adjust_impact_date(impact_date)
+            payload["impact_date"] = self.adjust_impact_date(impact_date, roll_to_next_open_period)
 
         expenses = []
         all_lines = record.get("expenses", []) + (record.get("lineItems", []))
@@ -414,8 +415,9 @@ class ChargesSink(FallbackSink):
             if item.get("fields"):
                 item["fields"] = self._resolve_custom_fields(item["fields"])
         record["items"] = self.process_prepaid_lines(record.get("items"))
+        roll_to_next_open_period = record.pop("roll_to_next_open_period", False)
         if record.get("impact_date") is not None:
-            record["impact_date"] = self.adjust_impact_date(record["impact_date"])
+            record["impact_date"] = self.adjust_impact_date(record["impact_date"], roll_to_next_open_period)
         return record
 
     def upsert_record(self, record: dict, context: dict):
@@ -568,8 +570,9 @@ class ReimbursementsSink(FallbackSink):
         for item in record.get("items", []):
             if item.get("fields"):
                 item["fields"] = self._resolve_custom_fields(item["fields"])
+        roll_to_next_open_period = record.pop("roll_to_next_open_period", False)
         if record.get("impact_date") is not None:
-            record["impact_date"] = self.adjust_impact_date(record["impact_date"])
+            record["impact_date"] = self.adjust_impact_date(record["impact_date"], roll_to_next_open_period)
         return record
 
     def upsert_record(self, record: dict, context: dict):
@@ -778,7 +781,8 @@ class BillPaymentsSink(FallbackSink):
         record = super().preprocess_record(record, context)
         if not record.get("date"):
             raise ValueError("date is required for bill payments")
-        record["date"] = self.adjust_impact_date(record["date"])
+        roll_to_next_open_period = record.pop("roll_to_next_open_period", False)
+        record["date"] = self.adjust_impact_date(record["date"], roll_to_next_open_period)
         return record
 
     def handle_over_payment_error(self, bill_id: str) -> None:

@@ -116,15 +116,13 @@ def test_adjust_impact_date_disabled_returns_unchanged():
 
 def test_adjust_impact_date_rolls_to_period_start():
     sink = BillsSink(
-        TargetRillet(
-            config={"api_key": "test-api-key", "roll_to_next_open_period": True}
-        ),
+        TargetRillet(config={"api_key": "test-api-key"}),
         "Bills",
         {"type": "object", "properties": {}},
         [],
     )
     sink._target._accounting_periods = ROLL_PERIODS
-    assert sink.adjust_impact_date("2025-04-15") == "2025-05-01"
+    assert sink.adjust_impact_date("2025-04-15", True) == "2025-05-01"
 
 
 def test_get_accounting_periods_uses_api_v4():
