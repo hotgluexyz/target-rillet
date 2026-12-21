@@ -818,6 +818,7 @@ class VendorCreditsPaymentsSink(FallbackSink):
     - If bill_id is omitted (cold start / bill not created by us), send
       bill_expense_number + vendor_id (optional subsidiary_id) so
       _resolve_bill_id can look the bill up in the Rillet bills cache.
+      vendor_id is rewritten from source ids via the vendors relation.
     """
 
     name = "vendor_credit_payments"
@@ -830,6 +831,10 @@ class VendorCreditsPaymentsSink(FallbackSink):
         {
             "field": "bill_id",
             "objectName": "Bills",
+        },
+        {
+            "field": "vendor_id",
+            "objectName": "vendors",
         },
     ]
 

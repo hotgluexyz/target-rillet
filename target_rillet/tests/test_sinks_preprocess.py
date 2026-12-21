@@ -1292,6 +1292,63 @@ class TestValidateResponse:
 
 
 class TestVendorCreditsPaymentsSink:
+    def test_relation_fields_include_vendor_id(self):
+        assert {
+            "field": "vendor_id",
+            "objectName": "vendors",
+        } in VendorCreditsPaymentsSink.relation_fields
+
+    def test_relation_fields_rewrite_spendesk_vendor_id_from_same_job_bookmark(self):
+        sink = make_sink(
+            VendorCreditsPaymentsSink, "vendor_credit_payments", lookup_cache={}
+        )
+        sink._target._latest_state = {
+            "bookmarks": {
+                "vendors": [
+                    {
+                        "externalId": "jcddz5cwmg4pfn",
+                        "id": "01a250e3-f2bf-715b-835c-b7d105128a56",
+                        "success": True,
+                    },
+                ],
+            }
+        }
+
+        payload = sink._target.get_record_id(
+            sink.name,
+            {
+                "vendor_id": "jcddz5cwmg4pfn",
+                "vendor_credit_id": "vc-1",
+            },
+            sink.relation_fields,
+        )
+
+        assert payload["vendor_id"] == "01a250e3-f2bf-715b-835c-b7d105128a56"
+
+    def test_relation_fields_leave_rillet_vendor_uuid_unchanged(self):
+        sink = make_sink(
+            VendorCreditsPaymentsSink, "vendor_credit_payments", lookup_cache={}
+        )
+        sink._target._latest_state = {
+            "bookmarks": {
+                "vendors": [
+                    {
+                        "externalId": "jcddz5cwmg4pfn",
+                        "id": "01a250e3-f2bf-715b-835c-b7d105128a56",
+                        "success": True,
+                    },
+                ],
+            }
+        }
+
+        payload = sink._target.get_record_id(
+            sink.name,
+            {"vendor_id": "01a250e3-f2bf-715b-835c-b7d105128a56"},
+            sink.relation_fields,
+        )
+
+        assert payload["vendor_id"] == "01a250e3-f2bf-715b-835c-b7d105128a56"
+
     def test_passthrough_when_bill_id_present(self):
         sink = make_sink(VendorCreditsPaymentsSink, "vendor_credit_payments")
         payload = sink.preprocess_record(
