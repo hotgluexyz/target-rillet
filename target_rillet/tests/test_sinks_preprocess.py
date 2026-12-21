@@ -1417,9 +1417,6 @@ ROLL_PERIODS = [
     {"start": "2025-06-01", "end": "2025-06-30", "status": "OPEN"},
 ]
 
-ROLL_CONFIG = {**SAMPLE_CONFIG, "roll_to_next_open_period": True}
-
-
 class TestRollToNextOpenPeriodImpactDate:
     def test_disabled_leaves_impact_date_unchanged(self):
         sink = make_sink(BillsSink, "Bills", lookup_cache=LOOKUP_CACHE)
@@ -1437,7 +1434,7 @@ class TestRollToNextOpenPeriodImpactDate:
 
     def test_open_period_leaves_impact_date_unchanged(self):
         sink = make_sink(
-            BillsSink, "Bills", config=ROLL_CONFIG, lookup_cache=LOOKUP_CACHE
+            BillsSink, "Bills", lookup_cache=LOOKUP_CACHE
         )
         sink._target._accounting_periods = ROLL_PERIODS
         impact = "2025-05-10T00:00:00.000000Z"
@@ -1446,6 +1443,7 @@ class TestRollToNextOpenPeriodImpactDate:
                 "vendorId": "vendor-1",
                 "issueDate": "2024-01-01",
                 "impactDate": impact,
+                "roll_to_next_open_period": True,
                 "expenses": [{"accountNumber": "6100", "amount": "1"}],
             },
             {},
@@ -1454,7 +1452,7 @@ class TestRollToNextOpenPeriodImpactDate:
 
     def test_closed_period_rolls_bill_impact_date_preserves_bill_date(self):
         sink = make_sink(
-            BillsSink, "Bills", config=ROLL_CONFIG, lookup_cache=LOOKUP_CACHE
+            BillsSink, "Bills", lookup_cache=LOOKUP_CACHE
         )
         sink._target._accounting_periods = ROLL_PERIODS
         payload = sink.preprocess_record(
@@ -1462,6 +1460,7 @@ class TestRollToNextOpenPeriodImpactDate:
                 "vendorId": "vendor-1",
                 "issueDate": "2025-04-01T00:00:00.000000Z",
                 "impactDate": "2025-04-15T00:00:00.000000Z",
+                "roll_to_next_open_period": True,
                 "expenses": [{"accountNumber": "6100", "amount": "1"}],
             },
             {},
@@ -1471,7 +1470,7 @@ class TestRollToNextOpenPeriodImpactDate:
 
     def test_closed_period_rolls_charge_impact_date_preserves_charge_date(self):
         sink = make_sink(
-            ChargesSink, "charges", config=ROLL_CONFIG, lookup_cache=LOOKUP_CACHE
+            ChargesSink, "charges", lookup_cache=LOOKUP_CACHE
         )
         sink._target._accounting_periods = ROLL_PERIODS
         payload = sink.preprocess_record(
@@ -1480,6 +1479,7 @@ class TestRollToNextOpenPeriodImpactDate:
                 "subsidiaryId": "sub-1",
                 "charge_date": "2025-04-10T00:00:00.000000Z",
                 "impact_date": "2025-04-15T00:00:00.000000Z",
+                "roll_to_next_open_period": True,
                 "items": [{"account_code": "6100", "amount": "10.00"}],
             },
             {},
@@ -1491,7 +1491,6 @@ class TestRollToNextOpenPeriodImpactDate:
         sink = make_sink(
             ReimbursementsSink,
             "reimbursements",
-            config=ROLL_CONFIG,
             lookup_cache=LOOKUP_CACHE,
         )
         sink._target._accounting_periods = ROLL_PERIODS
@@ -1501,7 +1500,13 @@ class TestRollToNextOpenPeriodImpactDate:
                 "subsidiaryId": "sub-1",
                 "reimbursement_date": "2025-04-01",
                 "impact_date": "2025-04-20",
-                "items": [{"account_code": "6100", "amount": "10.00"}],
+                "roll_to_next_open_period": True,
+                "items": [
+                    {
+                        "account_code": "6100",
+                        "amount": {"amount": "10.00", "currency": "USD"},
+                    }
+                ],
             },
             {},
         )
@@ -1510,7 +1515,7 @@ class TestRollToNextOpenPeriodImpactDate:
 
     def test_raises_when_no_subsequent_open_period(self):
         sink = make_sink(
-            BillsSink, "Bills", config=ROLL_CONFIG, lookup_cache=LOOKUP_CACHE
+            BillsSink, "Bills", lookup_cache=LOOKUP_CACHE
         )
         sink._target._accounting_periods = [
             {"start": "2025-04-01", "end": "2025-04-30", "status": "CLOSED"},
@@ -1520,6 +1525,7 @@ class TestRollToNextOpenPeriodImpactDate:
                 {
                     "vendorId": "vendor-1",
                     "impactDate": "2025-04-15",
+                    "roll_to_next_open_period": True,
                     "expenses": [{"accountNumber": "6100", "amount": "1"}],
                 },
                 {},
@@ -1527,7 +1533,7 @@ class TestRollToNextOpenPeriodImpactDate:
 
     def test_fetches_periods_once_per_sync(self):
         sink = make_sink(
-            BillsSink, "Bills", config=ROLL_CONFIG, lookup_cache=LOOKUP_CACHE
+            BillsSink, "Bills", lookup_cache=LOOKUP_CACHE
         )
         response = MagicMock()
         response.json.return_value = {"periods": ROLL_PERIODS}
@@ -1538,6 +1544,7 @@ class TestRollToNextOpenPeriodImpactDate:
                 {
                     "vendorId": "vendor-1",
                     "impactDate": impact,
+                    "roll_to_next_open_period": True,
                     "expenses": [{"accountNumber": "6100", "amount": "1"}],
                 },
                 {},
@@ -1551,7 +1558,7 @@ class TestRollToNextOpenPeriodImpactDate:
 
     def test_raises_when_impact_date_not_in_any_period(self):
         sink = make_sink(
-            BillsSink, "Bills", config=ROLL_CONFIG, lookup_cache=LOOKUP_CACHE
+            BillsSink, "Bills", lookup_cache=LOOKUP_CACHE
         )
         sink._target._accounting_periods = ROLL_PERIODS
         with pytest.raises(ValueError, match="No accounting period contains"):
@@ -1559,6 +1566,7 @@ class TestRollToNextOpenPeriodImpactDate:
                 {
                     "vendorId": "vendor-1",
                     "impactDate": "2010-01-01",
+                    "roll_to_next_open_period": True,
                     "expenses": [{"accountNumber": "6100", "amount": "1"}],
                 },
                 {},
@@ -1566,13 +1574,14 @@ class TestRollToNextOpenPeriodImpactDate:
 
     def test_closed_period_rolls_journal_entry_date(self):
         sink = make_sink(
-            JournalsSink, "JournalEntries", config=ROLL_CONFIG, lookup_cache=LOOKUP_CACHE
+            JournalsSink, "JournalEntries", lookup_cache=LOOKUP_CACHE
         )
         sink._target._accounting_periods = ROLL_PERIODS
         payload = sink.preprocess_record(
             {
                 "journalEntryNumber": "JE-ROLL",
                 "transactionDate": "2025-04-15",
+                "roll_to_next_open_period": True,
                 "lineItems": [
                     {"debitAmount": "1", "accountNumber": "1000"},
                     {"creditAmount": "1", "accountNumber": "6100"},
@@ -1584,7 +1593,7 @@ class TestRollToNextOpenPeriodImpactDate:
 
     def test_closed_period_rolls_bill_payment_date(self):
         sink = make_sink(
-            BillPaymentsSink, "bill_payments", config=ROLL_CONFIG
+            BillPaymentsSink, "bill_payments"
         )
         sink._target._accounting_periods = ROLL_PERIODS
         payload = sink.preprocess_record(
@@ -1593,6 +1602,7 @@ class TestRollToNextOpenPeriodImpactDate:
                 "account_code": "15964",
                 "amount": {"amount": "1.00", "currency": "USD"},
                 "date": "2025-04-15",
+                "roll_to_next_open_period": True,
             },
             {},
         )

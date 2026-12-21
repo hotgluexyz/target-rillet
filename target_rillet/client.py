@@ -144,9 +144,9 @@ class RilletSink(HotglueSink):
             "cannot roll impact_date forward."
         )
 
-    def adjust_impact_date(self, impact_date: str | None) -> str | None:
+    def adjust_impact_date(self, impact_date: str | None, roll_to_next_open_period: bool = False) -> str | None:
         """Roll impact_date to the next open period when configured."""
-        if not (str(self.config.get("roll_to_next_open_period", "false")).lower() == "true") or not impact_date:
+        if not roll_to_next_open_period or not impact_date:
             return impact_date
 
         impact_day = self._parse_calendar_date(impact_date)
