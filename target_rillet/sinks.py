@@ -102,7 +102,6 @@ class JournalsSink(RilletSink):
 class BillsSink(RilletSink):
     name = "Bills"
     endpoint = "/bills"
-    _missing_vendor_message = "Bills require a vendor."
     relation_fields = [
         {
             "field": "vendorId",

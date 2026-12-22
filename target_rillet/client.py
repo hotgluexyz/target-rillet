@@ -18,7 +18,6 @@ class RilletSink(HotglueSink):
     base_url = "https://api.rillet.com"
     endpoint = ""
     allows_upserts = True
-    _missing_vendor_message = "A vendor is required."
 
     @property
     def api_version(self) -> str:
@@ -250,7 +249,8 @@ class RilletSink(HotglueSink):
             return None
         if vendor_id:
             raise ValueError(f"Vendor ID {vendor_id!r} was not found in Rillet.")
-        raise ValueError(self._missing_vendor_message)
+        record_type = self.name.replace("-", " ").replace("_", " ").capitalize()
+        raise ValueError(f"{record_type} require a vendor.")
     
     def _resolve_account(self, record: dict) -> str:
         """Resolve account code from number or cached name lookup."""

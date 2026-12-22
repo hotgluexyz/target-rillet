@@ -469,6 +469,21 @@ def test_bill_validation_message_in_emitted_state(fields, message, monkeypatch, 
     upsert.assert_not_called()
 
 
+@pytest.mark.parametrize(
+    ("sink_class", "message"),
+    [
+        (ChargesSink, "Charges require a vendor."),
+        (ReimbursementsSink, "Reimbursements require a vendor."),
+        (VendorCreditsSink, "Vendor credits require a vendor."),
+    ],
+)
+def test_missing_vendor_message_names_each_fallback_record_type(sink_class, message):
+    sink = make_sink(sink_class, sink_class.name, lookup_cache=LOOKUP_CACHE)
+    with pytest.raises(ValueError) as error:
+        sink.preprocess_record({}, {})
+    assert str(error.value) == message
+
+
 class TestFallbackSinkPreprocessRecord:
     def test_preserves_existing_subsidiary_id(self):
         sink = make_sink(FallbackSink, "custom-stream", lookup_cache=LOOKUP_CACHE)
@@ -1070,21 +1085,11 @@ class TestReimbursementsSinkPreprocessRecord:
 
 
 class TestVendorCreditsSinkPreprocessRecord:
-    @pytest.mark.parametrize(
-        ("record", "message"),
-        [
-            ({}, "A vendor is required."),
-            (
-                {"vendor_id": "missing-vendor"},
-                "Vendor ID 'missing-vendor' was not found in Rillet.",
-            ),
-        ],
-    )
-    def test_vendor_validation_uses_credit_appropriate_copy(self, record, message):
+    def test_raises_when_vendor_id_is_not_found(self):
         sink = make_sink(VendorCreditsSink, "vendor-credits", lookup_cache=LOOKUP_CACHE)
         with pytest.raises(ValueError) as error:
-            sink.preprocess_record(record, {})
-        assert str(error.value) == message
+            sink.preprocess_record({"vendor_id": "missing-vendor"}, {})
+        assert str(error.value) == "Vendor ID 'missing-vendor' was not found in Rillet."
 
     def test_inherits_fallback_subsidiary_resolution(self):
         sink = make_sink(VendorCreditsSink, "vendor-credits", lookup_cache=LOOKUP_CACHE)
