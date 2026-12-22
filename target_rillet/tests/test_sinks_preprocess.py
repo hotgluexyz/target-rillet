@@ -410,10 +410,14 @@ class TestBillsSinkPreprocessRecord:
 @pytest.mark.parametrize(
     ("fields", "message"),
     [
-        ({}, "Bills require a vendor."),
+        ({}, "Bills: A vendor is required."),
         (
             {"vendorId": "missing-vendor"},
             "Vendor ID 'missing-vendor' was not found in Rillet.",
+        ),
+        (
+            {"vendorId": "missing-vendor", "vendorName": "Unknown Supplier"},
+            "Vendor name Unknown Supplier not found in Rillet",
         ),
         (
             {"vendorId": "vendor-1", "expenses": [{"amount": "10"}]},
@@ -441,6 +445,7 @@ def test_bill_validation_message_in_emitted_state(fields, message, monkeypatch, 
                     "externalId": {"type": "string"},
                     "description": {"type": "string"},
                     "vendorId": {"type": "string"},
+                    "vendorName": {"type": "string"},
                     "expenses": {"type": "array", "items": {"type": "object"}},
                 },
             },
@@ -472,9 +477,9 @@ def test_bill_validation_message_in_emitted_state(fields, message, monkeypatch, 
 @pytest.mark.parametrize(
     ("sink_class", "message"),
     [
-        (ChargesSink, "Charges require a vendor."),
-        (ReimbursementsSink, "Reimbursements require a vendor."),
-        (VendorCreditsSink, "Vendor credits require a vendor."),
+        (ChargesSink, "Charges: A vendor is required."),
+        (ReimbursementsSink, "Reimbursements: A vendor is required."),
+        (VendorCreditsSink, "Vendor credits: A vendor is required."),
     ],
 )
 def test_missing_vendor_message_names_each_fallback_record_type(sink_class, message):
@@ -485,6 +490,13 @@ def test_missing_vendor_message_names_each_fallback_record_type(sink_class, mess
 
 
 class TestFallbackSinkPreprocessRecord:
+    def test_missing_vendor_message_with_singular_stream_name(self):
+        sink = make_sink(FallbackSink, "vendor_credit", lookup_cache=LOOKUP_CACHE)
+        sink.lookup_vendor = True
+        with pytest.raises(ValueError) as error:
+            sink.preprocess_record({}, {})
+        assert str(error.value) == "Vendor credit: A vendor is required."
+
     def test_preserves_existing_subsidiary_id(self):
         sink = make_sink(FallbackSink, "custom-stream", lookup_cache=LOOKUP_CACHE)
         record = {"subsidiary_id": "sub-existing", "amount": "100"}
@@ -1360,29 +1372,34 @@ class TestResolveCustomFields:
         )
         assert resolved == [{"field_id": "field-1", "field_value_id": "val-ga-admin"}]
 
-    def test_multi_match_hierarchy_leaf_raises(self):
+    @pytest.mark.parametrize(
+        ("field_name", "value", "display_name", "display_value"),
+        [
+            ("Department", "Finance", "Department", "Finance"),
+            ("D" * 80, "F" * 80, "D" * 80, "F" * 80),
+            ("D" * 200, "F" * 200, "D" * 79 + "…", "F" * 79 + "…"),
+        ],
+        ids=["short", "at-limit", "over-limit"],
+    )
+    def test_multi_match_hierarchy_leaf_raises(
+        self, field_name, value, display_name, display_value
+    ):
         cache = deepcopy(LOOKUP_CACHE)
-        cache["fields"]["Department"]["values"] = [
-            {
-                "id": "val-1",
-                "name": "General & Administrative: Finance",
-                "deactivated": False,
-            },
-            {
-                "id": "val-2",
-                "name": "Corporate: Finance",
-                "deactivated": False,
-            },
-        ]
+        cache["fields"][field_name] = {
+            "id": "field-1",
+            "values": [
+                {"id": "val-1", "name": f"General & Administrative: {value}"},
+                {"id": "val-2", "name": f"Corporate: {value}"},
+            ],
+        }
         sink = make_sink(ChargesSink, "charges", lookup_cache=cache)
         sink.request_api = MagicMock()
 
         with pytest.raises(ValueError) as error:
-            sink._resolve_custom_fields(
-                [{"name": "Department", "value": "Finance"}]
-            )
+            sink._resolve_custom_fields([{"name": field_name, "value": value}])
         assert str(error.value) == (
-            '"Finance" matches more than one value of the Department field in Rillet.'
+            f'"{display_value}" matches more than one value of the '
+            f"{display_name} field in Rillet."
         )
 
         sink.request_api.assert_not_called()
