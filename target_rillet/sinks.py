@@ -25,7 +25,7 @@ class JournalsSink(RilletSink):
             or record.get("description")
         )
         if not name:
-            raise ValueError("Journal entry number, number, or description is required")
+            raise ValueError("Enter a journal entry number or description.")
 
         return name
 
@@ -38,7 +38,7 @@ class JournalsSink(RilletSink):
             return "DEBIT", debit
         if credit and float(credit) > 0:
             return "CREDIT", credit
-        raise ValueError(f"One of debitAmount or creditAmount is required for line item {item}")
+        raise ValueError("Each journal line needs a debit or credit amount greater than zero.")
 
     def _resolve_account(self, item: dict) -> str:
         """Resolve account code from number or cached name lookup."""
@@ -49,7 +49,7 @@ class JournalsSink(RilletSink):
             if account_code:
                 return account_code
             raise ValueError(f"Account name {item['accountName']} not found in Rillet")
-        raise ValueError(f"One of accountNumber or accountName is required for line item {item}")
+        raise ValueError("Each line item needs a GL account.")
 
     def _build_line_item(self, item: dict, currency: str) -> dict:
         """Build a single Rillet line-item payload."""
@@ -161,7 +161,7 @@ class BillsSink(RilletSink):
             if expense.get("taxCode"):
                 tax_amount = expense.get("taxAmount")
                 if tax_amount is None or tax_amount == "":
-                    raise ValueError(f"taxAmount is required for line item {expense} if taxCode is provided")
+                    raise ValueError("A tax amount is required when a line item has a tax code.")
                 resolved = self._resolve_tax_rate(expense)
                 code = resolved.pop("code", None) or expense.get("taxCode")
                 mapped_expense["tax_rate"] = {

@@ -13,6 +13,12 @@ from hotglue_singer_sdk.exceptions import FatalAPIError, RetriableAPIError
 from target_rillet.attachment_helpers import resolve_attachment_filename_and_type
 
 
+def _truncate_error_label(label: str) -> str:
+    """Keep labels in user-facing errors to 80 characters, including the ellipsis."""
+    limit = 80
+    return label if len(label) <= limit else f"{label[:limit - 1]}…"
+
+
 class RilletSink(HotglueSink):
     """Base Rillet target sink class."""
 
@@ -285,27 +291,34 @@ class RilletSink(HotglueSink):
             raise ValueError(f"Subsidiary name {record['subsidiaryName']} not found in Rillet")
     
     def _resolve_vendor(self, record: dict, full_object: bool = False) -> str:
-        """Resolve vendor ID from direct ID if it exists, otherwise resolve by name."""
+        """Resolve a vendor by ID or name.
+
+        A lookup miss on the vendors stream returns None so the caller can
+        create a new vendor. Other streams need to reference an existing vendor.
+        """
         vendor_id = record.get("id") if self.name == "vendors" else record.get("vendorId") or record.get("vendor_id")
         vendor_name = record.get("name") if self.name == "vendors" else record.get("vendorName")
         if vendor_id:
             existing_vendor = self.lookup_in_cache_object_list("vendors", "id", vendor_id)
             if existing_vendor:
                 return existing_vendor[0] if full_object else vendor_id
-            self.logger.warning(f"Vendor id {vendor_id} not found in Rillet. Trying to resolve by name...")
+            if vendor_name:
+                self.logger.warning(f"Vendor id {vendor_id} not found in Rillet. Trying to resolve by name...")
         if vendor_name:
             existing_vendor = self.lookup_in_cache_object_list("vendors", "name", vendor_name)
             if len(existing_vendor) == 0:
-                # only fail if not a vendor stream, for vendors we want to create a new vendor if it doesn't exist
                 if self.name == "vendors":
                     return None
                 raise ValueError(f"Vendor name {vendor_name} not found in Rillet")
             if len(existing_vendor) > 1:
                 raise ValueError(f"Multiple vendors found for name '{vendor_name}'.")
             return existing_vendor[0] if full_object else existing_vendor[0]["id"]
-        # only fail if not a vendor stream, for vendors we want to create a new vendor if it doesn't exist
-        if self.name != "vendors":
-            raise ValueError(f"One of vendorId or vendorName is required for record {record}")
+        if self.name == "vendors":
+            return None
+        if vendor_id:
+            raise ValueError(f"Vendor ID {vendor_id!r} was not found in Rillet.")
+        record_type = self.name.replace("-", " ").replace("_", " ").capitalize()
+        raise ValueError(f"{record_type}: A vendor is required.")
     
     def _resolve_account(self, record: dict) -> str:
         """Resolve account code from number or cached name lookup."""
@@ -321,7 +334,7 @@ class RilletSink(HotglueSink):
             if account_code:
                 return account_code
             raise ValueError(f"Account name {record['accountName']} not found in Rillet")
-        raise ValueError(f"One of accountNumber, accountId or accountName is required for record {record}")
+        raise ValueError("Each line item needs a GL account.")
     
 
     def _resolve_tax_rate(self, record: dict) -> dict:
@@ -454,9 +467,11 @@ class RilletSink(HotglueSink):
 
             field_value, multi_match = self._match_custom_field_value(field, custom_field["value"])
             if multi_match:
+                display_value = _truncate_error_label(custom_field["value"])
+                display_name = _truncate_error_label(custom_field["name"])
                 raise ValueError(
-                    f"Multiple field values matched {custom_field['value']!r} for field "
-                    f"{custom_field['name']!r}; refusing to guess or omit the association."
+                    f'"{display_value}" matches more than one value of the '
+                    f"{display_name} field in Rillet."
                 )
             if not field_value:
                 if not create_missing:
@@ -546,7 +561,7 @@ class RilletSink(HotglueSink):
     def map_line_taxes(self, line: dict, currency: str) -> dict:
         if line.get("taxCode"):
             if "taxAmount" not in line:
-                raise ValueError(f"taxAmount is required for line item {line} if taxCode is provided")
+                raise ValueError("A tax amount is required when a line item has a tax code.")
             resolved = self._resolve_tax_rate(line)
             code = resolved.pop("code", None) or line.get("taxCode")
             line.pop("taxCode", None)
