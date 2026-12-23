@@ -790,6 +790,38 @@ class TestChargesSinkPreprocessRecord:
                 {},
             )
 
+    def test_resolves_line_tax_code(self):
+        sink = make_sink(ChargesSink, "charges", lookup_cache=LOOKUP_CACHE)
+        payload = sink.preprocess_record(
+            {
+                "vendor_id": "vendor-1",
+                "subsidiaryId": "sub-1",
+                "currency": "EUR",
+                "items": [
+                    {
+                        "account_code": "60212",
+                        "amount": {"amount": "41.66", "currency": "EUR"},
+                        "taxCode": "tax-uuid-1",
+                        "taxAmount": "8.33",
+                        "taxInclusive": False,
+                    }
+                ],
+            },
+            {},
+        )
+        line = payload["items"][0]
+        assert "taxCode" not in line
+        assert "taxAmount" not in line
+        assert line["tax_rate"] == {
+            "tax_code": "VAT20",
+            "coverage": "EXCLUSIVE",
+            "tax_amount": {"amount": "8.33", "currency": "EUR"},
+            "percentage": "20",
+            "country": "GB",
+            "description": "VAT 20%",
+            "type": "VAT",
+        }
+
     def test_resolves_name_value_line_fields(self):
         sink = make_sink(ChargesSink, "charges", lookup_cache=LOOKUP_CACHE)
         payload = sink.preprocess_record(

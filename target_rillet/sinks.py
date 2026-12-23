@@ -414,6 +414,9 @@ class ChargesSink(FallbackSink):
             item.pop("accountId", None)
             if item.get("fields"):
                 item["fields"] = self._resolve_custom_fields(item["fields"])
+            if item.get("taxCode"):
+                currency = record.get("currency") or item.get("amount", {}).get("currency")
+                self.map_line_taxes(item, currency)
         record["items"] = self.process_prepaid_lines(record.get("items"))
         roll_to_next_open_period = record.pop("roll_to_next_open_period", False)
         if record.get("impact_date") is not None:
