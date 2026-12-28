@@ -616,9 +616,9 @@ class CreditMemoDeletionsSink(ReferencedSink):
         source_id = record["credit_memo_id"]
         identity = {"type": record["reference_type"], "id": source_id}
         remote_id = self._target._resolve_relation_external_id("credit-memos", source_id)
-        try:
-            UUID(str(remote_id))
-        except ValueError:
+        # The SDK returns the source ID unchanged when state and snapshot lack it, and
+        # source IDs may themselves be UUIDs.
+        if str(remote_id) == str(source_id):
             # No snapshot entry (never synced, or lost state): look it up by reference.
             existing = self.find_existing("credit-memos", identity)
             if not existing:

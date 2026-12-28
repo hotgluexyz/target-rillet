@@ -115,6 +115,10 @@ def rillet(monkeypatch, tmp_path):
     return remote, payments, writes, tmp_path
 
 
+# Nue IDs are UUIDs, like Rillet IDs, so resolution cannot tell them apart by shape.
+MEMO_ID = "8b407c16-a2b8-4612-8894-c411ced5eae2"
+
+
 def documents():
     return [
         ("customers", source("acct-1", name="Cascade Ridge Software")),
@@ -141,7 +145,7 @@ def documents():
         (
             "credit-memos",
             source(
-                "credit-1",
+                MEMO_ID,
                 customer_id="acct-1",
                 credit_memo_date="2026-12-05",
                 credit_memo_number="1012",
@@ -159,7 +163,7 @@ def documents():
 def application(**fields):
     record = source(
         "credit-payment-1",
-        credit_memo_id="credit-1",
+        credit_memo_id=MEMO_ID,
         invoice_id="inv-1",
         invoice_reference=invoice_reference("inv-1"),
         amount=usd("250.00"),
@@ -301,7 +305,7 @@ def test_distinct_receipts_with_identical_details_each_post(rillet):
     assert first["id"] != second["id"]
 
 
-def deletion(memo_id="credit-1"):
+def deletion(memo_id=MEMO_ID):
     return "credit-memo-deletions", source(f"delete:{memo_id}", credit_memo_id=memo_id)
 
 
