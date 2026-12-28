@@ -16,6 +16,7 @@ class ReferencedSink(RilletSink):
         "invoices",
         "credit-memos",
         "credit-memo-applications",
+        "credit-memo-deletions",
         "invoice_payments",
     )
 

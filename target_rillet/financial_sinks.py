@@ -9,6 +9,7 @@ from uuid import NAMESPACE_URL, UUID, uuid5
 
 import hotglue_singer_sdk.target_sdk.target as sdk_target
 import pandas as pd
+import requests
 
 from target_rillet.ar_sinks import ReferencedSink
 
@@ -581,6 +582,65 @@ class CreditMemoApplicationsSink(FinancialSink):
         if len(created) != 1:
             raise ValueError("Rillet response did not include the new credit memo application")
         return created[0]["id"], True, {}
+
+
+class CreditMemoDeletionsSink(ReferencedSink):
+    """Delete a synced credit memo after its source reversed it.
+
+    Rillet removes the memo's applications and recalculates the invoices' statuses. It
+    refuses a memo dated in a closed period, already refunded through bank matching,
+    with tax committed to the tax provider, or with linked customer transactions; that
+    error fails the record and is not retried. The memo is found through the snapshot,
+    or by its source reference; one not in Rillet has nothing to delete, and one already
+    gone counts as deleted.
+    """
+
+    name = "credit-memo-deletions"
+
+    def preprocess_record(self, record, context):
+        identity = self.source_identity(record)
+        if not record.get("credit_memo_id"):
+            raise ValueError("Missing required fields: credit_memo_id")
+        payload = {
+            "externalId": record["externalId"],
+            "credit_memo_id": record["credit_memo_id"],
+            "reference_type": identity["type"],
+        }
+        if record.get("id"):
+            payload["id"] = record["id"]
+        return payload
+
+    def upsert_record(self, record, context):
+        if record.get("id"):
+            return record["id"], True, {"existing": True}  # Deleted in an earlier run.
+        source_id = record["credit_memo_id"]
+        identity = {"type": record["reference_type"], "id": source_id}
+        remote_id = self._target._resolve_relation_external_id("credit-memos", source_id)
+        try:
+            UUID(str(remote_id))
+        except ValueError:
+            # No snapshot entry (never synced, or lost state): look it up by reference.
+            existing = self.find_existing("credit-memos", identity)
+            if not existing:
+                self.logger.info(f"Credit memo {source_id} is not in Rillet; nothing to delete")
+                return None, True, {"not_synced": True}
+            remote_id = existing["id"]
+        endpoint = f"/credit-memos/{remote_id}"
+        # Rillet answers a missing memo with an empty 404, which validate_response cannot
+        # tell apart from other client errors.
+        response = requests.request(
+            "GET", f"{self.get_base_url()}{endpoint}", headers=self.auth_headers, timeout=60
+        )
+        if response.status_code == 404:
+            return remote_id, True, {"already_deleted": True}
+        self.validate_response(response)
+        if not any(
+            ref.get("type") == identity["type"] and ref.get("id") == source_id
+            for ref in response.json().get("external_references", [])
+        ):
+            raise ValueError(f"Mapped credit memo {remote_id} does not reference {source_id}")
+        self.request_api("DELETE", endpoint=endpoint)
+        return remote_id, True, {}
 
 
 class InvoicePaymentsSink(FinancialSink):

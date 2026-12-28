@@ -81,6 +81,11 @@ def rillet(monkeypatch, tmp_path):
                 200, {collection.replace("-", "_"): deepcopy(list(rows.values())), "pagination": {}}
             )
         writes.append((method, url[len(BASE):], deepcopy(json)))
+        if method == "DELETE":
+            if rows[parts[1]].get("refunded"):
+                return respond(422, {"detail": "Credit memo has been refunded"})
+            del rows[parts[1]]
+            return respond(204, {})
         if parts[-1] == "applications":
             memo = rows[parts[1]]
             current = {a["invoice_id"]: a["id"] for a in memo["applications"]}
@@ -294,3 +299,50 @@ def test_distinct_receipts_with_identical_details_each_post(rillet):
     assert len(payments[invoice_id]) == 2
     first, second = state["bookmarks"]["invoice_payments"]
     assert first["id"] != second["id"]
+
+
+def deletion(memo_id="credit-1"):
+    return "credit-memo-deletions", source(f"delete:{memo_id}", credit_memo_id=memo_id)
+
+
+def test_reversed_memo_is_deleted_once_and_refusals_fail(rillet):
+    remote, _, writes, directory = rillet
+    state = sync(*documents())
+    memo_id = bookmark(state, "credit-memos")["id"]
+    snapshot(directory, "credit-memos", state)
+    writes.clear()
+
+    # A memo this target never synced has nothing to delete.
+    state = sync(deletion("credit-never-synced"))
+    assert bookmark(state, "credit-memo-deletions")["success"]
+    assert writes == []
+
+    # Without the memo snapshot, the memo is still found by its source reference.
+    (directory / "credit-memos_demo.snapshot.csv").unlink()
+    state = sync(deletion())
+    deleted = bookmark(state, "credit-memo-deletions")
+    assert (deleted["success"], deleted["id"]) == (True, memo_id)
+    assert memo_id not in remote["credit-memos"]
+    assert writes == [("DELETE", f"credit-memos/{memo_id}", None)]
+
+    # Rerun from the deletion snapshot, or after the memo is already gone: no more calls.
+    writes.clear()
+    snapshot(directory, "credit-memo-deletions", state)
+    assert bookmark(sync(deletion()), "credit-memo-deletions")["success"]
+    (directory / "credit-memo-deletions_demo.snapshot.csv").unlink()
+    assert bookmark(sync(deletion()), "credit-memo-deletions")["success"]
+    assert writes == []
+
+
+def test_memo_rillet_refuses_to_delete_fails_with_its_error(rillet):
+    remote, _, writes, directory = rillet
+    state = sync(*documents())
+    memo_id = bookmark(state, "credit-memos")["id"]
+    snapshot(directory, "credit-memos", state)
+    remote["credit-memos"][memo_id]["refunded"] = True
+
+    result = bookmark(sync(deletion()), "credit-memo-deletions")
+
+    assert result["success"] is False
+    assert "refunded" in str(result["error"])
+    assert memo_id in remote["credit-memos"]
