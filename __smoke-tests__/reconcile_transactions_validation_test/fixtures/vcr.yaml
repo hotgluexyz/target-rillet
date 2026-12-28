@@ -1,0 +1,69 @@
+interactions:
+- request:
+    body: '{"transaction_ids": ["01a27bba-4c0f-737d-829a-4acc121a659c"], "reimbursement_ids":
+      ["01a27fe5-fc0c-7445-bdf0-4ae2231f0345"]}'
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '124'
+      Content-Type:
+      - application/json
+      User-Agent:
+      - python-requests/2.34.2
+      X-Rillet-API-Version:
+      - '4'
+    method: POST
+    uri: https://sandbox.api.rillet.com/bank-transactions/reconcile/transactions
+  response:
+    body:
+      string: ''
+    headers:
+      Cache-Control:
+      - no-cache, no-store, max-age=0, must-revalidate
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '0'
+      Content-Type:
+      - application/json
+      Date:
+      - Wed, 16 Dec 2026 17:28:46 GMT
+      Expires:
+      - '0'
+      Pragma:
+      - no-cache
+      Via:
+      - 1.1 5f76ca6f1cb6c5294689400a113a8ac4.cloudfront.net (CloudFront)
+      X-Amz-Cf-Id:
+      - aGomW_02zt3JUwA-7jFhGh0U1_LV-6_DCCt8YfHbWLUK9yXPAURmDg==
+      X-Amz-Cf-Pop:
+      - TLV55-P2
+      X-Cache:
+      - Miss from cloudfront
+      X-Content-Type-Options:
+      - nosniff
+      X-Frame-Options:
+      - DENY
+      X-Rillet-Release:
+      - 31b63a3e916c402da8b6ec354631069e1c0b0681
+      X-Trace-Id:
+      - c82f01ec7b2cc7b3c11d7009e65d6d32
+      X-XSS-Protection:
+      - '0'
+      x-amz-apigw-id:
+      - IfSMPGdlvHcEOrQ=
+      x-amzn-Remapped-Connection:
+      - keep-alive
+      x-amzn-Remapped-Date:
+      - Wed, 16 Dec 2026 17:28:46 GMT
+      x-amzn-RequestId:
+      - 18d2003d-5c5a-4d96-9d7a-31b55f6c0a41
+    status:
+      code: 204
+      message: No Content
+version: 1

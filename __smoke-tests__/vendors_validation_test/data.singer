@@ -1,0 +1,3 @@
+{"type": "SCHEMA", "stream": "vendors", "schema": {"type": ["object", "null"], "properties": {"name": {"type": ["string", "null"]}, "externalId": {"type": ["string", "null"]}}}, "key_properties": []}
+{"type": "RECORD", "stream": "vendors", "record": {"name": "Fake-Kristin Martinez", "externalId": "-Fallback-scrubbed-TfumpnZSxYRNsydNNz"}}
+{"type": "STATE", "value": {}}

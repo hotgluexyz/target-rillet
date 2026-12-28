@@ -5,6 +5,7 @@ from __future__ import annotations
 from copy import deepcopy
 
 import requests
+from hotglue_etl_exceptions import InvalidPayloadError
 from hotglue_singer_sdk.exceptions import FatalAPIError
 
 from target_rillet.client import RilletSink
@@ -24,7 +25,7 @@ class JournalsSink(RilletSink):
             or record.get("description")
         )
         if not name:
-            raise ValueError("Journal entry number, number, or description is required")
+            raise ValueError("Enter a journal entry number or description.")
 
         return name
 
@@ -37,7 +38,7 @@ class JournalsSink(RilletSink):
             return "DEBIT", debit
         if credit and float(credit) > 0:
             return "CREDIT", credit
-        raise ValueError(f"One of debitAmount or creditAmount is required for line item {item}")
+        raise ValueError("Each journal line needs a debit or credit amount greater than zero.")
 
     def _resolve_account(self, item: dict) -> str:
         """Resolve account code from number or cached name lookup."""
@@ -48,7 +49,7 @@ class JournalsSink(RilletSink):
             if account_code:
                 return account_code
             raise ValueError(f"Account name {item['accountName']} not found in Rillet")
-        raise ValueError(f"One of accountNumber or accountName is required for line item {item}")
+        raise ValueError("Each line item needs a GL account.")
 
     def _build_line_item(self, item: dict, currency: str) -> dict:
         """Build a single Rillet line-item payload."""
@@ -83,7 +84,10 @@ class JournalsSink(RilletSink):
 
         currency = record.get("currency", "USD")
         payload["currency"] = currency
-        payload["date"] = record.get("transactionDate", "")
+        if not record.get("transactionDate"):        
+            raise ValueError("transactionDate is required for journal entries")
+        roll_to_next_open_period = record.pop("roll_to_next_open_period", False)
+        payload["date"] = self.adjust_impact_date(record.get("transactionDate"), roll_to_next_open_period)
 
         line_items = []
         for item in record.get("lineItems") or []:
@@ -115,7 +119,6 @@ class BillsSink(RilletSink):
             "expense_number": record.get("billNumber"),
             "bill_date": record.get("issueDate"),
             "due_date": record.get("dueDate"),
-            "impact_date": record.get("impactDate"),
             "subsidiary_id": record.get("subsidiaryId"),
             "attachments": record.get("attachments", []),
             "description": record.get("description"),
@@ -133,6 +136,11 @@ class BillsSink(RilletSink):
         if record.get("customFields", []):
             custom_fields = {field["name"]: field["value"] for field in record.get("customFields")}
             payload.update(custom_fields)
+        
+        impact_date = record.get("impactDate") or payload.get("impact_date")
+        roll_to_next_open_period = record.pop("roll_to_next_open_period", False)
+        if impact_date:
+            payload["impact_date"] = self.adjust_impact_date(impact_date, roll_to_next_open_period)
 
         expenses = []
         all_lines = record.get("expenses", []) + (record.get("lineItems", []))
@@ -153,16 +161,17 @@ class BillsSink(RilletSink):
             if expense.get("taxCode"):
                 tax_amount = expense.get("taxAmount")
                 if tax_amount is None or tax_amount == "":
-                    raise ValueError(f"taxAmount is required for line item {expense} if taxCode is provided")
-                tax_rate = self._resolve_tax_rate(expense)
+                    raise ValueError("A tax amount is required when a line item has a tax code.")
+                resolved = self._resolve_tax_rate(expense)
+                code = resolved.pop("code", None) or expense.get("taxCode")
                 mapped_expense["tax_rate"] = {
-                    "tax_code": expense.get("taxCode"),
+                    "tax_code": code,
                     "coverage": "INCLUSIVE" if expense.get("taxInclusive") else "EXCLUSIVE",
                     "tax_amount": {
                         "amount": tax_amount,
                         "currency": record.get("currency")
                     },
-                    **tax_rate
+                    **resolved,
                 }
             expenses.append(mapped_expense)
 
@@ -275,7 +284,9 @@ class FallbackSink(RilletSink):
             record[self.lines_field] = self.process_prepaid_lines(record.get(self.lines_field))
         if self.supports_line_taxes:
             for item in record.get(self.lines_field, []):
-                item = self.map_line_taxes(item, record.get("currency"))
+                if item.get("taxCode"):
+                    currency = record.get("currency") or item.get("amount", {}).get("currency")
+                    self.map_line_taxes(item, currency)
         return record
 
     def _stash_record_exchange_rate(self, record: dict, exchange_rate) -> None:
@@ -367,6 +378,7 @@ class ChargesSink(FallbackSink):
     supports_lookup_accounts = True
     lines_field = "items"
     supports_line_prepayments = True
+    supports_line_taxes = True
 
     relation_fields = [
         {
@@ -374,11 +386,28 @@ class ChargesSink(FallbackSink):
             "objectName": "vendors",
         },
     ]
-    
+
+    def _resolve_header_account_code(self, record: dict, id_field: str, code_field: str) -> None:
+        """Resolve a header GL account UUID to account_code when only the id is set."""
+        account_id = record.pop(id_field, None)
+        if record.get(code_field):
+            return
+        if not account_id:
+            return
+        code = self.lookup_in_cache_by_id("accounts", account_id)
+        if not code:
+            raise ValueError(f"Account id {account_id} not found in Rillet")
+        record[code_field] = code
 
     def preprocess_record(self, record: dict, context: dict) -> dict:
         """Resolve line level accounts and custom fields to Rillet IDs."""
         record = super().preprocess_record(record, context)
+        self._resolve_header_account_code(
+            record, "credit_card_account_id", "credit_card_account_code"
+        )
+        self._resolve_header_account_code(
+            record, "funding_account_id", "funding_account_code"
+        )
         for item in record.get("items", []):
             if not item.get("account_code"):
                 item["account_code"] = self._resolve_account(item)
@@ -388,6 +417,9 @@ class ChargesSink(FallbackSink):
             if item.get("fields"):
                 item["fields"] = self._resolve_custom_fields(item["fields"])
         record["items"] = self.process_prepaid_lines(record.get("items"))
+        roll_to_next_open_period = record.pop("roll_to_next_open_period", False)
+        if record.get("impact_date") is not None:
+            record["impact_date"] = self.adjust_impact_date(record["impact_date"], roll_to_next_open_period)
         return record
 
     def upsert_record(self, record: dict, context: dict):
@@ -414,44 +446,10 @@ class ChargesSink(FallbackSink):
         return id, success, state_updates
 
 
-class ReconcileTransactionsSink(FallbackSink):
-    """Match bank transactions to ledger records via Rillet cash matching.
-
-    ETL forwards external IDs in transaction_ids and optional matched-record
-    id lists (charges, bills, reimbursements, etc.). SDK relation_fields
-    resolves each id from same-job target state or flow snapshots.
-
-    ETL sends synthetic id and externalId fields
-    so successful matches are written to the target snapshot for debugging
-
-    Example payload:
-        {
-        "id": "navan-txn-1",
-        "externalId": "navan-txn-1",
-        "transaction_ids": ["17509021-a931-4e66-9161-f77308bd501d"],
-        "charge_ids": ["17509021-a931-4e66-9161-f77308bd501d"]
-        }
-    """
-
-    name = "reconcile-transactions"
-    endpoint = "/bank-transactions/reconcile/transactions"
+class CashMatchingSink(FallbackSink):
     api_version = "4"
     allows_upserts = False
     lookup_subsidiary = False
-
-    # All supported objects https://docs.api.rillet.com/reference/match-bank-transactions-to-records
-    relation_fields = [
-        {"field": "transaction_ids", "objectName": "bank-transactions", "valueType": "list"},
-        {"field": "bill_ids", "objectName": "Bills", "valueType": "list"},
-        {"field": "reimbursement_ids", "objectName": "reimbursements", "valueType": "list"},
-        {"field": "charge_ids", "objectName": "charges", "valueType": "list"},
-        {"field": "invoice_ids", "objectName": "invoices", "valueType": "list"},
-        {"field": "credit_memo_ids", "objectName": "credit-memos", "valueType": "list"},
-        {"field": "bill_payment_ids", "objectName": "bill_payments", "valueType": "list"},
-        {"field": "invoice_payment_ids", "objectName": "invoice_payments", "valueType": "list"},
-        {"field": "journal_entry_ids", "objectName": "JournalEntries", "valueType": "list"},
-        {"field": "vendor_credit_ids", "objectName": "vendor-credits", "valueType": "list"},
-    ]
 
     def upsert_record(self, record: dict, context: dict):
         """POST the match request.
@@ -479,7 +477,7 @@ class ReconcileTransactionsSink(FallbackSink):
             json=record,
             headers=self.auth_headers,
         )
-        if response.status_code == 400 and "EntriesAlreadySettled" in response.text:
+        if response.status_code == 400 and self.reconciled_txn_error in response.text:
             self.logger.info(
                 "Skipping reconcile - entries already settled: %s",
                 response.text,
@@ -487,6 +485,68 @@ class ReconcileTransactionsSink(FallbackSink):
             return record_id, True, {"existing": True}
         self.validate_response(response)
         return record_id, True, {}
+
+
+class ReconcileTransactionsSink(CashMatchingSink):
+    """Match bank transactions to ledger records via Rillet cash matching.
+
+    ETL forwards external IDs in transaction_ids and optional matched-record
+    id lists (charges, bills, reimbursements, etc.). SDK relation_fields
+    resolves each id from same-job target state or flow snapshots.
+
+    ETL sends synthetic id and externalId fields
+    so successful matches are written to the target snapshot for debugging
+
+    Example payload:
+        {
+        "id": "navan-txn-1",
+        "externalId": "navan-txn-1",
+        "transaction_ids": ["17509021-a931-4e66-9161-f77308bd501d"],
+        "charge_ids": ["17509021-a931-4e66-9161-f77308bd501d"]
+        }
+    """
+
+    name = "reconcile-transactions"
+    endpoint = "/bank-transactions/reconcile/transactions"
+    reconciled_txn_error = "EntriesAlreadySettled"
+
+    # All supported objects https://docs.api.rillet.com/reference/match-bank-transactions-to-records
+    relation_fields = [
+        {"field": "transaction_ids", "objectName": "bank-transactions", "valueType": "list"},
+        {"field": "bill_ids", "objectName": "Bills", "valueType": "list"},
+        {"field": "reimbursement_ids", "objectName": "reimbursements", "valueType": "list"},
+        {"field": "charge_ids", "objectName": "charges", "valueType": "list"},
+        {"field": "invoice_ids", "objectName": "invoices", "valueType": "list"},
+        {"field": "credit_memo_ids", "objectName": "credit-memos", "valueType": "list"},
+        {"field": "bill_payment_ids", "objectName": "bill_payments", "valueType": "list"},
+        {"field": "invoice_payment_ids", "objectName": "invoice_payments", "valueType": "list"},
+        {"field": "journal_entry_ids", "objectName": "JournalEntries", "valueType": "list"},
+        {"field": "vendor_credit_ids", "objectName": "vendor-credits", "valueType": "list"},
+    ]
+
+
+class QuickEntrySink(CashMatchingSink):
+    """Create and match quick entries for bank transactions.
+
+    ETL may send a synthetic ``id`` for target snapshot keys; SDK
+    ``relation_fields`` resolves ``transaction_ids`` from flow state or snapshots.
+    """
+
+    name = "quick_entries"
+    endpoint = "/bank-transactions/reconcile/quick-entry"
+    reconciled_txn_error = "CashTransactionReconciled"
+
+    relation_fields = [
+        {"field": "transaction_ids", "objectName": "bank-transactions", "valueType": "list"},
+    ]
+
+    def preprocess_record(self, record: dict, context: dict) -> dict:
+        account_code = record.pop("account_code", None)
+        if account_code:
+            record["account_id"] = self.lookup_account_id_by_code(account_code)
+        else:
+            raise ValueError("No account provided for quick entry")
+        return record
 
 
 class ReimbursementsSink(FallbackSink):
@@ -512,6 +572,9 @@ class ReimbursementsSink(FallbackSink):
         for item in record.get("items", []):
             if item.get("fields"):
                 item["fields"] = self._resolve_custom_fields(item["fields"])
+        roll_to_next_open_period = record.pop("roll_to_next_open_period", False)
+        if record.get("impact_date") is not None:
+            record["impact_date"] = self.adjust_impact_date(record["impact_date"], roll_to_next_open_period)
         return record
 
     def upsert_record(self, record: dict, context: dict):
@@ -542,6 +605,10 @@ class VendorCreditsSink(FallbackSink):
     name = "vendor-credits"
     allows_upserts = False
     lookup_vendor = True
+    supports_lookup_accounts = True
+    supports_line_taxes = True
+    lines_field = "line_items"
+    api_version = "4"
 
     relation_fields = [
         {
@@ -549,6 +616,14 @@ class VendorCreditsSink(FallbackSink):
             "objectName": "vendors",
         },
     ]
+
+    def preprocess_record(self, record: dict, context: dict) -> dict:
+        """Resolve line accounts, taxes, and custom fields to Rillet IDs."""
+        record = super().preprocess_record(record, context)
+        for item in record.get("line_items", []):
+            if item.get("fields"):
+                item["fields"] = self._resolve_custom_fields(item["fields"])
+        return record
 
 class VendorsSink(FallbackSink):
     name = "vendors"
@@ -703,7 +778,15 @@ class BillPaymentsSink(FallbackSink):
             "objectName": "Bills",
         },
     ]
-        
+
+    def preprocess_record(self, record: dict, context: dict) -> dict:
+        record = super().preprocess_record(record, context)
+        if not record.get("date"):
+            raise ValueError("date is required for bill payments")
+        roll_to_next_open_period = record.pop("roll_to_next_open_period", False)
+        record["date"] = self.adjust_impact_date(record["date"], roll_to_next_open_period)
+        return record
+
     def handle_over_payment_error(self, bill_id: str) -> None:
         # When Rillet's Auto Rec is enabled and in the Cash account it identifies a corresponding bank transaction for a bill, 
         # Rillet creates the bill payment journal entry and automatically matches the transaction. This marks the bill as paid on the Rillet side.
@@ -733,6 +816,17 @@ class BillPaymentsSink(FallbackSink):
 
 
 class VendorCreditsPaymentsSink(FallbackSink):
+    """Apply a vendor credit to a bill.
+
+    Bill resolution in the ETL:
+    - If the payload includes bill_id (source external id), relation_fields
+      resolves it from same-job state or Bills snapshots.
+    - If bill_id is omitted (cold start / bill not created by us), send
+      bill_expense_number + vendor_id (optional subsidiary_id) so
+      _resolve_bill_id can look the bill up in the Rillet bills cache.
+      vendor_id is rewritten from source ids via the vendors relation.
+    """
+
     name = "vendor_credit_payments"
     lookup_subsidiary = False
     relation_fields = [
@@ -744,15 +838,56 @@ class VendorCreditsPaymentsSink(FallbackSink):
             "field": "bill_id",
             "objectName": "Bills",
         },
+        {
+            "field": "vendor_id",
+            "objectName": "vendors",
+        },
     ]
+
+    def _resolve_bill_id(self, expense_number: str, vendor_id: str, subsidiary_id: str | None) -> str:
+        """
+        Resolve the bill ID for a vendor credit payment.
+        If the bill ID is not provided, we lookup the bill by expense number, vendor ID, and subsidiary ID.
+        If the bill ID is not found, we raise an error.
+        If the bill ID is found, we return the bill ID.
+
+        Args:
+            expense_number: The expense number of the bill.
+            vendor_id: The vendor ID of the bill.
+            subsidiary_id: The subsidiary ID of the bill.
+
+        Returns:
+            The bill ID.
+        """
+        matches = self.lookup_in_cache_object_list("bills", "expense_number", expense_number) or []
+        matches = [
+            row
+            for row in matches
+            if row.get("vendor_id") == vendor_id
+            and (not subsidiary_id or row.get("subsidiary_id", subsidiary_id) == subsidiary_id)
+        ]
+        unique = list(dict.fromkeys(row["id"] for row in matches))
+        if len(unique) != 1:
+            raise InvalidPayloadError(
+                f"Could not uniquely resolve bill expense_number={expense_number!r} "
+                f"for vendor_id={vendor_id}"
+            )
+        return unique[0]
 
     def preprocess_record(self, record: dict, context: dict) -> dict:
         vendor_credit_id = record.pop("vendor_credit_id", None)
         if not vendor_credit_id:
             raise ValueError("vendor_credit_id is required")
-        bill_id = record.get("bill_id", None)
+        # Prefer payload bill_id (resolved via relation_fields). Expense-number
+        # lookup is only for records that intentionally omit bill_id.
+        bill_id = record.get("bill_id")
+        expense_number = record.pop("bill_expense_number", None)
+        vendor_id = record.pop("vendor_id", None)
+        subsidiary_id = record.pop("subsidiary_id", None)
         if not bill_id:
-            raise ValueError("bill_id is required")
+            if not expense_number or not vendor_id:
+                raise InvalidPayloadError("bill_id is required")
+            record["bill_id"] = self._resolve_bill_id(expense_number, vendor_id, subsidiary_id)
         # wrap record in applications array
         record = {"applications": [record], "vendor_credit_id": vendor_credit_id}
         return record

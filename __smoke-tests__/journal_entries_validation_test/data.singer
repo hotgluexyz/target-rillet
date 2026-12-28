@@ -1,0 +1,3 @@
+{"type": "SCHEMA", "stream": "JournalEntries", "schema": {"type": "object", "properties": {"externalId": {}, "journalEntryNumber": {}, "currency": {}, "transactionDate": {}, "lineItems": {}}}, "key_properties": []}
+{"type": "RECORD", "stream": "JournalEntries", "record": {"externalId": "-Fallback-scrubbed-KjzIPvsKUbrPaVWqlaO", "journalEntryNumber": "Fake-Donald Butler", "currency": "USD", "transactionDate": "2026-12-16", "lineItems": [{"accountNumber": "11320", "debitAmount": "1.00", "description": "-Fallback-scrubbed-bBWCepunXWauOCKM"}, {"accountNumber": "11320", "creditAmount": "1.00", "description": "-Fallback-scrubbed-CQKBfvVcpJBhgkjvL"}]}}
+{"type": "STATE", "value": {}}

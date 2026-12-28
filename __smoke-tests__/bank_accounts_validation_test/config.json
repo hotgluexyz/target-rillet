@@ -1,0 +1,10 @@
+{
+    "sandbox": true,
+    "id": "rillet",
+    "api_version": "4",
+    "input_path": "./etl-output/data.singer",
+    "snapshot_dir": "./snapshots",
+    "path_prefix": "",
+    "api_key": "san***",
+    "default_credit_card_account_code": "21110"
+}

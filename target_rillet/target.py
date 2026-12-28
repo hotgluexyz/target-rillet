@@ -27,7 +27,8 @@ from target_rillet.sinks import (
     VendorCreditsPaymentsSink,
     VendorCreditsSink,
     UnsupportedSink,
-    ExternalReferenceTypesSink
+    ExternalReferenceTypesSink,
+    QuickEntrySink
 )
 
 
@@ -61,7 +62,7 @@ class TargetRillet(TargetHotglue):
                 "resolve. When false (default), skip unresolved values."
             ),
             default=False,
-        ),
+        )
     ).to_dict()
 
     SINK_TYPES = [
@@ -85,7 +86,8 @@ class TargetRillet(TargetHotglue):
         VendorCreditsPaymentsSink,
         VendorCreditsSink,
         UnsupportedSink,
-        ExternalReferenceTypesSink
+        ExternalReferenceTypesSink,
+        QuickEntrySink
     ]
 
     def get_sink_class(self, stream_name: str) -> Type[Sink]:

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import random
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from email.utils import parsedate_to_datetime
 from time import sleep
 from typing import Dict, List, Optional
@@ -15,6 +15,12 @@ from hotglue_singer_sdk.plugin_base import PluginBase
 from hotglue_singer_sdk.target_sdk.client import HotglueSink
 
 from target_rillet.attachment_helpers import resolve_attachment_filename_and_type
+
+
+def _truncate_error_label(label: str) -> str:
+    """Keep labels in user-facing errors to 80 characters, including the ellipsis."""
+    limit = 80
+    return label if len(label) <= limit else f"{label[:limit - 1]}…"
 
 
 class RilletSink(HotglueSink):
@@ -35,6 +41,7 @@ class RilletSink(HotglueSink):
         "vendors": {"endpoint": "/vendors", "collection": "vendors", "value": "OBJECT_LIST"},
         # API v4 required so account_code is present on bank accounts; list keeps all rows per GL code
         "bank-accounts": {"endpoint": "/bank-accounts", "collection": "accounts", "value": "OBJECT_LIST", "api_version": "4"},
+        "bills": {"endpoint": "/bills", "collection": "bills", "value": "OBJECT_LIST", "api_version": "4"},
         "tax_rates": {"endpoint": "/tax-rates", "collection": "tax_rates", "key": "code", "value": "FULL_OBJECT"},
     }
 
@@ -126,7 +133,65 @@ class RilletSink(HotglueSink):
         elif 400 <= response.status_code < 500 and response.status_code != 429:
             raise FatalAPIError(self.get_error_message(response))
         super().validate_response(response)
-    
+
+    def _get_accounting_periods(self) -> list[dict]:
+        periods = getattr(self._target, "_accounting_periods", None)
+        if periods is None:
+            response = self.request_api(
+                "GET",
+                endpoint="/books/periods",
+                headers={"X-Rillet-API-Version": "4"},
+            )
+            periods = response.json().get("periods") or []
+            self._target._accounting_periods = periods
+        return periods
+
+    @staticmethod
+    def _parse_calendar_date(value: str) -> date:
+        normalized = value.replace("Z", "+00:00") if value.endswith("Z") else value
+        if "T" in normalized:
+            return datetime.fromisoformat(normalized).date()
+        return date.fromisoformat(normalized)
+
+    def _period_containing(self, impact_day: date, periods: list[dict]) -> dict | None:
+        for period in periods:
+            start = date.fromisoformat(period["start"])
+            end = date.fromisoformat(period["end"])
+            if start <= impact_day <= end:
+                return period
+        return None
+
+    def _next_open_period_start(self, closed_period: dict, periods: list[dict]) -> str:
+        closed_start = date.fromisoformat(closed_period["start"])
+        sorted_periods = sorted(periods, key=lambda item: item["start"])
+        for period in sorted_periods:
+            if date.fromisoformat(period["start"]) <= closed_start:
+                continue
+            if period.get("status") == "OPEN":
+                return period["start"]
+        raise ValueError(
+            f"No open accounting period exists after {closed_period['start']}; "
+            "cannot roll impact_date forward."
+        )
+
+    def adjust_impact_date(self, impact_date: str | None, roll_to_next_open_period: bool = False) -> str | None:
+        """Roll impact_date to the next open period when configured."""
+        if not roll_to_next_open_period or not impact_date:
+            return impact_date
+
+        impact_day = self._parse_calendar_date(impact_date)
+        periods = self._get_accounting_periods()
+        containing = self._period_containing(impact_day, periods)
+        if not containing:
+            raise ValueError(
+                f"No accounting period contains impact_date {impact_date!r}."
+            )
+        if containing.get("status") == "OPEN":
+            return impact_date
+
+        next_open_period_start = self._next_open_period_start(containing, periods)
+        return next_open_period_start
+
     def get_paginated_response(self, endpoint: str, cfg: str = None) -> list:
         """Fetch a paginated response from Rillet."""
         all_items = []
@@ -152,6 +217,11 @@ class RilletSink(HotglueSink):
             self._lookup_cache[lookup_name] = {
                 item[cfg["key"]]: item for item in items
             }
+            # Also index by id so taxCode can be a Rillet tax-rate UUID.
+            if lookup_name == "tax_rates":
+                self._lookup_cache["tax_rates_by_id"] = {
+                    item["id"]: item for item in items if item.get("id")
+                }
         elif cfg["value"] == "OBJECT_LIST":
             self._lookup_cache[lookup_name] = items
         else:
@@ -194,6 +264,15 @@ class RilletSink(HotglueSink):
         if lookup_name not in self._lookup_cache:
             self._refresh_lookup_cache(lookup_name)
         return self._lookup_cache.get(f"{lookup_name}_by_id", {}).get(id)
+
+    def lookup_account_id_by_code(self, account_code: str) -> str:
+        """Lazy-cached lookup: returns the Rillet account UUID for *account_code*."""
+        if "accounts_by_id" not in self._lookup_cache:
+            self._refresh_lookup_cache("accounts")
+        for account_id, code in self._lookup_cache.get("accounts_by_id", {}).items():
+            if code == account_code:
+                return account_id
+        raise ValueError(f"Account code {account_code} not found in Rillet")
     
     def lookup_in_cache_object_list(self, lookup_name: str, key: str, value: str) -> List[dict] | None:
         """Lazy-cached lookup: returns the full object for *name*, or None."""
@@ -236,27 +315,34 @@ class RilletSink(HotglueSink):
             raise ValueError(f"Subsidiary name {record['subsidiaryName']} not found in Rillet")
     
     def _resolve_vendor(self, record: dict, full_object: bool = False) -> str:
-        """Resolve vendor ID from direct ID if it exists, otherwise resolve by name."""
+        """Resolve a vendor by ID or name.
+
+        A lookup miss on the vendors stream returns None so the caller can
+        create a new vendor. Other streams need to reference an existing vendor.
+        """
         vendor_id = record.get("id") if self.name == "vendors" else record.get("vendorId") or record.get("vendor_id")
         vendor_name = record.get("name") if self.name == "vendors" else record.get("vendorName")
         if vendor_id:
             existing_vendor = self.lookup_in_cache_object_list("vendors", "id", vendor_id)
             if existing_vendor:
                 return existing_vendor[0] if full_object else vendor_id
-            self.logger.warning(f"Vendor id {vendor_id} not found in Rillet. Trying to resolve by name...")
+            if vendor_name:
+                self.logger.warning(f"Vendor id {vendor_id} not found in Rillet. Trying to resolve by name...")
         if vendor_name:
             existing_vendor = self.lookup_in_cache_object_list("vendors", "name", vendor_name)
             if len(existing_vendor) == 0:
-                # only fail if not a vendor stream, for vendors we want to create a new vendor if it doesn't exist
                 if self.name == "vendors":
                     return None
                 raise ValueError(f"Vendor name {vendor_name} not found in Rillet")
             if len(existing_vendor) > 1:
                 raise ValueError(f"Multiple vendors found for name '{vendor_name}'.")
             return existing_vendor[0] if full_object else existing_vendor[0]["id"]
-        # only fail if not a vendor stream, for vendors we want to create a new vendor if it doesn't exist
-        if self.name != "vendors":
-            raise ValueError(f"One of vendorId or vendorName is required for record {record}")
+        if self.name == "vendors":
+            return None
+        if vendor_id:
+            raise ValueError(f"Vendor ID {vendor_id!r} was not found in Rillet.")
+        record_type = self.name.replace("-", " ").replace("_", " ").capitalize()
+        raise ValueError(f"{record_type}: A vendor is required.")
     
     def _resolve_account(self, record: dict) -> str:
         """Resolve account code from number or cached name lookup."""
@@ -272,22 +358,32 @@ class RilletSink(HotglueSink):
             if account_code:
                 return account_code
             raise ValueError(f"Account name {record['accountName']} not found in Rillet")
-        raise ValueError(f"One of accountNumber, accountId or accountName is required for record {record}")
+        raise ValueError("Each line item needs a GL account.")
     
 
-    def _resolve_tax_rate(self, record: dict) -> str:
-        """Resolve account code from number or cached name lookup."""
-        if record.get("taxCode"):
-            tax = self.lookup_in_cache("tax_rates", record.get("taxCode"))
-            if not tax:
-                raise ValueError(f"Tax code {record.get('taxCode')} not found in Rillet")
-            tax_rate = {
-                "percentage": tax.get("percentage"),
-                "country": tax.get("country"),
-                "description": tax.get("description"),
-                "type": "SALES_TAX" if tax.get("country") == "US" else "VAT", # there is no type field in the taxes, but Bills requires the tax rate type, for now most reliable way seems to be based in country "Nearly every country outside the US uses a multi-stage VAT/GST framework"
-            }
-            return tax_rate    
+    def _resolve_tax_rate(self, record: dict) -> dict:
+        """Resolve a tax rate by code or Rillet tax-rate UUID.
+
+        Returns percentage/country/description/type plus canonical ``code`` so
+        callers can set ``tax_rate.tax_code`` even when the input was a UUID.
+        """
+        tax_code = record.get("taxCode")
+        if not tax_code:
+            return {}
+        tax = self.lookup_in_cache("tax_rates", tax_code)
+        if not tax:
+            if "tax_rates" not in self._lookup_cache:
+                self._refresh_lookup_cache("tax_rates")
+            tax = self._lookup_cache.get("tax_rates_by_id", {}).get(tax_code)
+        if not tax:
+            raise ValueError(f"Tax code {tax_code} not found in Rillet")
+        return {
+            "code": tax.get("code") or tax_code,
+            "percentage": tax.get("percentage"),
+            "country": tax.get("country"),
+            "description": tax.get("description"),
+            "type": "SALES_TAX" if tax.get("country") == "US" else "VAT",  # Bills requires type; Rillet tax rates omit it — US→SALES_TAX, else VAT
+        }
 
     def _create_field_value(self, field: dict, field_name: str, value_name: str) -> dict | None:
         """
@@ -395,9 +491,11 @@ class RilletSink(HotglueSink):
 
             field_value, multi_match = self._match_custom_field_value(field, custom_field["value"])
             if multi_match:
+                display_value = _truncate_error_label(custom_field["value"])
+                display_name = _truncate_error_label(custom_field["name"])
                 raise ValueError(
-                    f"Multiple field values matched {custom_field['value']!r} for field "
-                    f"{custom_field['name']!r}; refusing to guess or omit the association."
+                    f'"{display_value}" matches more than one value of the '
+                    f"{display_name} field in Rillet."
                 )
             if not field_value:
                 if not create_missing:
@@ -484,19 +582,20 @@ class RilletSink(HotglueSink):
         return lines
     
 
-    def map_line_taxes(self, line: dict, currency: str) -> dict: 
+    def map_line_taxes(self, line: dict, currency: str) -> dict:
         if line.get("taxCode"):
             if "taxAmount" not in line:
-                raise ValueError(f"taxAmount is required for line item {line} if taxCode is provided")
-            tax_rate = self._resolve_tax_rate(line)
+                raise ValueError("A tax amount is required when a line item has a tax code.")
+            resolved = self._resolve_tax_rate(line)
+            code = resolved.pop("code", None) or line.get("taxCode")
+            line.pop("taxCode", None)
             line["tax_rate"] = {
-                "tax_code": line.pop("taxCode", None),
+                "tax_code": code,
                 "coverage": "INCLUSIVE" if line.pop("taxInclusive", None) else "EXCLUSIVE",
                 "tax_amount": {
                     "amount": line.pop("taxAmount", 0),
-                    "currency": currency
+                    "currency": currency,
                 },
-                **tax_rate
+                **resolved,
             }
         return line
-

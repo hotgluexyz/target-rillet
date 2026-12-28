@@ -1,0 +1,1716 @@
+interactions:
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      Content-Type:
+      - application/json
+      User-Agent:
+      - python-requests/2.34.2
+      X-Rillet-API-Version:
+      - '2'
+    method: GET
+    uri: https://sandbox.api.rillet.com/vendors?limit=100
+  response:
+    body:
+      string: '{"vendors": [{"name": "Fake-Karen Hobbs", "external_references": [],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a27f7a-bb27-75a1-9ef2-4490f2e4de7b",
+        "updated_at": "2026-12-16T15:34:15.55267Z"}, {"name": "Fake-Kathleen Williams",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "01a27f57-72db-717a-a590-f784828e39d1", "updated_at": "2026-12-16T14:52:47.198492Z"},
+        {"name": "Fake-Terry Torres", "external_references": [{"type": "-Fallback-scrubbed-rFXJqXMm",
+        "id": "-Fallback-scrubbed-pCvOgBOQHaSXVo"}], "ten_ninety_nine_eligible": false,
+        "fields": [], "id": "01a2752f-25ff-7573-9647-5140dec15190", "updated_at":
+        "2026-12-14T15:45:08.964918Z"}, {"name": "Fake-Bradley Bryant", "external_references":
+        [{"type": "-Fallback-scrubbed-rFXJqXMm", "id": "-Fallback-scrubbed-vJIXPMuPGdaldU"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a25661-7e76-7597-bc83-c59561da3a65",
+        "updated_at": "2026-12-08T15:59:19.673499Z"}, {"name": "Fake-Dr. Dawn Carter",
+        "address": {"line1": "-Fallback-scrubbed-byoYeENXtfRApGaPRyiD", "city": "Fake-Welchhaven",
+        "zip_code": "94260", "country": "-Fallback-scrubbed-Jw"}, "external_references":
+        [{"type": "-Fallback-scrubbed-rFXJqXMm", "id": "-Fallback-scrubbed-HKoAWsjEvFLSUu"}],
+        "ten_ninety_nine_eligible": false, "tax_id": "-Fallback-scrubbed-gEHbSHELVKeNR",
+        "fields": [], "id": "01a250e3-f2bf-715b-835c-b7d105128a56", "updated_at":
+        "2026-12-07T14:24:05.825699Z"}, {"name": "Fake-Courtney Miller", "external_references":
+        [{"type": "-Fallback-scrubbed-rFXJqXMm", "id": "-Fallback-scrubbed-qaOTHhvOCwFvET"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a2430e-f899-7730-86cb-2b7d3356ac1b",
+        "updated_at": "2026-12-04T21:56:24.346627Z"}, {"name": "Fake-Robert Peterson",
+        "address": {"line1": "-Fallback-scrubbed-sEQFtdSKnpI", "city": "Fake-Lake
+        Philipbury", "state": "-Fallback-scrubbed-LC", "zip_code": "10017", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "01a23975-4732-72b9-a370-235f9bbcea0b", "updated_at":
+        "2026-12-03T01:11:56.987753Z"}, {"name": "Fake-Brittany Sanchez", "address":
+        {"line1": "-Fallback-scrubbed-JIenVgyzUZCo", "city": "Fake-Johnmouth", "zip_code":
+        "25054", "country": "-Fallback-scrubbed-jK"}, "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "01a23975-46ef-7403-a137-a4c7d63c8d16", "updated_at":
+        "2026-12-03T01:11:56.917298Z"}, {"name": "fake.crystaljackson@example.com",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "01a212ca-738d-731b-9384-6c9487ff3357", "updated_at": "2026-11-25T13:09:40.32023Z"},
+        {"name": "Fake-Kristin Martinez", "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "01a20e31-6494-71ba-9791-28da0836e46f", "updated_at":
+        "2026-12-02T16:06:54.951342Z"}, {"name": "Fake-Caitlin Pearson DVM", "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "01a20959-088d-77ae-9dc4-d6cf446593c8",
+        "updated_at": "2026-11-23T16:59:19.565902Z"}, {"name": "Fake-Stephen Duke",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "01a20883-cfc7-72c7-bfa1-a31900a8a580", "updated_at": "2026-11-23T13:06:25.865046Z"},
+        {"name": "Fake-John Hughes", "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "01a20883-7d02-7692-8376-39fb9510dbd0", "updated_at":
+        "2026-11-23T13:06:04.677804Z"}, {"name": "Fake-Julia Allen", "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "01a20882-f9e0-764a-8257-47ffe3767f95",
+        "updated_at": "2026-11-23T13:05:31.107539Z"}, {"name": "Fake-Timothy Cooper",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "01a1fa91-4f1b-76e9-9d24-fe233a2530df", "updated_at": "2026-11-20T20:06:29.406981Z"},
+        {"name": "Fake-Karen Dudley", "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "01a1fa4f-0806-770c-943c-d7b59864da2c", "updated_at":
+        "2026-11-20T18:54:05.833111Z"}, {"name": "Fake-Brittany Collins", "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "01a1f9e8-58bd-7498-be16-71093bcc2cd6",
+        "updated_at": "2026-11-20T17:01:56.286615Z"}, {"name": "Fake-Pamela Vasquez",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "01a1f9e7-0825-7385-8be0-a3f616e4828a", "updated_at": "2026-11-20T17:00:30.121238Z"},
+        {"name": "Fake-Hannah Walker", "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "01a1eeed-fa1c-704c-9466-8ef7a461ba42", "updated_at":
+        "2026-11-18T13:52:15.902129Z"}, {"name": "Fake-Donald Reyes", "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "01a1eeed-f945-7559-904e-98fd15add133",
+        "updated_at": "2026-11-18T13:52:15.686772Z"}, {"name": "Fake-Miguel Collins",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "01a1eeed-be19-711b-a85e-703788925f9d", "updated_at": "2026-11-18T13:52:00.540082Z"},
+        {"name": "Fake-Matthew Johnson", "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "01a1eeed-957f-74b0-8458-e5a8ad71f60f", "updated_at":
+        "2026-11-18T13:51:50.148008Z"}, {"name": "Fake-John Barnett", "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "01a1ead9-3b38-762d-8548-26d9fe4b22bb",
+        "updated_at": "2026-11-17T18:51:47.207075Z"}, {"name": "Fake-Colleen James",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "01a1ead9-3a65-7589-95d6-c82ac8c3019d", "updated_at": "2026-11-17T18:51:53.934543Z"},
+        {"name": "Fake-Alexander Scott", "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "01a1eab9-f698-71d1-a89e-216d085dd9c8", "updated_at":
+        "2026-11-17T18:17:41.328724Z"}, {"name": "Fake-Mark Jackson", "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "01a1eaa5-9641-705e-a75d-a72ab9fb58d5",
+        "updated_at": "2026-11-17T17:54:42.885318Z"}, {"name": "Fake-James Gibbs",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "01a1eaa5-8f86-716a-bc56-a2d191bcd478", "updated_at": "2026-12-16T16:33:25.70492Z"},
+        {"name": "Fake-James Hale", "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "01a1eaa3-cb77-764a-a87e-223442c5628c", "updated_at":
+        "2026-11-17T17:52:45.434178Z"}, {"name": "Fake-Jennifer Sanchez", "address":
+        {"line1": "19822", "line2": "-Fallback-scrubbed-YLKxBhzUQEq", "city": "Fake-Aliciaberg",
+        "state": "Fake-Aliciaberg", "zip_code": "19822", "country": "-Fallback-scrubbed-vG"},
+        "email": "fake.patrick88@example.com", "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "296b313f-a1fe-3ee0-9351-b62cc88cce00", "url": "https://airwallex.com/app/spend/vendors/list/296b313f-a1fe-3ee0-9351-b62cc88cce00"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a1e95d-0630-7003-902d-6acd329be9a6",
+        "updated_at": "2026-11-17T12:04:53.151391Z"}, {"name": "Fake-Jennifer Sanchez",
+        "email": "fake.thomaslee@example.com", "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "296b313f-a1fe-3ee0-9351-b62cc88cce00", "url": "https://airwallex.com/app/spend/vendors/list/296b313f-a1fe-3ee0-9351-b62cc88cce00"}],
+        "ten_ninety_nine_eligible": true, "fields": [], "id": "01a1e959-980d-74ad-84f7-918173061f36",
+        "updated_at": "2026-11-17T11:53:40.102098Z"}, {"name": "Fake-Samuel Macdonald",
+        "email": "fake.kbailey@example.com", "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "01a1d666-88d4-7591-ad8b-a0ecd27fda4c", "updated_at":
+        "2026-11-19T15:55:58.576886Z"}, {"name": "Fake-Jacob Bautista", "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "01a1d599-f037-728a-bc88-af79a5b3f42f",
+        "updated_at": "2026-11-13T15:49:57.946818Z"}, {"name": "Fake-Dana Potter",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "01a1d599-ef0b-746f-a2f9-d39e145da94f", "updated_at": "2026-11-13T15:49:57.646158Z"},
+        {"name": "Fake-Jack Rodriguez", "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "01a1d56f-0c7f-7710-9cc3-0ee54895e759", "updated_at":
+        "2026-11-13T15:03:07.1391Z"}, {"name": "Fake-Taylor Ray", "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "01a1d56f-0ac8-74fa-8abb-84a18ae717df",
+        "updated_at": "2026-11-13T15:03:06.699377Z"}, {"name": "Fake-Mackenzie Carr",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "01a1d19a-c35c-74b8-b0c9-567289468898", "updated_at": "2026-11-12T21:12:23.134709Z"},
+        {"name": "Fake-Jodi Atkinson", "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "01a1d19a-a716-72a9-bd95-0cef4a4d412f", "updated_at":
+        "2026-11-12T21:12:15.897124Z"}, {"name": "Fake-Kimberly Porter", "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "01a1cbe3-2f6f-72a9-a3ca-c4aef747bc84",
+        "updated_at": "2026-11-11T18:33:46.09679Z"}, {"name": "Fake-Amy Harris", "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "01a1cbe2-163b-74f4-84c4-17894c7e9695",
+        "updated_at": "2026-11-11T18:32:34.110761Z"}, {"name": "Fake-Christopher Gill",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "01a1cbae-5f31-77dd-b9f4-f175442649ee", "updated_at": "2026-11-11T17:36:04.914974Z"},
+        {"name": "Fake-Lisa Kent", "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "01a1cbae-5e48-725c-8667-4b453cad61ae", "updated_at":
+        "2026-11-11T17:36:04.683487Z"}, {"name": "Fake-Samantha Lewis", "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "01a1ac98-648f-72d6-9ff9-ac5a23ba7094",
+        "updated_at": "2026-11-05T16:43:50.801646Z"}, {"name": "Fake-Corey Adams",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "01a1a931-02d8-77a6-b87c-57b8aab41328", "updated_at": "2026-11-05T00:52:03.931201Z"},
+        {"name": "Fake-Joseph Dougherty", "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "01a1a71a-aeb4-7469-82e7-8b3803d72868", "updated_at":
+        "2026-11-04T15:12:40.790339Z"}, {"name": "Fake-Michael Baker", "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "01a1a71a-adfa-7420-bf74-5f3540a242d8",
+        "updated_at": "2026-11-04T15:12:40.503605Z"}, {"name": "Fake-Natalie Elliott",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "01a1a71a-acc1-7090-9bd2-967ae6a277fa", "updated_at": "2026-11-04T15:12:40.100026Z"},
+        {"name": "Fake-Steven Rodriguez", "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "01a1a71a-abfe-743d-a1cb-2fc6580f832c", "updated_at":
+        "2026-11-04T15:12:39.771375Z"}, {"name": "Fake-Eric Green", "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "01a1a71a-ab42-741d-976d-ee023986ce21",
+        "updated_at": "2026-11-04T15:12:39.351864Z"}, {"name": "Fake-Dustin Gray",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "01a1a71a-aa8a-702d-bb1a-34b250db1929", "updated_at": "2026-11-04T15:12:39.031778Z"},
+        {"name": "Fake-Sherri Ayers", "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "01a1a71a-a9c9-7697-b372-80409825691a", "updated_at":
+        "2026-11-04T15:12:38.744277Z"}, {"name": "Fake-Deborah Maddox", "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "01a1a71a-a909-73d3-af94-2c0e0b73a592",
+        "updated_at": "2026-11-04T15:12:38.462752Z"}, {"name": "Fake-Rachel King",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "01a1a71a-a84d-72ca-b8b4-31b753fa5e5a", "updated_at": "2026-11-04T15:12:38.036861Z"},
+        {"name": "Fake-David Sanchez", "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "01a1a71a-a606-778f-82b3-0ea1c84a021a", "updated_at":
+        "2026-11-04T15:12:37.324345Z"}, {"name": "Fake-Teresa Reed", "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "01a1a71a-a549-70c0-b73d-3c49e1e25158",
+        "updated_at": "2026-11-04T15:12:37.040246Z"}, {"name": "Fake-James Avila",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "01a1a71a-a48d-7753-a982-42b714ca0834", "updated_at": "2026-11-04T15:12:36.755854Z"},
+        {"name": "Fake-Sonya Dunlap", "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "01a1a71a-a3c9-77a2-ab8d-507e9cc057b8", "updated_at":
+        "2026-11-04T15:12:36.467814Z"}, {"name": "Fake-Lindsay Lewis", "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "01a1a71a-a307-75fd-97ff-64e00f13fb12",
+        "updated_at": "2026-11-04T15:12:36.047974Z"}, {"name": "Fake-Sarah Phillips",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "01a1a71a-a1bb-77a9-a002-14db8c71c2bc", "updated_at": "2026-11-04T15:12:35.75565Z"},
+        {"name": "Fake-Mark Gillespie", "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "01a1a71a-a075-72c9-9a10-5d4d35b3e1f9", "updated_at":
+        "2026-11-04T15:12:35.463798Z"}, {"name": "Fake-Mackenzie Dougherty", "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "01a1a71a-9f9e-76a1-b626-849d4aeefd82",
+        "updated_at": "2026-11-04T15:12:35.160624Z"}, {"name": "Fake-Anthony Mccoy",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "400feb23-3cec-4364-8b3f-4f5ab5d456ce",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/400feb23-3cec-4364-8b3f-4f5ab5d456ce"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a1a2a6-a94b-70ac-b6b8-896d6dbf99e3",
+        "updated_at": "2026-11-03T18:23:13.741443Z"}, {"name": "Fake-Connie Davis",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "01a1a28e-e71a-770e-9776-896b09deb4c3", "updated_at": "2026-11-03T17:57:16.701016Z"},
+        {"name": "Fake-Ronald Thomas", "external_references": [{"type": "-Fallback-scrubbed-rFXJqXMm",
+        "id": "-Fallback-scrubbed-gVQFbwAeTIyUPL"}], "ten_ninety_nine_eligible": false,
+        "fields": [], "id": "01a17d7e-34bd-77d1-8451-5d7f595d4fb9", "updated_at":
+        "2026-10-27T13:13:05.470958Z"}, {"name": "Fake-Steven Wright", "external_references":
+        [{"type": "-Fallback-scrubbed-rFXJqXMm", "id": "-Fallback-scrubbed-LeiRNgAhLIglGF"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a17d76-2850-735e-b1ee-6a486ee48750",
+        "updated_at": "2026-10-27T13:04:18.003297Z"}, {"name": "Fake-William Lopez",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "01a1561e-66ad-77dd-93c1-7cac4af6d538", "updated_at": "2026-10-19T21:49:54.675176Z"},
+        {"name": "d686ae86-6c61-4ca3-bc93-e2b98cd77e29", "external_references": [],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a13caf-cd9c-7663-97de-a66220914b74",
+        "updated_at": "2026-11-25T12:35:24.612608Z"}, {"name": "Fake-Katherine Miller",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "01a0f8b3-82fc-7714-b0c1-cdedd7ab9d71", "updated_at": "2026-11-05T13:08:43.910071Z"},
+        {"name": "Fake-Tara Murray", "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "01a0f8b3-8247-712a-9dd8-31d2520dcf6b", "updated_at":
+        "2026-11-05T13:08:43.576645Z"}, {"name": "Fake-Ashley Erickson", "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0f8b3-818c-7449-bb3c-d997f38404c7",
+        "updated_at": "2026-11-05T13:08:43.269534Z"}, {"name": "Fake-Jimmy Moss",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "01a0f8b3-80d4-74c7-85b7-d0dd12afa275", "updated_at": "2026-11-05T13:08:42.940184Z"},
+        {"name": "Fake-Samuel Randall", "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "01a0f8b3-7f80-72b9-9f93-0637f6629e52", "updated_at":
+        "2026-11-13T16:26:18.212368Z"}, {"name": "Fake-Tyler Gonzalez", "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0f8b3-7e85-76fe-b648-aa906615351c",
+        "updated_at": "2026-11-05T13:08:42.323126Z"}, {"name": "Fake-Janet Myers",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "01a0f8b3-7d39-7391-bca5-4266d7f8101a", "updated_at": "2026-11-05T13:08:42.015694Z"},
+        {"name": "Fake-Peter Bell", "email": "fake.dorothythomas@example.com", "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0f8b3-7518-7580-9b66-89ec3e774405",
+        "updated_at": "2026-11-05T13:08:39.096798Z"}, {"name": "Fake-Kayla Robinson",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "01a0d078-c71b-7548-8f7c-8c60a2f9794f", "updated_at": "2026-09-23T22:55:31.154145Z"},
+        {"name": "Fake-William Lewis", "account_code": "019f8ad3-f69f-7618-8aca-b4ef505b2d00",
+        "address": {"line1": "-Fallback-scrubbed-zyItqCqFBZ", "city": "Fake-North
+        Colton", "state": "-Fallback-scrubbed-TI", "zip_code": "78682", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "01a0c5bf-6f59-7769-b989-1c66d8c5bad3", "updated_at":
+        "2026-09-23T23:04:17.450872Z"}, {"name": "Fake-Pamela Dean", "address": {"line1":
+        "-Fallback-scrubbed-SNFnqiokPLCkdwuWDPcp", "city": "Fake-Tracyburgh", "state":
+        "-Fallback-scrubbed-LC", "zip_code": "10112", "country": "-Fallback-scrubbed-vG"},
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "3e7ab5f2-c011-3798-b18f-e8b8f8bd8eef",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/3e7ab5f2-c011-3798-b18f-e8b8f8bd8eef"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-6d52-7001-aa36-55d8411aa632",
+        "updated_at": "2026-09-21T20:54:12.052044Z"}, {"name": "Fake-Wayne King",
+        "address": {"line1": "-Fallback-scrubbed-yduakhhZJgjVfdpT", "city": "Fake-South
+        Caitlin", "state": "-Fallback-scrubbed-ze", "zip_code": "19802", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "adcac5aa-31c4-3637-9b78-c2b2e58489e1", "url": "https://demo.airwallex.com/app/spend/vendors/list/adcac5aa-31c4-3637-9b78-c2b2e58489e1"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-6b3f-7704-a4fa-23434c6e5d90",
+        "updated_at": "2026-09-21T20:54:11.521136Z"}, {"name": "Fake-Louis Jones",
+        "address": {"line1": "-Fallback-scrubbed-ivRrOKWXUKT", "city": "Fake-West
+        Spencer", "state": "-Fallback-scrubbed-kG", "zip_code": "94107", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "a4173e65-1c0e-30a2-8acd-9a818e8a2a30", "url": "https://demo.airwallex.com/app/spend/vendors/list/a4173e65-1c0e-30a2-8acd-9a818e8a2a30"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-6950-71ec-8819-14af2ac06f06",
+        "updated_at": "2026-09-21T20:54:11.025837Z"}, {"name": "Fake-Mary Osborne",
+        "address": {"line1": "-Fallback-scrubbed-XvvNOYgzfuteL", "city": "Fake-West
+        Spencer", "state": "-Fallback-scrubbed-kG", "zip_code": "94105", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "6d882d3b-ce04-37c8-8c22-81c61c6120d3", "url": "https://demo.airwallex.com/app/spend/vendors/list/6d882d3b-ce04-37c8-8c22-81c61c6120d3"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-6727-7740-b470-071bc2ebeb39",
+        "updated_at": "2026-09-21T20:54:10.472592Z"}, {"name": "Fake-Veronica Rodriguez",
+        "address": {"line1": "-Fallback-scrubbed-ZEqHtOxXTqFSCOGlvYtqIr", "city":
+        "Fake-Charlesberg", "state": "-Fallback-scrubbed-kG", "zip_code": "94043",
+        "country": "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "ff3f5df5-abaa-3d90-a4d5-97d87ac7f3c4", "url": "https://demo.airwallex.com/app/spend/vendors/list/ff3f5df5-abaa-3d90-a4d5-97d87ac7f3c4"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-6521-7619-9f12-446403fa36e7",
+        "updated_at": "2026-09-21T20:54:09.954785Z"}, {"name": "Fake-Miranda Mullins",
+        "address": {"line1": "-Fallback-scrubbed-NKdoVfyjNvlBzVN", "city": "Fake-Port
+        Travis", "state": "-Fallback-scrubbed-OA", "zip_code": "98109", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "10228320-4c8c-3dfc-a420-b7c98458c938", "url": "https://demo.airwallex.com/app/spend/vendors/list/10228320-4c8c-3dfc-a420-b7c98458c938"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-631a-7461-8acd-a74a1e9916d3",
+        "updated_at": "2026-09-21T20:54:09.435152Z"}, {"name": "Fake-Michelle Hatfield",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "58dae8f2-5afa-3c32-8332-bb12a67c320a",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/58dae8f2-5afa-3c32-8332-bb12a67c320a"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-6108-702a-a358-249c03db62ff",
+        "updated_at": "2026-09-22T16:11:31.505829Z"}, {"name": "Fake-James Ellis",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "debc7d0f-53db-349b-9907-822a589302d3",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/debc7d0f-53db-349b-9907-822a589302d3"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-5f28-73b6-8984-684effca4e39",
+        "updated_at": "2026-09-21T20:54:08.425282Z"}, {"name": "Fake-Joshua Lee",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "515fd0a8-bec0-3f1e-a366-62a185439dab",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/515fd0a8-bec0-3f1e-a366-62a185439dab"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-5d59-72d0-a593-f62d3be91481",
+        "updated_at": "2026-09-21T20:54:07.962545Z"}, {"name": "Fake-Miranda Andrews",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "a990ce24-7308-379c-9944-712ab9a154f1",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/a990ce24-7308-379c-9944-712ab9a154f1"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-5b92-72d5-bd2c-0d898d5a8fdb",
+        "updated_at": "2026-09-21T20:54:07.50756Z"}, {"name": "Fake-Cheyenne King
+        MD", "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id":
+        "aaa97cf8-0319-3c5e-adb5-ef58fdc71a73", "url": "https://demo.airwallex.com/app/spend/vendors/list/aaa97cf8-0319-3c5e-adb5-ef58fdc71a73"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-58d3-75f1-ac1b-5d338cccf96b",
+        "updated_at": "2026-09-21T20:54:06.804338Z"}, {"name": "Fake-Julie Coffey",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "7b7bcc54-d400-38f2-8311-f9609eb61c98",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/7b7bcc54-d400-38f2-8311-f9609eb61c98"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-56c5-77ff-86af-62377a2ca6e2",
+        "updated_at": "2026-09-21T20:54:06.278147Z"}, {"name": "Fake-Jeremiah Reid",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "6a98d09a-67b2-3f1e-a09a-30fec04fdd85",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/6a98d09a-67b2-3f1e-a09a-30fec04fdd85"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-54b4-72fb-bb92-f662a9065335",
+        "updated_at": "2026-09-21T20:54:05.749989Z"}, {"name": "Fake-Kristin Rice",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "45dd618d-7253-3af6-87c0-a55286ed537b",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/45dd618d-7253-3af6-87c0-a55286ed537b"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-52a6-70ab-ac63-6f907312ecfb",
+        "updated_at": "2026-09-21T20:54:05.223911Z"}, {"name": "Fake-David Peterson",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "442e59c8-5c6d-3a49-911c-f30ac0f3d3d0",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/442e59c8-5c6d-3a49-911c-f30ac0f3d3d0"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-50a7-7019-977a-fab2d610fefc",
+        "updated_at": "2026-09-21T20:54:04.712796Z"}, {"name": "Fake-Ana Hernandez",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "59a0aa03-2bed-30b6-a05a-ed7633887893",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/59a0aa03-2bed-30b6-a05a-ed7633887893"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-4e8e-71fd-98f8-5c5f11cbc22a",
+        "updated_at": "2026-09-21T20:54:04.175554Z"}, {"name": "Fake-Jamie Pena",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "70fad7cb-ffff-3f18-a073-ad3adf45c5d0",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/70fad7cb-ffff-3f18-a073-ad3adf45c5d0"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-4ca2-73c1-aa11-4695af807eaa",
+        "updated_at": "2026-09-21T20:54:03.683247Z"}, {"name": "Fake-Katie Bennett",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "2f3cd818-fb0c-37fc-9518-379f2fc2dab9",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/2f3cd818-fb0c-37fc-9518-379f2fc2dab9"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-4ace-7539-b717-e461b9ceea85",
+        "updated_at": "2026-09-21T20:54:03.216002Z"}, {"name": "Fake-Joann Gillespie",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "77c05737-76f7-3cdf-a822-18e077f3e426",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/77c05737-76f7-3cdf-a822-18e077f3e426"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-47b7-709f-835f-7e09924dd3b9",
+        "updated_at": "2026-09-21T20:54:02.424361Z"}, {"name": "Fake-Jonathan Welch",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "7e2ffb02-7b9f-3d5a-9f2d-fb783c2285d2",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/7e2ffb02-7b9f-3d5a-9f2d-fb783c2285d2"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-45b4-769c-88e4-42916ea00d73",
+        "updated_at": "2026-09-21T20:54:01.909438Z"}, {"name": "Fake-Mark Peterson",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "7199459a-76e6-329e-bb51-9f8bdf960f3f",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/7199459a-76e6-329e-bb51-9f8bdf960f3f"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-4398-768d-965b-f87a9a940eec",
+        "updated_at": "2026-09-21T20:54:01.369141Z"}, {"name": "Fake-Teresa Ellis",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "5634c6a9-cbb3-31f0-8671-a31efa8eac31",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/5634c6a9-cbb3-31f0-8671-a31efa8eac31"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-4191-735e-8392-746d5b64201a",
+        "updated_at": "2026-09-21T20:54:00.850211Z"}, {"name": "Fake-Ashley Payne",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "4e37526d-e7f3-32c7-b86b-0ae7598edaff",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/4e37526d-e7f3-32c7-b86b-0ae7598edaff"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-3f7d-720a-8cdd-2acf4fe6fa20",
+        "updated_at": "2026-09-21T20:54:00.318627Z"}, {"name": "Fake-James Haas",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "37de06aa-05a9-3b4a-a4c0-f35174be8061",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/37de06aa-05a9-3b4a-a4c0-f35174be8061"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-3d85-77c2-a2a8-8121cac68a1c",
+        "updated_at": "2026-09-22T18:34:22.016648Z"}], "pagination": {"next_cursor":
+        "-Fallback-scrubbed-WsdoYsmKNtWeDiCzDOfvoyoaRpcmddXGNpZMmiYYAPWSTXCjKWAFuLFApXjpdAxBXOyWRmjnB"}}'
+    headers:
+      Cache-Control:
+      - no-cache, no-store, max-age=0, must-revalidate
+      Connection:
+      - keep-alive
+      Content-Type:
+      - application/json
+      Date:
+      - Wed, 16 Dec 2026 16:37:34 GMT
+      Expires:
+      - '0'
+      Pragma:
+      - no-cache
+      Via:
+      - 1.1 cb36253b7b56c8b1200d476d91b506d4.cloudfront.net (CloudFront)
+      X-Amz-Cf-Id:
+      - xz54SgMTCAw-Y3Xxpk594e0L344zUxh9yB1EencnkQo35pRI8-GagQ==
+      X-Amz-Cf-Pop:
+      - TLV55-P2
+      X-Cache:
+      - Miss from cloudfront
+      X-Content-Type-Options:
+      - nosniff
+      X-Frame-Options:
+      - DENY
+      X-Rillet-Release:
+      - a5278a5335d475cd1830dae1db6e05d48a70cdf6
+      X-Trace-Id:
+      - 018bd6d94c913cf5eac1a10744ffde3c
+      X-XSS-Protection:
+      - '0'
+      content-length:
+      - '25238'
+      vary:
+      - accept-encoding
+      x-amz-apigw-id:
+      - IfKsTF5FvHcEiOQ=
+      x-amzn-Remapped-Connection:
+      - keep-alive
+      x-amzn-Remapped-Date:
+      - Wed, 16 Dec 2026 16:37:34 GMT
+      x-amzn-RequestId:
+      - c5856cd6-23d8-4dfc-a28e-3e5a5e4f7204
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      Content-Type:
+      - application/json
+      User-Agent:
+      - python-requests/2.34.2
+      X-Rillet-API-Version:
+      - '2'
+    method: GET
+    uri: https://sandbox.api.rillet.com/vendors?cursor=-Fallback-scrubbed-WsdoYsmKNtWeDiCzDOfvoyoaRpcmddXGNpZMmiYYAPWSTXCjKWAFuLFApXjpdAxBXOyWRmjnB&limit=100
+  response:
+    body:
+      string: '{"vendors": [{"name": "Fake-Todd Mooney", "external_references": [{"type":
+        "-Fallback-scrubbed-jCVyfPZlm", "id": "e9fd9e38-fccf-313e-95d9-8ddd03ca6a5f",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/e9fd9e38-fccf-313e-95d9-8ddd03ca6a5f"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-3b6f-71b2-ab41-fed6ba6a058f",
+        "updated_at": "2026-09-22T18:34:22.272224Z"}, {"name": "Fake-Dylan Williamson",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "a01b084c-a425-3953-aee9-8a5cd5178e9c",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/a01b084c-a425-3953-aee9-8a5cd5178e9c"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-394e-7514-8b07-8ad068906e07",
+        "updated_at": "2026-09-22T18:34:22.648803Z"}, {"name": "Fake-Amanda Franklin",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "9daf96a3-7721-3528-a31d-70a7c99113c2",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/9daf96a3-7721-3528-a31d-70a7c99113c2"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-36c7-7108-ada1-3a63b0216da1",
+        "updated_at": "2026-09-22T18:34:21.652062Z"}, {"name": "Fake-Elizabeth Bennett",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "c77ba99c-40c0-3000-97e7-053192c3d758",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/c77ba99c-40c0-3000-97e7-053192c3d758"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-34c2-7719-8f29-5d91bf72634a",
+        "updated_at": "2026-09-22T18:34:21.408588Z"}, {"name": "Fake-James Rodriguez",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "93ecf42c-962a-37cf-b503-fea0212970da",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/93ecf42c-962a-37cf-b503-fea0212970da"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-31f9-7039-bd2a-7ab97aedf3ce",
+        "updated_at": "2026-09-22T18:34:20.172929Z"}, {"name": "Fake-David Martinez",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "0553cb17-bae1-3e8e-b12b-b1ddbbb5c61e",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/0553cb17-bae1-3e8e-b12b-b1ddbbb5c61e"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-2feb-74ab-966b-f169cfdb85ac",
+        "updated_at": "2026-09-22T18:34:20.427475Z"}, {"name": "Fake-Tina Good", "external_references":
+        [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "dee8b42e-0e1e-3769-a35f-2b6c9957d311",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/dee8b42e-0e1e-3769-a35f-2b6c9957d311"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-2dd5-7733-9d2d-3802329f5339",
+        "updated_at": "2026-09-22T18:34:20.922782Z"}, {"name": "Fake-Brandon Collins",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "1f4fb0a6-a5bc-3a89-ab82-86a1a158ef4b",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/1f4fb0a6-a5bc-3a89-ab82-86a1a158ef4b"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-2bf3-72f7-9fd5-458c1653fe93",
+        "updated_at": "2026-09-22T18:34:21.163508Z"}, {"name": "Fake-Steven Hubbard",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "f04591ce-b014-31f9-8c80-83e92358e641",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/f04591ce-b014-31f9-8c80-83e92358e641"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-29b9-7594-a33f-df9a5945b897",
+        "updated_at": "2026-09-22T18:34:20.676395Z"}, {"name": "Fake-Angie Garcia",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "0c507b32-ea90-3e50-94eb-5bf020741b7e",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/0c507b32-ea90-3e50-94eb-5bf020741b7e"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-27ac-7131-981b-e455e3266d79",
+        "updated_at": "2026-09-22T18:34:19.680496Z"}, {"name": "Fake-Maria Johnson",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "058c2a30-9712-3994-9608-fde8e3426f81",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/058c2a30-9712-3994-9608-fde8e3426f81"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-25a9-714e-a277-a9cf2b590cfe",
+        "updated_at": "2026-09-22T18:34:19.17978Z"}, {"name": "Fake-Yolanda Young",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "ff8305d5-452e-371f-aa7b-a28aba144c2c",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/ff8305d5-452e-371f-aa7b-a28aba144c2c"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-23ae-736d-ab6b-98307d729f94",
+        "updated_at": "2026-09-22T18:34:19.433288Z"}, {"name": "Fake-Joseph Carter",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "8cfc66d4-a0c2-3e02-8829-112cc0e088d0",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/8cfc66d4-a0c2-3e02-8829-112cc0e088d0"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-21e4-75fc-9aa9-2491ed634d0c",
+        "updated_at": "2026-09-22T18:34:18.55637Z"}, {"name": "Fake-Jamie Maddox",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "2da80589-7548-3464-96a0-4e0556733edf",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/2da80589-7548-3464-96a0-4e0556733edf"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-1d7d-702a-ad1d-0070e74aaf92",
+        "updated_at": "2026-09-22T18:34:19.928205Z"}, {"name": "Fake-Joseph Murphy",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "439f3a70-bb13-3f10-983c-e6b33b41ff89",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/439f3a70-bb13-3f10-983c-e6b33b41ff89"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-1b93-7370-bd0a-95feade0f86e",
+        "updated_at": "2026-09-22T18:34:18.923349Z"}, {"name": "Fake-Jordan Hudson",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "ab01885a-eee8-3c27-a675-b5d30044f94d",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/ab01885a-eee8-3c27-a675-b5d30044f94d"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-1943-7350-bd8f-d197349aa750",
+        "updated_at": "2026-09-22T18:34:18.173278Z"}, {"name": "Fake-Karen Sanchez",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "bd9458c5-5ddf-3621-a470-f077e4fbf8f5",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/bd9458c5-5ddf-3621-a470-f077e4fbf8f5"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-177b-77ca-af08-5b064ec66f6e",
+        "updated_at": "2026-09-22T18:34:17.922719Z"}, {"name": "Fake-Paul Page", "external_references":
+        [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "55de5657-2151-3426-9099-0b2ed1282951",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/55de5657-2151-3426-9099-0b2ed1282951"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-1383-71f6-8cb1-cea66006b876",
+        "updated_at": "2026-09-22T18:34:14.607221Z"}, {"name": "Fake-Patricia Berry",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "89dce1b6-d6d1-3613-8e7b-4c8280a2e242",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/89dce1b6-d6d1-3613-8e7b-4c8280a2e242"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-0f16-77a3-a81f-1e230b8533b4",
+        "updated_at": "2026-09-22T18:34:13.27441Z"}, {"name": "Fake-Scott Blackwell",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "0f125be3-47cc-3da9-a5bc-3c5e20b5f622",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/0f125be3-47cc-3da9-a5bc-3c5e20b5f622"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-0b1a-740c-a33b-691a18f8f128",
+        "updated_at": "2026-09-22T18:34:14.294062Z"}, {"name": "Fake-Chris Anderson",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "7f0e7f3a-fd3d-3684-abe6-51410b6ebb98",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/7f0e7f3a-fd3d-3684-abe6-51410b6ebb98"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-095a-73e7-94ad-18d5a83df418",
+        "updated_at": "2026-09-22T18:34:13.995612Z"}, {"name": "Fake-Nicole Hahn",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "f090f710-055d-39cc-aa6f-5d1dba10e553",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/f090f710-055d-39cc-aa6f-5d1dba10e553"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-079c-72a6-9740-80e7756fb83b",
+        "updated_at": "2026-09-22T18:34:16.431663Z"}, {"name": "Fake-Heidi Weiss",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "af792624-cafa-33a9-bbc2-857406bf8e7e",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/af792624-cafa-33a9-bbc2-857406bf8e7e"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-0526-7538-84b3-ec7bc50c65df",
+        "updated_at": "2026-09-22T18:34:16.933425Z"}, {"name": "Fake-Morgan Morgan",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "2e6dc239-1daf-3880-a5ba-32a6e767dbb8",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/2e6dc239-1daf-3880-a5ba-32a6e767dbb8"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-02d9-718b-a471-04a35be4140e",
+        "updated_at": "2026-09-22T18:34:17.185699Z"}, {"name": "Fake-Kayla Juarez",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "ac2d4b77-351f-312d-a6b0-2e7054cba8ee",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/ac2d4b77-351f-312d-a6b0-2e7054cba8ee"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bf-0100-7329-8d49-86ec60e41287",
+        "updated_at": "2026-09-22T18:34:16.180757Z"}, {"name": "Fake-Mark Bryant",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "bfd7b218-c881-34ae-b864-1130ea8964aa",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/bfd7b218-c881-34ae-b864-1130ea8964aa"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-feb2-71ae-bcc0-776ffefba8ec",
+        "updated_at": "2026-09-22T18:34:17.670735Z"}, {"name": "Fake-Paul Wilson",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "dc48f8ff-ee75-3579-a5c9-804881e1a488",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/dc48f8ff-ee75-3579-a5c9-804881e1a488"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-fca6-7586-9284-4c6280522aa4",
+        "updated_at": "2026-09-22T18:34:13.584267Z"}, {"name": "Fake-Michael Murphy",
+        "address": {"line1": "-Fallback-scrubbed-IwBIqxtTRDu", "city": "Fake-Danahaven",
+        "state": "-Fallback-scrubbed-nw", "zip_code": "02141", "country": "-Fallback-scrubbed-vG"},
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "2156d931-fdb1-317b-8c33-3dd983caa761",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/2156d931-fdb1-317b-8c33-3dd983caa761"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-faab-75b1-af9c-2fbf20e34ac0",
+        "updated_at": "2026-09-22T18:34:17.429791Z"}, {"name": "Fake-Ariel Ballard",
+        "address": {"line1": "-Fallback-scrubbed-aNhPzfSjExglxJ", "city": "Fake-West
+        Spencer", "state": "-Fallback-scrubbed-kG", "zip_code": "94105", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "31587fec-6016-313d-bbbe-122185202235", "url": "https://demo.airwallex.com/app/spend/vendors/list/31587fec-6016-313d-bbbe-122185202235"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-f881-7088-9338-a0776443a3ab",
+        "updated_at": "2026-09-22T18:34:15.189151Z"}, {"name": "Fake-William Schaefer",
+        "address": {"line1": "-Fallback-scrubbed-ZEqHtOxXTqFSCOGlvYtqIr", "city":
+        "Fake-Charlesberg", "state": "-Fallback-scrubbed-kG", "zip_code": "94043",
+        "country": "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "34b5e15d-b398-31a3-816e-be246e6c3cd5", "url": "https://demo.airwallex.com/app/spend/vendors/list/34b5e15d-b398-31a3-816e-be246e6c3cd5"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-f5cb-75a3-ac61-61e8bd3d3082",
+        "updated_at": "2026-09-22T18:34:12.977399Z"}, {"name": "Fake-Stephen Cortez",
+        "address": {"line1": "-Fallback-scrubbed-uasZRTMsKtnjHscBSIRoT", "city": "Fake-New
+        Jeffrey", "state": "-Fallback-scrubbed-kG", "zip_code": "94080", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "c12fde50-a04e-384b-ad3f-27597083342d", "url": "https://demo.airwallex.com/app/spend/vendors/list/c12fde50-a04e-384b-ad3f-27597083342d"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-f3c0-703f-beef-187f0311d360",
+        "updated_at": "2026-09-22T18:34:15.676268Z"}, {"name": "Fake-Sarah Stafford",
+        "address": {"line1": "-Fallback-scrubbed-yyxMCwBvpulMkez", "city": "Fake-South
+        Lawrenceburgh", "state": "-Fallback-scrubbed-TI", "zip_code": "75235", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "9992dd90-0a0e-319c-8780-5bf61a3fe0c4", "url": "https://demo.airwallex.com/app/spend/vendors/list/9992dd90-0a0e-319c-8780-5bf61a3fe0c4"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-f1c7-7568-a998-5be204c0ccf7",
+        "updated_at": "2026-09-22T18:34:15.923209Z"}, {"name": "Fake-Wayne Soto",
+        "address": {"line1": "-Fallback-scrubbed-ROovvCQncAZqUOYpabLfJ", "city": "Fake-West
+        Spencer", "state": "-Fallback-scrubbed-kG", "zip_code": "94105", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "66d1a705-88cd-33d8-bafe-6eb7b27e3c79", "url": "https://demo.airwallex.com/app/spend/vendors/list/66d1a705-88cd-33d8-bafe-6eb7b27e3c79"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-ef4c-7614-b3ff-7ba96be367db",
+        "updated_at": "2026-09-22T18:34:16.684128Z"}, {"name": "Fake-Mrs. Gloria Smith
+        MD", "address": {"line1": "-Fallback-scrubbed-cNzFxCrzuGzqulWW", "city": "Fake-Annaberg",
+        "state": "-Fallback-scrubbed-kG", "zip_code": "94085", "country": "-Fallback-scrubbed-vG"},
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "8e9978e8-526c-3eec-99ad-cb2dc082ceb1",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/8e9978e8-526c-3eec-99ad-cb2dc082ceb1"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-ecd2-75c7-a621-2fab7ed460e0",
+        "updated_at": "2026-09-22T18:34:15.439375Z"}, {"name": "Fake-David Davis",
+        "address": {"line1": "-Fallback-scrubbed-NKdoVfyjNvlBzVN", "city": "Fake-Port
+        Travis", "state": "-Fallback-scrubbed-OA", "zip_code": "98109", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "13d59247-cfa1-3312-bac8-62b2ef9a51cf", "url": "https://demo.airwallex.com/app/spend/vendors/list/13d59247-cfa1-3312-bac8-62b2ef9a51cf"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-ea8d-745a-a03b-b15d5f271536",
+        "updated_at": "2026-09-22T18:34:14.903173Z"}, {"name": "Fake-Mrs. Angela Clark
+        DVM", "address": {"line1": "-Fallback-scrubbed-FdUSWYgScUftLYP", "city": "Fake-North
+        Annette", "state": "-Fallback-scrubbed-zp", "zip_code": "60606", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "ab2c8887-83d9-3aeb-9f3f-2430cc98bb6c", "url": "https://demo.airwallex.com/app/spend/vendors/list/ab2c8887-83d9-3aeb-9f3f-2430cc98bb6c"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-e7f2-7101-82b0-4b2041bd4914",
+        "updated_at": "2026-09-22T18:34:10.330066Z"}, {"name": "Fake-Monica Fields",
+        "address": {"line1": "-Fallback-scrubbed-pMhGQbXwULNOQTUkOV", "city": "Fake-Lake
+        Brandon", "state": "-Fallback-scrubbed-VG", "zip_code": "20814", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "1e1cb8cc-7619-3468-8008-8bd9456e40c4", "url": "https://demo.airwallex.com/app/spend/vendors/list/1e1cb8cc-7619-3468-8008-8bd9456e40c4"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-e5cb-7076-a6ac-e89b6513ae0c",
+        "updated_at": "2026-09-22T18:34:12.719693Z"}, {"name": "Fake-Adrienne Bruce",
+        "address": {"line1": "-Fallback-scrubbed-wozgeBNCrjhPbH", "city": "Fake-West
+        Spencer", "state": "-Fallback-scrubbed-kG", "zip_code": "94129", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "80813e7b-66d5-3162-9171-ecdbe4756329", "url": "https://demo.airwallex.com/app/spend/vendors/list/80813e7b-66d5-3162-9171-ecdbe4756329"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-e3a6-72ac-b44f-70a477bec1d2",
+        "updated_at": "2026-09-22T18:34:12.199935Z"}, {"name": "Fake-Scott Williams",
+        "address": {"line1": "-Fallback-scrubbed-mormNjWRNWgo", "city": "Fake-Tracyburgh",
+        "state": "-Fallback-scrubbed-LC", "zip_code": "10017", "country": "-Fallback-scrubbed-vG"},
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "300289fa-d2df-3983-bc5e-ac1584e91322",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/300289fa-d2df-3983-bc5e-ac1584e91322"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-dee1-74db-b979-d54e3e83c32d",
+        "updated_at": "2026-09-22T18:34:11.859693Z"}, {"name": "Fake-David West",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "34f2dcbb-9ee7-3209-aa7d-86d6fa3b01d4",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/34f2dcbb-9ee7-3209-aa7d-86d6fa3b01d4"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-dc21-7287-9459-36afb495f909",
+        "updated_at": "2026-09-22T18:34:12.45648Z"}, {"name": "Fake-Jonathan Smith",
+        "address": {"line1": "-Fallback-scrubbed-EUBvxRgjMgdE", "city": "Fake-West
+        Spencer", "state": "-Fallback-scrubbed-kG", "zip_code": "94105", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "fa2ce0bb-b85a-3f22-8ca2-c0ff10211cb6", "url": "https://demo.airwallex.com/app/spend/vendors/list/fa2ce0bb-b85a-3f22-8ca2-c0ff10211cb6"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-da45-729d-993f-74f0ba2a5c90",
+        "updated_at": "2026-09-22T18:34:10.576617Z"}, {"name": "Fake-Kevin Bass",
+        "address": {"line1": "-Fallback-scrubbed-LWJKgYejMdBoRbnY", "city": "Fake-West
+        Geraldmouth", "state": "-Fallback-scrubbed-kG", "zip_code": "94304", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "3b0b3b80-7880-30ab-bba6-ef63f5d4ad14", "url": "https://demo.airwallex.com/app/spend/vendors/list/3b0b3b80-7880-30ab-bba6-ef63f5d4ad14"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-d764-718e-a305-0bc625b2d06b",
+        "updated_at": "2026-09-22T18:34:11.348879Z"}, {"name": "Fake-Ana Klein", "address":
+        {"line1": "-Fallback-scrubbed-SNFnqiokPLCkdwuWDPcp", "city": "Fake-Tracyburgh",
+        "state": "-Fallback-scrubbed-LC", "zip_code": "10112", "country": "-Fallback-scrubbed-vG"},
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "837c4da0-82a4-3471-865d-82a00456b5ee",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/837c4da0-82a4-3471-865d-82a00456b5ee"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-d565-721b-8fa3-0c904acaf639",
+        "updated_at": "2026-09-22T18:34:08.977167Z"}, {"name": "Fake-James Lee", "address":
+        {"line1": "-Fallback-scrubbed-pRnvvuvJTosj", "city": "Fake-Tracyburgh", "state":
+        "-Fallback-scrubbed-LC", "zip_code": "10154", "country": "-Fallback-scrubbed-vG"},
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "eb6c99c1-989d-31e4-bdc7-186d4a4b1d0d",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/eb6c99c1-989d-31e4-bdc7-186d4a4b1d0d"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-d349-744f-8422-ee8f8a6dbe2a",
+        "updated_at": "2026-09-22T18:34:11.598199Z"}, {"name": "Fake-Samuel Gray",
+        "address": {"line1": "-Fallback-scrubbed-NKdoVfyjNvlBzVN", "city": "Fake-Port
+        Travis", "state": "-Fallback-scrubbed-OA", "zip_code": "98109", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "7aacb047-d200-3a04-9430-8cfb4b010457", "url": "https://demo.airwallex.com/app/spend/vendors/list/7aacb047-d200-3a04-9430-8cfb4b010457"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-d0e6-76f7-9387-a77bdfc48af0",
+        "updated_at": "2026-09-22T18:34:07.210645Z"}, {"name": "Fake-Morgan Payne",
+        "address": {"line1": "-Fallback-scrubbed-VswkZbRrBE", "city": "Fake-Tracyburgh",
+        "state": "-Fallback-scrubbed-LC", "zip_code": "10003", "country": "-Fallback-scrubbed-vG"},
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "3b3806e2-d6a9-3acf-8776-fc09a07c2429",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/3b3806e2-d6a9-3acf-8776-fc09a07c2429"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-cec6-71f0-9d90-d5f476c43e8d",
+        "updated_at": "2026-09-22T18:34:11.092839Z"}, {"name": "Fake-Shaun Sullivan",
+        "address": {"line1": "-Fallback-scrubbed-NRFnmiNTItBD", "city": "Fake-Tracyburgh",
+        "state": "-Fallback-scrubbed-LC", "zip_code": "10036", "country": "-Fallback-scrubbed-vG"},
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "5681aa53-f5df-3f53-b3de-d824c6c6b500",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/5681aa53-f5df-3f53-b3de-d824c6c6b500"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-c9a7-75ad-97f6-f749697ac971",
+        "updated_at": "2026-09-22T18:34:07.833154Z"}, {"name": "Fake-William Levine",
+        "address": {"line1": "-Fallback-scrubbed-zyItqCqFBZ", "city": "Fake-North
+        Colton", "state": "-Fallback-scrubbed-TI", "zip_code": "78682", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "e7f9625d-6ced-37c5-9b9c-7c4146191d34", "url": "https://demo.airwallex.com/app/spend/vendors/list/e7f9625d-6ced-37c5-9b9c-7c4146191d34"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-c599-7161-8e74-e8c5d1f78a8d",
+        "updated_at": "2026-09-22T18:34:10.075154Z"}, {"name": "Fake-Joshua Cunningham",
+        "address": {"line1": "-Fallback-scrubbed-QBTrFgWyLXhepFGDOp", "city": "Fake-Lake
+        Jeanchester", "state": "-Fallback-scrubbed-kG", "zip_code": "95014", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "28333123-a6ae-32ee-992f-8b455d9c0759", "url": "https://demo.airwallex.com/app/spend/vendors/list/28333123-a6ae-32ee-992f-8b455d9c0759"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-c36c-75c1-9fa9-486ee88ac953",
+        "updated_at": "2026-09-22T18:34:08.72395Z"}, {"name": "Fake-David Maldonado",
+        "address": {"line1": "-Fallback-scrubbed-yduakhhZJgjVfdpT", "city": "Fake-South
+        Caitlin", "state": "-Fallback-scrubbed-ze", "zip_code": "19802", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "4b12a6c5-6119-307b-a3c9-7b0eff754371", "url": "https://demo.airwallex.com/app/spend/vendors/list/4b12a6c5-6119-307b-a3c9-7b0eff754371"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-c190-777f-beca-e4e545569c9a",
+        "updated_at": "2026-09-22T18:34:10.838241Z"}, {"name": "Fake-Matthew Young",
+        "address": {"line1": "-Fallback-scrubbed-PtsNgodqEBnxMbXT", "city": "Fake-West
+        Spencer", "state": "-Fallback-scrubbed-kG", "zip_code": "94110", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "44cc2faf-421f-372c-a081-b25e44517990", "url": "https://demo.airwallex.com/app/spend/vendors/list/44cc2faf-421f-372c-a081-b25e44517990"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-bf62-7382-8392-bbe6a50cbbf9",
+        "updated_at": "2026-09-22T18:34:09.226058Z"}, {"name": "Fake-Thomas Moore",
+        "address": {"line1": "-Fallback-scrubbed-YxwULgkVZoNdehRQI", "city": "Fake-New
+        Mark", "state": "-Fallback-scrubbed-hw", "zip_code": "1050", "country": "-Fallback-scrubbed-hw"},
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "ebdba68c-0aca-34f9-9ed3-553880ce0f56",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/ebdba68c-0aca-34f9-9ed3-553880ce0f56"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-bd99-7166-b51f-5656c0106e94",
+        "updated_at": "2026-09-22T18:34:08.351427Z"}, {"name": "Fake-Elizabeth Miller",
+        "address": {"line1": "-Fallback-scrubbed-ivRrOKWXUKT", "city": "Fake-West
+        Spencer", "state": "-Fallback-scrubbed-kG", "zip_code": "94107", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "2a874ad9-dff4-319c-b7e0-6922914dc725", "url": "https://demo.airwallex.com/app/spend/vendors/list/2a874ad9-dff4-319c-b7e0-6922914dc725"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-bb31-7062-b3fd-96aa213bfb70",
+        "updated_at": "2026-09-22T18:34:06.361379Z"}, {"name": "Fake-Karen Johnson",
+        "address": {"line1": "-Fallback-scrubbed-iLnoMsZXuxI", "city": "Fake-Tracyburgh",
+        "state": "-Fallback-scrubbed-LC", "zip_code": "10003", "country": "-Fallback-scrubbed-vG"},
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "46ea5865-6bac-3b7d-af63-001f42c2c4bd",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/46ea5865-6bac-3b7d-af63-001f42c2c4bd"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-b92b-76b7-b1de-85ce0842897e",
+        "updated_at": "2026-09-22T18:34:07.582692Z"}, {"name": "Fake-John Walters",
+        "address": {"line1": "-Fallback-scrubbed-XvvNOYgzfuteL", "city": "Fake-West
+        Spencer", "state": "-Fallback-scrubbed-kG", "zip_code": "94105", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "ec3b2dd6-93e4-3769-8a1b-01c7cfe66d56", "url": "https://demo.airwallex.com/app/spend/vendors/list/ec3b2dd6-93e4-3769-8a1b-01c7cfe66d56"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-b72d-75a6-9cd4-387f7c1944d0",
+        "updated_at": "2026-09-22T18:34:08.099016Z"}, {"name": "Fake-Mr. Daniel Young",
+        "address": {"line1": "-Fallback-scrubbed-eGFoPECXZrGfF", "city": "Fake-West
+        Spencer", "state": "-Fallback-scrubbed-kG", "zip_code": "94102", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "4fc72212-0ff6-36dc-89b3-eadf19add906", "url": "https://demo.airwallex.com/app/spend/vendors/list/4fc72212-0ff6-36dc-89b3-eadf19add906"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-b553-7274-a01b-7e0b91f21865",
+        "updated_at": "2026-09-22T18:34:06.1052Z"}, {"name": "Fake-Stephanie Harrison",
+        "address": {"line1": "-Fallback-scrubbed-nJUqMpsqMbFdSLXb", "city": "Fake-Erikbury",
+        "state": "-Fallback-scrubbed-Xi", "zip_code": "59715", "country": "-Fallback-scrubbed-vG"},
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "0829d20c-f389-3c26-a20a-1b2dad16bcc2",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/0829d20c-f389-3c26-a20a-1b2dad16bcc2"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-b31a-7017-8391-18324f783fe1",
+        "updated_at": "2026-09-22T18:33:59.708804Z"}, {"name": "Fake-Maria Moss",
+        "address": {"line1": "-Fallback-scrubbed-wWzKowFpmPa", "city": "Fake-Tracyburgh",
+        "state": "-Fallback-scrubbed-LC", "zip_code": "10018", "country": "-Fallback-scrubbed-vG"},
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "bcc58ab0-98a7-3b04-adc0-8629c342fc26",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/bcc58ab0-98a7-3b04-adc0-8629c342fc26"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-b0f2-7705-8395-da2f4c7f2836",
+        "updated_at": "2026-09-22T18:34:03.778375Z"}, {"name": "Fake-Lauren Larsen",
+        "address": {"line1": "-Fallback-scrubbed-pGUTpSXVhEZZMnP", "city": "Fake-West
+        Spencer", "state": "-Fallback-scrubbed-kG", "zip_code": "94107", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "34b9985e-2069-3d7a-90b2-caaf11338777", "url": "https://demo.airwallex.com/app/spend/vendors/list/34b9985e-2069-3d7a-90b2-caaf11338777"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-aee6-7220-8ca0-1cfa5cc5b977",
+        "updated_at": "2026-09-22T18:33:58.954799Z"}, {"name": "Fake-Ashlee Booth",
+        "address": {"line1": "-Fallback-scrubbed-bItOePGKMQYvLB", "city": "Fake-West
+        Spencer", "state": "-Fallback-scrubbed-kG", "zip_code": "94107", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "542f4f85-bc6b-3529-afc0-f84124ddd11c", "url": "https://demo.airwallex.com/app/spend/vendors/list/542f4f85-bc6b-3529-afc0-f84124ddd11c"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-ad03-76bf-9406-7d09eabcaab4",
+        "updated_at": "2026-09-22T18:34:04.637691Z"}, {"name": "Fake-Brandon Hernandez",
+        "address": {"line1": "-Fallback-scrubbed-xGlvipJiKyZhR", "city": "Fake-Ashleyhaven",
+        "state": "-Fallback-scrubbed-hZ", "zip_code": "40414", "country": "-Fallback-scrubbed-kG"},
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "d50b5cbf-a3ee-385a-a6d8-67a57e510828",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/d50b5cbf-a3ee-385a-a6d8-67a57e510828"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-ab2e-7444-9ee7-437d050e2366",
+        "updated_at": "2026-09-22T18:34:05.248204Z"}, {"name": "Fake-Bradley Patrick",
+        "address": {"line1": "-Fallback-scrubbed-ZEqHtOxXTqFSCOGlvYtqIr", "city":
+        "Fake-Charlesberg", "state": "-Fallback-scrubbed-kG", "zip_code": "94043",
+        "country": "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "3e6ceeae-4ec5-3b20-8bf6-6e4e54902f90", "url": "https://demo.airwallex.com/app/spend/vendors/list/3e6ceeae-4ec5-3b20-8bf6-6e4e54902f90"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-a8be-7568-81b9-4a36a747e3a8",
+        "updated_at": "2026-09-22T18:34:02.338244Z"}, {"name": "Fake-Rebecca Holt",
+        "address": {"line1": "-Fallback-scrubbed-NKdoVfyjNvlBzVN", "city": "Fake-Port
+        Travis", "state": "-Fallback-scrubbed-OA", "zip_code": "98109", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "544d0bdd-60f7-337e-9157-a3e255d858f8", "url": "https://demo.airwallex.com/app/spend/vendors/list/544d0bdd-60f7-337e-9157-a3e255d858f8"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-a6ce-71db-a6a6-6620e11eedd9",
+        "updated_at": "2026-09-22T18:34:02.090662Z"}, {"name": "Fake-Cathy Bradshaw",
+        "address": {"line1": "-Fallback-scrubbed-ZEqHtOxXTqFSCOGlvYtqIr", "city":
+        "Fake-Charlesberg", "state": "-Fallback-scrubbed-kG", "zip_code": "94043",
+        "country": "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "473df6b3-4b74-33d5-9228-abd2f0798256", "url": "https://demo.airwallex.com/app/spend/vendors/list/473df6b3-4b74-33d5-9228-abd2f0798256"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-a2aa-72f3-8d47-3c83e8688ddd",
+        "updated_at": "2026-09-22T18:34:04.883965Z"}, {"name": "Fake-Kevin Parker",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "b65baf13-86ac-34eb-902e-eb42175a70a4",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/b65baf13-86ac-34eb-902e-eb42175a70a4"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-a07b-7684-bf73-32cd5888a30d",
+        "updated_at": "2026-09-22T18:34:02.591912Z"}, {"name": "Fake-Barry Thomas",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "81e30478-aac4-3d3f-ab0e-842f68b766c1",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/81e30478-aac4-3d3f-ab0e-842f68b766c1"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-9e7a-7637-a345-76557de567cf",
+        "updated_at": "2026-09-22T18:33:59.201985Z"}, {"name": "Fake-April Marsh",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "e5d325e9-1205-319b-91c3-de5b7e2e6708",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/e5d325e9-1205-319b-91c3-de5b7e2e6708"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-9ca8-75bc-a85e-54c8e4c39b18",
+        "updated_at": "2026-09-22T18:34:00.727768Z"}, {"name": "Fake-Kelly Gibson",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "3064065e-85e7-3b6e-a20a-d16184e36d4d",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/3064065e-85e7-3b6e-a20a-d16184e36d4d"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-9ac9-7492-a41f-6fc9c43471e3",
+        "updated_at": "2026-09-22T18:34:00.980315Z"}, {"name": "Fake-Jennifer Parker",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "9acc7eef-a0e1-3968-9767-dfa957d3f00f",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/9acc7eef-a0e1-3968-9767-dfa957d3f00f"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-985b-7263-a86e-ca842f660048",
+        "updated_at": "2026-09-22T18:34:00.230191Z"}, {"name": "Fake-Ashley Hughes",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "ff376deb-7ca2-3eb4-a6b9-2b2c2848954f",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/ff376deb-7ca2-3eb4-a6b9-2b2c2848954f"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-964e-719e-b7f9-1b43ad5e3ae3",
+        "updated_at": "2026-09-22T18:34:01.841319Z"}, {"name": "Fake-Julie Martinez",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "696d75c4-2342-3b58-bb41-5016bcf81a46",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/696d75c4-2342-3b58-bb41-5016bcf81a46"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-923a-71b4-99cf-8308561980bd",
+        "updated_at": "2026-09-22T18:33:59.97018Z"}, {"name": "Fake-Renee Trujillo",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "d7eb2de2-00c1-3784-a9fb-6729458c73f8",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/d7eb2de2-00c1-3784-a9fb-6729458c73f8"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-9021-7448-93b6-b35362829285",
+        "updated_at": "2026-09-22T18:33:58.713204Z"}, {"name": "Fake-Amy Estrada",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "c5b3594c-14de-379a-af7b-9c833866ce8d",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/c5b3594c-14de-379a-af7b-9c833866ce8d"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-8e4f-724f-827b-af13c3cf80e5",
+        "updated_at": "2026-09-22T18:33:58.397517Z"}, {"name": "Fake-Edward Ward",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "b99de4ee-be4a-30e3-b783-fe67561c5e53",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/b99de4ee-be4a-30e3-b783-fe67561c5e53"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-8c12-7787-85c6-d0302a2a16a0",
+        "updated_at": "2026-09-22T18:34:00.481986Z"}, {"name": "Fake-Margaret Lewis",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "26111dd2-9fa8-35f1-a9f7-3826a06ba1da",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/26111dd2-9fa8-35f1-a9f7-3826a06ba1da"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-8a35-760e-9d3f-e4d986bcbd67",
+        "updated_at": "2026-09-22T18:33:59.458604Z"}, {"name": "Fake-Michael Duke",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "975b4afb-da63-3692-9779-b90e1f0e7036",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/975b4afb-da63-3692-9779-b90e1f0e7036"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-8867-75dd-a085-c378c0a28829",
+        "updated_at": "2026-09-22T18:33:57.636997Z"}, {"name": "Fake-Benjamin Bailey",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "017fa122-109e-3962-8c9a-e1657247a9c0",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/017fa122-109e-3962-8c9a-e1657247a9c0"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-85e6-72c4-af94-b8bd859110ee",
+        "updated_at": "2026-09-22T18:33:57.887965Z"}, {"name": "Fake-James Payne",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "2b2d2376-e6d8-32ed-9aa6-ddaee61d1635",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/2b2d2376-e6d8-32ed-9aa6-ddaee61d1635"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-83e5-77f1-9174-23d284be1ff0",
+        "updated_at": "2026-09-22T18:33:57.384846Z"}, {"name": "Fake-David Vazquez",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "a65a6b4e-df99-315a-bf9a-72567e464fa5",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/a65a6b4e-df99-315a-bf9a-72567e464fa5"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-81d7-7607-90bf-3a714072520f",
+        "updated_at": "2026-09-22T18:33:58.135995Z"}, {"name": "Fake-Brenda Robertson",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "03f19bd6-fbe5-3d6e-b8e3-31b1d344abb1",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/03f19bd6-fbe5-3d6e-b8e3-31b1d344abb1"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-7fe5-7501-b8d4-870de85ea5ff",
+        "updated_at": "2026-09-22T18:33:57.135192Z"}, {"name": "Fake-Jackie Campbell",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "cb23e81d-7b93-30f4-8e2c-10929dd66d9e",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/cb23e81d-7b93-30f4-8e2c-10929dd66d9e"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-7db7-7279-ad94-15e47b078ce9",
+        "updated_at": "2026-09-22T18:45:47.610964Z"}, {"name": "Fake-Benjamin Davis",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "4b6a7e0f-e794-375c-9ac1-e21efe88cc93",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/4b6a7e0f-e794-375c-9ac1-e21efe88cc93"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-7ba6-77a8-9321-d09ef64eea86",
+        "updated_at": "2026-09-22T18:45:43.216813Z"}, {"name": "Fake-Brianna Krueger",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "af7c4f17-72c6-3528-a88c-57798367a829",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/af7c4f17-72c6-3528-a88c-57798367a829"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-7997-7634-b883-a61fc465bf4b",
+        "updated_at": "2026-09-22T18:45:44.094627Z"}, {"name": "Fake-Marissa Watson",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "b4718dd7-e9d7-3498-97f9-f23c731d69e1",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/b4718dd7-e9d7-3498-97f9-f23c731d69e1"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-7797-7604-bd41-322e763841ac",
+        "updated_at": "2026-09-22T18:45:42.79434Z"}, {"name": "Fake-Crystal Weaver",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "096b7d96-88e7-35c0-975d-85f2990fa942",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/096b7d96-88e7-35c0-975d-85f2990fa942"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-7596-7423-8d0e-2b1a796ecc48",
+        "updated_at": "2026-09-22T18:33:56.883926Z"}, {"name": "Fake-Susan Hernandez",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "83587a85-37d7-31ca-b82e-ea6096b7a577",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/83587a85-37d7-31ca-b82e-ea6096b7a577"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-738e-779d-a6d5-addc8abb3d11",
+        "updated_at": "2026-09-22T18:45:42.341912Z"}, {"name": "Fake-Jason Clark",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "a09bf2fd-4034-3c11-8eac-0593f8bd4273",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/a09bf2fd-4034-3c11-8eac-0593f8bd4273"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-7109-7455-bc52-2dbfd4ceffec",
+        "updated_at": "2026-09-22T18:33:56.345832Z"}, {"name": "Fake-Heather Harris",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "54fc4367-5e97-3d1e-94cd-a99f3a240f2b",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/54fc4367-5e97-3d1e-94cd-a99f3a240f2b"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-6f0c-7755-bf67-ae01b4e0f851",
+        "updated_at": "2026-09-22T18:33:56.631181Z"}, {"name": "Fake-Meghan Lee",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "436c361f-c4b8-33ee-88e2-fc6ff84d9e1f",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/436c361f-c4b8-33ee-88e2-fc6ff84d9e1f"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-6c97-744c-b721-56dfd3ed83c3",
+        "updated_at": "2026-09-22T18:45:47.376696Z"}, {"name": "Fake-Stephanie Le",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "f32ad0a4-5422-3c49-8c83-105e97887dcd",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/f32ad0a4-5422-3c49-8c83-105e97887dcd"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-6a8a-748d-82e6-02686cba9688",
+        "updated_at": "2026-09-22T18:45:45.843114Z"}, {"name": "Fake-Gary Carter",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "afc45cfd-3bc5-33e7-9b8d-587462f5a360",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/afc45cfd-3bc5-33e7-9b8d-587462f5a360"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-6885-756d-9190-5446d55c506d",
+        "updated_at": "2026-09-22T18:45:46.925536Z"}, {"name": "Fake-Timothy Hendrix",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "0628cc73-31de-307d-bb30-5dfe38c16789",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/0628cc73-31de-307d-bb30-5dfe38c16789"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-666f-71c3-974d-63dfd34ac4e4",
+        "updated_at": "2026-09-22T18:45:45.395788Z"}, {"name": "Fake-Tammy Hanna",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "bbdade9c-c306-3f5c-b8bf-77d06791c560",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/bbdade9c-c306-3f5c-b8bf-77d06791c560"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-6468-757a-ae87-3683a79ee4f9",
+        "updated_at": "2026-09-22T18:45:43.655436Z"}, {"name": "Fake-Jonathan Cunningham",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "2d587d91-aa65-3ff2-b608-f7e2faabee8b",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/2d587d91-aa65-3ff2-b608-f7e2faabee8b"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-61c1-72be-9d98-1cb970aad658",
+        "updated_at": "2026-09-22T18:45:44.982934Z"}, {"name": "Fake-Charles Cook",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "374f35a6-78c6-31c5-8b79-785c463f5507",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/374f35a6-78c6-31c5-8b79-785c463f5507"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-5f11-7008-bb43-a77d51e32443",
+        "updated_at": "2026-09-22T18:45:44.541688Z"}, {"name": "Fake-Donna Collins",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "7cf5a1fc-0f89-3dc6-8fd4-d1284defedfc",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/7cf5a1fc-0f89-3dc6-8fd4-d1284defedfc"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-5d28-7360-8950-b8fe1dd259e8",
+        "updated_at": "2026-09-22T18:45:40.887765Z"}, {"name": "Fake-Daniel Hernandez",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "84264040-cfc4-3e28-bd58-5fa53066dbab",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/84264040-cfc4-3e28-bd58-5fa53066dbab"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-5b28-7608-b57b-6e29324f982e",
+        "updated_at": "2026-09-22T18:45:41.307471Z"}, {"name": "Fake-Jerry Robinson",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "0483e91a-ad2d-3ff0-945e-10abdbb98164",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/0483e91a-ad2d-3ff0-945e-10abdbb98164"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-5937-7355-9f37-9ddb7000144b",
+        "updated_at": "2026-09-22T18:45:38.261983Z"}, {"name": "Fake-Brett King",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "3bb816bc-17de-3d0e-a55d-de00557e9381",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/3bb816bc-17de-3d0e-a55d-de00557e9381"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-575d-75c2-ad23-cac51af03a7f",
+        "updated_at": "2026-09-22T18:45:39.719074Z"}, {"name": "Fake-Jessica Jones",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "c4958ea3-fb42-3644-bbaf-e8697475555b",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/c4958ea3-fb42-3644-bbaf-e8697475555b"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-557f-75b4-a69f-649f07e1c023",
+        "updated_at": "2026-09-22T18:45:37.828878Z"}], "pagination": {"next_cursor":
+        "-Fallback-scrubbed-xPydhMJBizNvKHgnqgHFcxyvhNmuksJLLfENihQzunCdntoqMACkOSnvQDXUpbqVJgoouGcgc"}}'
+    headers:
+      Cache-Control:
+      - no-cache, no-store, max-age=0, must-revalidate
+      Connection:
+      - keep-alive
+      Content-Type:
+      - application/json
+      Date:
+      - Wed, 16 Dec 2026 16:37:35 GMT
+      Expires:
+      - '0'
+      Pragma:
+      - no-cache
+      Via:
+      - 1.1 72039aef343ee6ab25560bfdbe5be958.cloudfront.net (CloudFront)
+      X-Amz-Cf-Id:
+      - Raj9QiUZMmCkFJ_Cp7sqRdm7zNrBVUhigd7OaW2PDjwuQjt0sH9mlQ==
+      X-Amz-Cf-Pop:
+      - TLV55-P2
+      X-Cache:
+      - Miss from cloudfront
+      X-Content-Type-Options:
+      - nosniff
+      X-Frame-Options:
+      - DENY
+      X-Rillet-Release:
+      - a5278a5335d475cd1830dae1db6e05d48a70cdf6
+      X-Trace-Id:
+      - b00e2279d92d63dd930a1c7a9b199fb2
+      X-XSS-Protection:
+      - '0'
+      content-length:
+      - '38691'
+      vary:
+      - accept-encoding
+      x-amz-apigw-id:
+      - IfKsgGZ_PHcEcFQ=
+      x-amzn-Remapped-Connection:
+      - keep-alive
+      x-amzn-Remapped-Date:
+      - Wed, 16 Dec 2026 16:37:35 GMT
+      x-amzn-RequestId:
+      - 1fa0aa96-377d-4a5d-bd9f-bd8ccfe26daf
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      Content-Type:
+      - application/json
+      User-Agent:
+      - python-requests/2.34.2
+      X-Rillet-API-Version:
+      - '2'
+    method: GET
+    uri: https://sandbox.api.rillet.com/vendors?cursor=-Fallback-scrubbed-xPydhMJBizNvKHgnqgHFcxyvhNmuksJLLfENihQzunCdntoqMACkOSnvQDXUpbqVJgoouGcgc&limit=100
+  response:
+    body:
+      string: '{"vendors": [{"name": "Fake-Monica Gray", "external_references": [{"type":
+        "-Fallback-scrubbed-jCVyfPZlm", "id": "281dc07d-53db-3b01-8728-2465cde74f38",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/281dc07d-53db-3b01-8728-2465cde74f38"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-537b-72b9-aca1-84da3ef1c158",
+        "updated_at": "2026-09-22T18:45:30.620385Z"}, {"name": "Fake-Kayla Herrera",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "a560eb37-e967-33e0-bbd6-18ceaa43c4b9",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/a560eb37-e967-33e0-bbd6-18ceaa43c4b9"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-5170-71fd-99db-0baddece131f",
+        "updated_at": "2026-09-22T18:45:38.712588Z"}, {"name": "Fake-Kristine Harris",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "27b418c8-bc4c-3dc3-9d90-f6820488df32",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/27b418c8-bc4c-3dc3-9d90-f6820488df32"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-4e98-7080-b108-4fce462dd36f",
+        "updated_at": "2026-09-22T18:45:33.962371Z"}, {"name": "Fake-Deborah Dudley",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "85322144-1a0a-3a8c-8f2e-0b4804067367",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/85322144-1a0a-3a8c-8f2e-0b4804067367"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-4ca3-7077-8a31-79231932133f",
+        "updated_at": "2026-09-22T18:45:34.392862Z"}, {"name": "Fake-Jennifer Jones",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "9912a3f9-1152-34d3-8d92-4271aaf83b13",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/9912a3f9-1152-34d3-8d92-4271aaf83b13"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-4a8d-7046-a89f-68105b7c7eae",
+        "updated_at": "2026-09-22T18:45:35.982152Z"}, {"name": "Fake-James Carter",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "39c207c1-0b86-3a35-abb5-06ddbad84b55",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/39c207c1-0b86-3a35-abb5-06ddbad84b55"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-48cb-77a4-aa87-68c432bf62dc",
+        "updated_at": "2026-09-22T18:45:30.054615Z"}, {"name": "Fake-Larry Liu", "external_references":
+        [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "6621e52f-67a3-3984-ac9a-fc5420423e6b",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/6621e52f-67a3-3984-ac9a-fc5420423e6b"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-44ee-7722-8775-976a77e87e10",
+        "updated_at": "2026-09-22T18:45:36.822504Z"}, {"name": "Fake-James Brown",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "6d84b067-0602-3416-a142-f1a04b8ee1e0",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/6d84b067-0602-3416-a142-f1a04b8ee1e0"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-4318-719d-88cd-734324a52206",
+        "updated_at": "2026-09-22T18:45:27.852155Z"}, {"name": "Fake-Lisa Ferguson",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "cbbe6364-3cca-34f8-ac1a-2614ca23fd9d",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/cbbe6364-3cca-34f8-ac1a-2614ca23fd9d"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-4048-777a-9b49-210432a265d4",
+        "updated_at": "2026-09-22T18:45:28.434001Z"}, {"name": "Fake-Amanda Oneal",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "faf3d504-10a0-3fa4-bf41-93b8ff82e418",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/faf3d504-10a0-3fa4-bf41-93b8ff82e418"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-3e41-7056-bfb5-b74c64d179f8",
+        "updated_at": "2026-09-22T18:45:31.5808Z"}, {"name": "Fake-Allen Blake", "address":
+        {"line1": "-Fallback-scrubbed-IwBIqxtTRDu", "city": "Fake-Danahaven", "state":
+        "-Fallback-scrubbed-nw", "zip_code": "02141", "country": "-Fallback-scrubbed-vG"},
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "3d338edb-7496-3c23-ad5e-8b324ec0d349",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/3d338edb-7496-3c23-ad5e-8b324ec0d349"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-3c5a-777f-be19-9b982f0fa741",
+        "updated_at": "2026-09-22T18:45:31.996753Z"}, {"name": "Fake-Donald Rivera",
+        "address": {"line1": "-Fallback-scrubbed-mormNjWRNWgo", "city": "Fake-Tracyburgh",
+        "state": "-Fallback-scrubbed-LC", "zip_code": "10017", "country": "-Fallback-scrubbed-vG"},
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "efb933ba-4e69-3ec9-9f85-d61bf5bfa8b2",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/efb933ba-4e69-3ec9-9f85-d61bf5bfa8b2"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-3a7b-7589-84a7-3882a7ebbf36",
+        "updated_at": "2026-09-22T18:45:36.383394Z"}, {"name": "Fake-Lindsey Rodriguez",
+        "address": {"line1": "-Fallback-scrubbed-ZEqHtOxXTqFSCOGlvYtqIr", "city":
+        "Fake-Charlesberg", "state": "-Fallback-scrubbed-kG", "zip_code": "94043",
+        "country": "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "fed487e9-b578-3627-a3b9-c2b0972fc469", "url": "https://demo.airwallex.com/app/spend/vendors/list/fed487e9-b578-3627-a3b9-c2b0972fc469"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-380e-71af-b979-0a563d8c392e",
+        "updated_at": "2026-09-22T18:45:32.971655Z"}, {"name": "Fake-Joseph Scott",
+        "address": {"line1": "-Fallback-scrubbed-aNhPzfSjExglxJ", "city": "Fake-West
+        Spencer", "state": "-Fallback-scrubbed-kG", "zip_code": "94105", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "8e0bb728-0246-3bf9-a59b-4e49b97d3e7e", "url": "https://demo.airwallex.com/app/spend/vendors/list/8e0bb728-0246-3bf9-a59b-4e49b97d3e7e"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-361f-708c-803c-f915a37a9abb",
+        "updated_at": "2026-09-22T18:45:33.460815Z"}, {"name": "Fake-Richard Rodriguez",
+        "address": {"line1": "-Fallback-scrubbed-EUBvxRgjMgdE", "city": "Fake-West
+        Spencer", "state": "-Fallback-scrubbed-kG", "zip_code": "94105", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "8e636544-0698-31b2-ad1e-7318269ac4be", "url": "https://demo.airwallex.com/app/spend/vendors/list/8e636544-0698-31b2-ad1e-7318269ac4be"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-3219-7376-a9f1-3fd05aee3506",
+        "updated_at": "2026-09-22T18:45:27.45593Z"}, {"name": "Fake-Derrick Hernandez",
+        "address": {"line1": "-Fallback-scrubbed-yyxMCwBvpulMkez", "city": "Fake-South
+        Lawrenceburgh", "state": "-Fallback-scrubbed-TI", "zip_code": "75235", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "da7c9e19-cd29-32cd-bd76-1961a7bcd3c6", "url": "https://demo.airwallex.com/app/spend/vendors/list/da7c9e19-cd29-32cd-bd76-1961a7bcd3c6"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-2f1c-742c-ba1a-9fbe9aae91ae",
+        "updated_at": "2026-09-22T18:45:26.206887Z"}, {"name": "Fake-Matthew Hernandez",
+        "address": {"line1": "-Fallback-scrubbed-uasZRTMsKtnjHscBSIRoT", "city": "Fake-New
+        Jeffrey", "state": "-Fallback-scrubbed-kG", "zip_code": "94080", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "f098c995-24d9-33a0-94b0-90d6663200e4", "url": "https://demo.airwallex.com/app/spend/vendors/list/f098c995-24d9-33a0-94b0-90d6663200e4"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-2b0a-756b-bb37-15d6464261c5",
+        "updated_at": "2026-09-22T18:45:27.032957Z"}, {"name": "Fake-Lori Butler",
+        "address": {"line1": "-Fallback-scrubbed-pMhGQbXwULNOQTUkOV", "city": "Fake-Lake
+        Brandon", "state": "-Fallback-scrubbed-VG", "zip_code": "20814", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "81f11df9-9194-3073-9bdc-d387702a0b9c", "url": "https://demo.airwallex.com/app/spend/vendors/list/81f11df9-9194-3073-9bdc-d387702a0b9c"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-28f6-760d-a6ff-45a2c3920d81",
+        "updated_at": "2026-09-22T18:45:25.344767Z"}, {"name": "Fake-Willie Elliott",
+        "address": {"line1": "-Fallback-scrubbed-FdUSWYgScUftLYP", "city": "Fake-North
+        Annette", "state": "-Fallback-scrubbed-zp", "zip_code": "60606", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "3ba43639-2e14-3f13-a221-a94bb04458ac", "url": "https://demo.airwallex.com/app/spend/vendors/list/3ba43639-2e14-3f13-a221-a94bb04458ac"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-242a-77a7-9fa3-0071a1e54ae8",
+        "updated_at": "2026-09-22T18:45:23.701145Z"}, {"name": "Fake-Kenneth Peters",
+        "address": {"line1": "-Fallback-scrubbed-wozgeBNCrjhPbH", "city": "Fake-West
+        Spencer", "state": "-Fallback-scrubbed-kG", "zip_code": "94129", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "d0e10aaa-35ca-39fd-83c4-45cc5956222f", "url": "https://demo.airwallex.com/app/spend/vendors/list/d0e10aaa-35ca-39fd-83c4-45cc5956222f"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-2114-733f-9f95-198e6148d54d",
+        "updated_at": "2026-09-22T18:45:23.277625Z"}, {"name": "Fake-Melanie Miller",
+        "address": {"line1": "-Fallback-scrubbed-LWJKgYejMdBoRbnY", "city": "Fake-West
+        Geraldmouth", "state": "-Fallback-scrubbed-kG", "zip_code": "94304", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "a109dee3-2b9b-3e24-95cb-8ed5fe063ee7", "url": "https://demo.airwallex.com/app/spend/vendors/list/a109dee3-2b9b-3e24-95cb-8ed5fe063ee7"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-1e49-7418-9fc6-e431bf048c4d",
+        "updated_at": "2026-09-22T18:45:25.773373Z"}, {"name": "Fake-Sean Jenkins",
+        "address": {"line1": "-Fallback-scrubbed-cNzFxCrzuGzqulWW", "city": "Fake-Annaberg",
+        "state": "-Fallback-scrubbed-kG", "zip_code": "94085", "country": "-Fallback-scrubbed-vG"},
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "c994035a-f826-340c-afc7-d3d38c5b3987",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/c994035a-f826-340c-afc7-d3d38c5b3987"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-1bb5-7526-ae07-de07ceec84ef",
+        "updated_at": "2026-09-22T18:45:19.105002Z"}, {"name": "Fake-Melissa Fowler",
+        "address": {"line1": "-Fallback-scrubbed-ROovvCQncAZqUOYpabLfJ", "city": "Fake-West
+        Spencer", "state": "-Fallback-scrubbed-kG", "zip_code": "94105", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "dd3ce2af-d779-3a01-ac36-2b91edfa58fa", "url": "https://demo.airwallex.com/app/spend/vendors/list/dd3ce2af-d779-3a01-ac36-2b91edfa58fa"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-19e4-741a-953e-8daa8da5a1c9",
+        "updated_at": "2026-09-22T18:45:26.632528Z"}, {"name": "Fake-Hannah Johnson",
+        "address": {"line1": "-Fallback-scrubbed-NKdoVfyjNvlBzVN", "city": "Fake-Port
+        Travis", "state": "-Fallback-scrubbed-OA", "zip_code": "98109", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "4ccfb58e-7d28-30cb-af00-6ea1219be4e4", "url": "https://demo.airwallex.com/app/spend/vendors/list/4ccfb58e-7d28-30cb-af00-6ea1219be4e4"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-1817-775d-b701-41b56342d9fc",
+        "updated_at": "2026-09-22T18:45:24.924124Z"}, {"name": "Fake-Kevin Alvarez",
+        "address": {"line1": "-Fallback-scrubbed-pRnvvuvJTosj", "city": "Fake-Tracyburgh",
+        "state": "-Fallback-scrubbed-LC", "zip_code": "10154", "country": "-Fallback-scrubbed-vG"},
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "50fe30fa-eb42-3da9-8f56-e84dae9664da",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/50fe30fa-eb42-3da9-8f56-e84dae9664da"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-163a-7726-b9c2-3f9a68381f97",
+        "updated_at": "2026-09-22T18:45:24.502521Z"}, {"name": "Fake-Jessica Goodwin",
+        "address": {"line1": "-Fallback-scrubbed-SNFnqiokPLCkdwuWDPcp", "city": "Fake-Tracyburgh",
+        "state": "-Fallback-scrubbed-LC", "zip_code": "10112", "country": "-Fallback-scrubbed-vG"},
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "02c721b8-ccff-3d18-aaca-10603db62144",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/02c721b8-ccff-3d18-aaca-10603db62144"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-136e-71b4-ab77-ece72d987ec7",
+        "updated_at": "2026-09-22T18:45:17.266888Z"}, {"name": "Fake-Kimberly Wiley",
+        "address": {"line1": "-Fallback-scrubbed-QBTrFgWyLXhepFGDOp", "city": "Fake-Lake
+        Jeanchester", "state": "-Fallback-scrubbed-kG", "zip_code": "95014", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "09c816e1-98b7-3fd0-8210-b2ab688ed465", "url": "https://demo.airwallex.com/app/spend/vendors/list/09c816e1-98b7-3fd0-8210-b2ab688ed465"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-118b-73f4-847b-db7327f78af9",
+        "updated_at": "2026-09-22T18:45:24.103899Z"}, {"name": "Fake-Brent Thompson",
+        "address": {"line1": "-Fallback-scrubbed-NRFnmiNTItBD", "city": "Fake-Tracyburgh",
+        "state": "-Fallback-scrubbed-LC", "zip_code": "10036", "country": "-Fallback-scrubbed-vG"},
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "d99d46fb-230f-35da-8059-41c28b4c9356",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/d99d46fb-230f-35da-8059-41c28b4c9356"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-0f21-74e1-9754-766a3b3b4163",
+        "updated_at": "2026-09-22T18:45:22.244706Z"}, {"name": "Fake-Sabrina White",
+        "address": {"line1": "-Fallback-scrubbed-ivRrOKWXUKT", "city": "Fake-West
+        Spencer", "state": "-Fallback-scrubbed-kG", "zip_code": "94107", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "fc2e1657-33f9-395e-9537-51ee420134f3", "url": "https://demo.airwallex.com/app/spend/vendors/list/fc2e1657-33f9-395e-9537-51ee420134f3"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-0d33-7012-b9ca-78387b9f5e08",
+        "updated_at": "2026-09-22T18:45:16.717941Z"}, {"name": "Fake-Earl Smith",
+        "address": {"line1": "-Fallback-scrubbed-PtsNgodqEBnxMbXT", "city": "Fake-West
+        Spencer", "state": "-Fallback-scrubbed-kG", "zip_code": "94110", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "dbb3b5da-8f94-3f1e-afc3-da11e728482d", "url": "https://demo.airwallex.com/app/spend/vendors/list/dbb3b5da-8f94-3f1e-afc3-da11e728482d"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-0b5d-7431-9f03-2e484b48b802",
+        "updated_at": "2026-09-22T18:45:20.264787Z"}, {"name": "Fake-Taylor Rivera",
+        "address": {"line1": "-Fallback-scrubbed-xGlvipJiKyZhR", "city": "Fake-Ashleyhaven",
+        "state": "-Fallback-scrubbed-hZ", "zip_code": "40414", "country": "-Fallback-scrubbed-kG"},
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "b0ce61ec-146a-3593-b7bb-c08c09783bcd",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/b0ce61ec-146a-3593-b7bb-c08c09783bcd"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-0750-740a-ba73-3fb858b717fe",
+        "updated_at": "2026-09-22T18:45:16.276474Z"}, {"name": "Fake-Edward Gould",
+        "address": {"line1": "-Fallback-scrubbed-bItOePGKMQYvLB", "city": "Fake-West
+        Spencer", "state": "-Fallback-scrubbed-kG", "zip_code": "94107", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "69b2ca76-0565-36ee-a43a-c10aa5722617", "url": "https://demo.airwallex.com/app/spend/vendors/list/69b2ca76-0565-36ee-a43a-c10aa5722617"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-04c9-7361-b889-b25c62ded149",
+        "updated_at": "2026-09-22T18:45:21.256855Z"}, {"name": "Fake-Robert Boyle",
+        "address": {"line1": "-Fallback-scrubbed-eGFoPECXZrGfF", "city": "Fake-West
+        Spencer", "state": "-Fallback-scrubbed-kG", "zip_code": "94102", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "7ba29bd8-06e9-39cf-975d-a4bcb64de176", "url": "https://demo.airwallex.com/app/spend/vendors/list/7ba29bd8-06e9-39cf-975d-a4bcb64de176"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-02fb-7328-b936-ba669fd57b1c",
+        "updated_at": "2026-09-22T18:45:18.095908Z"}, {"name": "Fake-Dr. Rodney Jackson",
+        "address": {"line1": "-Fallback-scrubbed-nJUqMpsqMbFdSLXb", "city": "Fake-Erikbury",
+        "state": "-Fallback-scrubbed-Xi", "zip_code": "59715", "country": "-Fallback-scrubbed-vG"},
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "a0c439a4-8ea6-35d8-ab9b-7da234b5973d",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/a0c439a4-8ea6-35d8-ab9b-7da234b5973d"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5be-012a-7042-b5d8-620bed53bb35",
+        "updated_at": "2026-09-22T18:45:19.693158Z"}, {"name": "Fake-Mary Dean", "address":
+        {"line1": "-Fallback-scrubbed-pGUTpSXVhEZZMnP", "city": "Fake-West Spencer",
+        "state": "-Fallback-scrubbed-kG", "zip_code": "94107", "country": "-Fallback-scrubbed-vG"},
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "c7761251-d336-3391-bfb4-df941c7fe2a7",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/c7761251-d336-3391-bfb4-df941c7fe2a7"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bd-fe48-75fe-a3b4-14f8a5332379",
+        "updated_at": "2026-09-22T18:45:17.6765Z"}, {"name": "Fake-Stephanie Johnson",
+        "address": {"line1": "-Fallback-scrubbed-YxwULgkVZoNdehRQI", "city": "Fake-New
+        Mark", "state": "-Fallback-scrubbed-hw", "zip_code": "1050", "country": "-Fallback-scrubbed-hw"},
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "2bb4357e-8f70-3f4a-a477-5d111bf99540",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/2bb4357e-8f70-3f4a-a477-5d111bf99540"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bd-fb82-74e6-94f8-f26cef12be55",
+        "updated_at": "2026-09-22T18:45:15.839034Z"}, {"name": "Fake-Justin Jones",
+        "address": {"line1": "-Fallback-scrubbed-zyItqCqFBZ", "city": "Fake-North
+        Colton", "state": "-Fallback-scrubbed-TI", "zip_code": "78682", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "bb18ea6a-5539-3ee2-9ca3-77fdb31eb760", "url": "https://demo.airwallex.com/app/spend/vendors/list/bb18ea6a-5539-3ee2-9ca3-77fdb31eb760"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bd-f8a6-764d-a753-416adeba5c0c",
+        "updated_at": "2026-09-22T18:45:11.930614Z"}, {"name": "Fake-Carrie Martin",
+        "address": {"line1": "-Fallback-scrubbed-NKdoVfyjNvlBzVN", "city": "Fake-Port
+        Travis", "state": "-Fallback-scrubbed-OA", "zip_code": "98109", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "2fc864ba-dbe9-362e-b70c-85a383fd5132", "url": "https://demo.airwallex.com/app/spend/vendors/list/2fc864ba-dbe9-362e-b70c-85a383fd5132"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bd-f6bb-73dc-882a-5a28589f4a0f",
+        "updated_at": "2026-09-22T18:45:10.869924Z"}, {"name": "Fake-Dr. David Travis",
+        "address": {"line1": "-Fallback-scrubbed-VswkZbRrBE", "city": "Fake-Tracyburgh",
+        "state": "-Fallback-scrubbed-LC", "zip_code": "10003", "country": "-Fallback-scrubbed-vG"},
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "d9129502-0e8c-3199-9b59-ded6350811aa",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/d9129502-0e8c-3199-9b59-ded6350811aa"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bd-f478-73a9-a036-84ae1e471fb6",
+        "updated_at": "2026-09-22T18:45:15.390174Z"}, {"name": "Fake-Diana Henderson",
+        "address": {"line1": "-Fallback-scrubbed-wWzKowFpmPa", "city": "Fake-Tracyburgh",
+        "state": "-Fallback-scrubbed-LC", "zip_code": "10018", "country": "-Fallback-scrubbed-vG"},
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "58add340-592b-36d7-b3b9-357f243a1a2c",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/58add340-592b-36d7-b3b9-357f243a1a2c"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bd-f278-767b-acb6-f639f3d1dd22",
+        "updated_at": "2026-09-22T18:45:14.684342Z"}, {"name": "Fake-Mark Reed", "address":
+        {"line1": "-Fallback-scrubbed-yduakhhZJgjVfdpT", "city": "Fake-South Caitlin",
+        "state": "-Fallback-scrubbed-ze", "zip_code": "19802", "country": "-Fallback-scrubbed-vG"},
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "199cf0e6-ba51-3e0c-80b5-14c6f4c61608",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/199cf0e6-ba51-3e0c-80b5-14c6f4c61608"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bd-f09a-72be-a371-25ed24461910",
+        "updated_at": "2026-09-22T18:45:10.437688Z"}, {"name": "Fake-Mrs. Denise Stokes",
+        "address": {"line1": "-Fallback-scrubbed-ZEqHtOxXTqFSCOGlvYtqIr", "city":
+        "Fake-Charlesberg", "state": "-Fallback-scrubbed-kG", "zip_code": "94043",
+        "country": "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "e155a2a1-eafb-3c6a-a9a2-f33b95f3a35d", "url": "https://demo.airwallex.com/app/spend/vendors/list/e155a2a1-eafb-3c6a-a9a2-f33b95f3a35d"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bd-eda7-7725-aa08-bd6b218afecd",
+        "updated_at": "2026-09-22T18:45:13.670663Z"}, {"name": "Fake-Brenda Douglas",
+        "address": {"line1": "-Fallback-scrubbed-iLnoMsZXuxI", "city": "Fake-Tracyburgh",
+        "state": "-Fallback-scrubbed-LC", "zip_code": "10003", "country": "-Fallback-scrubbed-vG"},
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "98d00747-69cb-3f37-8a1f-1c8d92cb6e28",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/98d00747-69cb-3f37-8a1f-1c8d92cb6e28"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bd-eb1b-7688-8ac0-27e72d7685fd",
+        "updated_at": "2026-09-22T18:45:05.622312Z"}, {"name": "Fake-Anthony Sloan",
+        "address": {"line1": "-Fallback-scrubbed-XvvNOYgzfuteL", "city": "Fake-West
+        Spencer", "state": "-Fallback-scrubbed-kG", "zip_code": "94105", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "e7757738-919a-3d1a-a047-6cc279698397", "url": "https://demo.airwallex.com/app/spend/vendors/list/e7757738-919a-3d1a-a047-6cc279698397"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bd-e7c2-744e-a18c-5f679eee7e75",
+        "updated_at": "2026-09-22T18:45:12.486831Z"}, {"name": "Fake-Tyler Castro",
+        "address": {"line1": "-Fallback-scrubbed-NKdoVfyjNvlBzVN", "city": "Fake-Port
+        Travis", "state": "-Fallback-scrubbed-OA", "zip_code": "98109", "country":
+        "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "bb52b535-3dec-3429-8b70-2c474b946e00", "url": "https://demo.airwallex.com/app/spend/vendors/list/bb52b535-3dec-3429-8b70-2c474b946e00"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bd-e4f5-7077-9273-af72a7959748",
+        "updated_at": "2026-09-22T18:45:05.194254Z"}, {"name": "Fake-Andrea Hardy",
+        "address": {"line1": "-Fallback-scrubbed-ZEqHtOxXTqFSCOGlvYtqIr", "city":
+        "Fake-Charlesberg", "state": "-Fallback-scrubbed-kG", "zip_code": "94043",
+        "country": "-Fallback-scrubbed-vG"}, "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "f5523700-1f6e-32b6-90a3-55a5a08073be", "url": "https://demo.airwallex.com/app/spend/vendors/list/f5523700-1f6e-32b6-90a3-55a5a08073be"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bd-e212-771c-8094-9f7acf807d91",
+        "updated_at": "2026-09-22T18:45:11.372615Z"}, {"name": "AWS", "address": {"country":
+        "-Fallback-scrubbed-bJ"}, "email": "fake.spatel@example.com", "external_references":
+        [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "56ef9320-4129-430a-8fe6-09eeed6d9682",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/56ef9320-4129-430a-8fe6-09eeed6d9682"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a0c5bd-dcca-7332-ba40-dbfde96ac6c8",
+        "updated_at": "2026-09-21T20:52:29.516162Z"}, {"name": "Fake-Cynthia Smith",
+        "email": "fake.thomasaustin@example.com", "external_references": [{"type":
+        "-Fallback-scrubbed-jCVyfPZlm", "id": "c3e184b0-2125-3e62-8286-072c0bc7bb96",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/c3e184b0-2125-3e62-8286-072c0bc7bb96"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a04976-e00d-7483-aaec-fae5b8284591",
+        "updated_at": "2026-09-22T18:45:00.938472Z"}, {"name": "Fake-Brandon Hart",
+        "email": "fake.alexis11@example.com", "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "b263b293-291c-3f5d-b17e-42bc529b1950", "url": "https://demo.airwallex.com/app/spend/vendors/list/b263b293-291c-3f5d-b17e-42bc529b1950"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "01a04976-dc7f-76c3-affd-421a9a1bae12",
+        "updated_at": "2026-09-22T18:45:02.113228Z"}, {"name": "Fake-William Cross",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "a43d737c-eaa3-3b23-8c10-56169098e120",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/a43d737c-eaa3-3b23-8c10-56169098e120"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "019fb9db-b627-7752-8d06-9b4de955b51c",
+        "updated_at": "2026-12-06T15:07:20.765025Z"}, {"name": "Fake-Brianna Moore",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "019fb001-a24b-751c-882f-2a432c18b01b", "updated_at": "2026-11-05T09:24:48.626081Z"},
+        {"name": "Fake-Danny Taylor", "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "e7b5cf6d-9d7a-3119-9bc1-f8b6b004c164", "url": "https://demo.airwallex.com/app/spend/vendors/list/e7b5cf6d-9d7a-3119-9bc1-f8b6b004c164"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "019fb001-a188-77de-b2ad-38cd18ecaad9",
+        "updated_at": "2026-11-05T09:24:49.493076Z"}, {"name": "Fake-Ricky Schmidt",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "96c7933f-7325-387c-a5ed-2e3bd55ea95a",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/96c7933f-7325-387c-a5ed-2e3bd55ea95a"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "019fb001-a0c9-7107-a005-f8567cbbd3d9",
+        "updated_at": "2026-11-05T09:24:49.781859Z"}, {"name": "Fake-Marcus Sullivan",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "1bf694de-dd6d-3708-8422-7cde0227d6ce",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/1bf694de-dd6d-3708-8422-7cde0227d6ce"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "019fb001-9fbc-76d2-bd60-a064b5017334",
+        "updated_at": "2026-11-05T09:24:50.07221Z"}, {"name": "Fake-Erica Hines",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "019f8ad6-0008-71bc-a09e-a1e1915cc9e1", "updated_at": "2026-07-22T17:18:28.364525Z"},
+        {"name": "Fake-Dr. Amber Camacho", "account_code": "019f8623-d847-768d-a51e-f894c41bed5d",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "019f8625-1a1a-770e-a655-557b0f10cb3c", "updated_at": "2026-07-21T19:27:11.321192Z"},
+        {"name": "Fake-Johnny Hunter", "account_code": "019f860a-2cb5-7648-9b91-db7bd5d55cda",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "019f8612-41f3-767b-9a06-b1c4dac9416a", "updated_at": "2026-07-21T19:06:36.041162Z"},
+        {"name": "Fake-Samantha Hughes", "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "019f860b-991a-72c4-9a77-f01128d20ddd", "updated_at":
+        "2026-07-21T18:58:54.878507Z"}, {"name": "Fake-Gina Snyder", "account_code":
+        "019f85aa-7436-74e3-864f-3707131d687b", "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "019f85ac-4ebb-71c9-b66f-753b2244b63d", "updated_at":
+        "2026-07-21T18:20:28.924073Z"}, {"name": "Fake-Mackenzie Ramirez", "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "019f66b5-baaf-779e-80da-fe19affaf5f3",
+        "updated_at": "2026-07-15T18:01:54.943879Z"}, {"name": "Fake-Mackenzie Ramirez",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "019f6253-501b-72bc-bee6-e5feb90fd569", "updated_at": "2026-07-14T20:30:55.010156Z"},
+        {"name": "Fake-Mackenzie Ramirez", "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "019f623e-4259-7224-b2cf-42e3f8ca7f2a", "updated_at":
+        "2026-07-14T20:09:43.181337Z"}, {"name": "Fake-Renee Ellis", "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "019f6225-17c8-736c-8c6b-3c02b65c1c84",
+        "updated_at": "2026-07-14T19:51:05.321099Z"}, {"name": "Fake-Brandy Taylor",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "019f621b-be29-746b-9ea7-e7691fbf1efe", "updated_at": "2026-07-22T14:02:02.791505Z"},
+        {"name": "Fake-Robert Peterson", "account_code": "019f3942-7a60-74d9-bc7a-e44d5c88a502",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "019f3aaf-d4ba-753f-bf93-2a65c6fde7fb", "updated_at": "2026-07-07T07:31:40.877159Z"},
+        {"name": "Fake-Veronica Rhodes", "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm",
+        "id": "d267bc1b-f668-3a4b-8505-7dee93a7059a", "url": "https://demo.airwallex.com/app/spend/vendors/list/d267bc1b-f668-3a4b-8505-7dee93a7059a"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "019efa9d-1321-70a3-a8eb-554cf767521f",
+        "updated_at": "2026-12-16T16:33:25.995834Z"}, {"name": "Fake-Gary Hernandez",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "019edc66-0e4e-70a0-b5c3-3827b484cabb", "updated_at": "2026-06-18T20:22:16.399684Z"},
+        {"name": "Fake-Joy Hatfield", "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "019edc65-fd4b-745e-acab-58c1e5ce667a", "updated_at":
+        "2026-06-18T20:22:12.045437Z"}, {"name": "Fake-Lisa Ryan", "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "019edc65-f6e5-727e-b230-7a841c46cb10",
+        "updated_at": "2026-06-18T20:22:10.406633Z"}, {"name": "Fake-Melissa Nelson",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "019edc65-f447-7657-b049-01815d9c1741", "updated_at": "2026-06-18T20:22:09.737034Z"},
+        {"name": "Fake-John Simpson", "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "019edc65-f18b-7349-a799-e49139862ce6", "updated_at":
+        "2026-06-18T20:22:09.037033Z"}, {"name": "Fake-Catherine Watson", "external_references":
+        [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "0560d749-8aa5-3551-a8c1-b52575877475",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/0560d749-8aa5-3551-a8c1-b52575877475"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "019edc65-ee0d-75e6-89cd-9623ce1e83c4",
+        "updated_at": "2026-09-22T18:44:58.703012Z"}, {"name": "Fake-Gary Hernandez",
+        "email": "fake.crystaljackson@example.com", "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "019edc65-eb1a-74db-9d19-c4abb5c2d638", "updated_at":
+        "2026-06-18T20:22:07.387283Z"}, {"name": "Fake-Gary Hernandez", "email": "fake.crystaljackson@example.com",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "019edc64-2d35-703b-aa32-0ef9b7e9c7fe", "updated_at": "2026-07-29T22:32:05.15995Z"},
+        {"name": "Fake-Joy Hatfield", "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "019edc64-251d-7560-bf0c-026c39294775", "updated_at":
+        "2026-07-29T22:32:05.41586Z"}, {"name": "Fake-Lisa Ryan", "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "019edc64-2298-7108-8ffb-aaf09ddf4f6e",
+        "updated_at": "2026-07-29T22:32:05.65725Z"}, {"name": "Fake-Melissa Nelson",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "019edc64-2014-74e0-a510-1c6f2f515c0f", "updated_at": "2026-07-29T22:32:05.896963Z"},
+        {"name": "Fake-John Simpson", "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "019edc64-1d86-76c8-b902-392ed837989f", "updated_at":
+        "2026-07-29T22:32:07.10463Z"}, {"name": "Fake-James Davidson", "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "019edc64-1b05-73d1-8622-4fb0e3a67d71",
+        "updated_at": "2026-11-05T16:44:17.780929Z"}, {"name": "Fake-Catherine Watson",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "019edc64-183e-770f-815c-5284d496da82", "updated_at": "2026-06-18T20:20:07.873358Z"},
+        {"name": "Fake-Gary Hernandez", "email": "fake.crystaljackson@example.com",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "019edc64-14bf-71a8-b7ce-4ff534de68d2", "updated_at": "2026-06-18T20:20:06.982001Z"},
+        {"name": "Fake-Joy Hatfield", "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "019ed6b7-42e7-738d-8a77-4fd0a04eea49", "updated_at":
+        "2026-06-17T17:53:14.985702Z"}, {"name": "Fake-Catherine Watson", "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "019ed6b7-32d4-7028-b17d-77cede94ffb2",
+        "updated_at": "2026-06-17T17:53:10.869815Z"}, {"name": "Fake-Joy Hatfield",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "019ed6b5-bf89-7696-b855-dab365dcd4eb", "updated_at": "2026-06-17T17:51:35.81825Z"},
+        {"name": "Fake-Catherine Watson", "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "019ed6b5-b009-75e3-ae7a-45abf127825c", "updated_at":
+        "2026-06-17T17:51:31.851227Z"}, {"name": "Fake-Joy Hatfield", "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "019ed6af-901d-741c-9b60-e55722ad5373",
+        "updated_at": "2026-06-17T17:44:50.46459Z"}, {"name": "Fake-Catherine Watson",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "019ed291-1432-7149-aae6-c65ac551f4d1", "updated_at": "2026-07-20T17:07:27.144456Z"},
+        {"name": "Fake-James Best", "account_code": "019f3942-f5b9-7425-99c0-f0472f6a60f5",
+        "external_references": [{"type": "-Fallback-scrubbed-jCVyfPZlm", "id": "6f9f744b-b08a-38e7-9957-729c84392031",
+        "url": "https://demo.airwallex.com/app/spend/vendors/list/6f9f744b-b08a-38e7-9957-729c84392031"}],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "019e8df7-c69b-77d7-83ce-ee34cb0af266",
+        "updated_at": "2026-11-17T15:02:09.187157Z"}, {"name": "Fake-Kimberly Rivas",
+        "account_code": "019d4ff9-19fb-750a-9897-e173763d4fb1", "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "019e18de-c4b9-77ac-8032-e4dc7f11cbee",
+        "updated_at": "2026-10-20T20:03:58.040334Z"}, {"name": "Fake-Kelly Oconnell",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "019e1771-0561-7613-be21-9397723df58f", "updated_at": "2026-05-11T14:29:03.468361Z"},
+        {"name": "Fake-John Adkins", "account_code": "019d4ff9-19fb-742c-85c3-18c12c11d0d5",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "019d4fff-7d34-753c-8122-de94d152ca17", "updated_at": "2026-05-04T17:26:03.403094Z"},
+        {"name": "Fake-William Gonzales", "account_code": "019d4ff9-19fb-742c-85c3-18c12c11d0d5",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "019d4ffa-33f8-7346-a0c7-8e23f85192c1", "updated_at": "2026-05-04T17:26:15.855712Z"},
+        {"name": "Fake-Cynthia Weber", "account_code": "019d4ff9-19fb-742c-85c3-18c12c11d0d5",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "019d4ffa-33b2-7749-b2c1-d65a07ac7626", "updated_at": "2026-05-04T17:26:09.71257Z"},
+        {"name": "Fake-Alexander Thompson", "account_code": "019d4ff9-19fb-742c-85c3-18c12c11d0d5",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "019d4ffa-3390-7712-8fda-3dd4e993f47c", "updated_at": "2026-05-04T17:26:21.4081Z"},
+        {"name": "Fake-Julia West", "account_code": "019d4ff9-19fb-742c-85c3-18c12c11d0d5",
+        "external_references": [], "ten_ninety_nine_eligible": false, "fields": [],
+        "id": "019d4ffa-335a-7344-ace2-3307e1f46fc3", "updated_at": "2026-05-04T17:26:27.50181Z"},
+        {"name": "Fake-John Olson", "account_code": "019d4ff9-19fc-716b-a28c-d65e363148f7",
+        "address": {"line1": "-Fallback-scrubbed-mormNjWRNWgo", "city": "Fake-Tracyburgh",
+        "state": "-Fallback-scrubbed-LC", "zip_code": "10017", "country": "-Fallback-scrubbed-vG"},
+        "payment_terms": 30, "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "019d4ff9-2de1-75f6-864e-7cb029bab699", "updated_at":
+        "2026-04-02T20:53:43.530514Z"}, {"name": "Fake-Beth Perry", "account_code":
+        "019d4ff9-19fb-70e4-8a15-fb7275d1279f", "address": {"line1": "-Fallback-scrubbed-IwBIqxtTRDu",
+        "city": "Fake-Danahaven", "state": "-Fallback-scrubbed-nw", "zip_code": "02141",
+        "country": "-Fallback-scrubbed-vG"}, "payment_terms": 30, "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "019d4ff9-2dbb-71a7-9aae-602d67629aad",
+        "updated_at": "2026-04-02T20:53:43.493168Z"}, {"name": "Fake-Carl Morton",
+        "account_code": "019d4ff9-19fb-70e4-8a15-fb7275d1279f", "address": {"line1":
+        "-Fallback-scrubbed-aNhPzfSjExglxJ", "city": "Fake-West Spencer", "state":
+        "-Fallback-scrubbed-kG", "zip_code": "94105", "country": "-Fallback-scrubbed-vG"},
+        "payment_terms": 0, "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "019d4ff9-2d92-7686-a303-e913bf136555", "updated_at":
+        "2026-04-02T20:53:43.452377Z"}, {"name": "Fake-Kenneth Gonzalez", "account_code":
+        "019d4ff9-19fb-70e4-8a15-fb7275d1279f", "address": {"line1": "-Fallback-scrubbed-NKdoVfyjNvlBzVN",
+        "city": "Fake-Port Travis", "state": "-Fallback-scrubbed-OA", "zip_code":
+        "98109", "country": "-Fallback-scrubbed-vG"}, "payment_terms": 0, "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "019d4ff9-2d6a-718c-82f2-6bb10c627a60",
+        "updated_at": "2026-04-02T20:53:43.41259Z"}, {"name": "Fake-Paul Anderson",
+        "account_code": "019d4ff9-19fb-70e4-8a15-fb7275d1279f", "address": {"line1":
+        "-Fallback-scrubbed-EUBvxRgjMgdE", "city": "Fake-West Spencer", "state": "-Fallback-scrubbed-kG",
+        "zip_code": "94105", "country": "-Fallback-scrubbed-vG"}, "payment_terms":
+        30, "external_references": [], "ten_ninety_nine_eligible": false, "fields":
+        [], "id": "019d4ff9-2d45-7786-8fea-6bfa31c277d6", "updated_at": "2026-04-02T20:53:43.374728Z"}],
+        "pagination": {"next_cursor": "-Fallback-scrubbed-BujXQDtrhAXZpXtnTDiEsypyjbKciLvCxUbQLDGMUnzifdcIwCVRaaIpHTXxhcoVdtuYWOOSl"}}'
+    headers:
+      Cache-Control:
+      - no-cache, no-store, max-age=0, must-revalidate
+      Connection:
+      - keep-alive
+      Content-Type:
+      - application/json
+      Date:
+      - Wed, 16 Dec 2026 16:37:36 GMT
+      Expires:
+      - '0'
+      Pragma:
+      - no-cache
+      Via:
+      - 1.1 cc1e6c76827f963a93f9403d959f320a.cloudfront.net (CloudFront)
+      X-Amz-Cf-Id:
+      - AEYVUifKv_bRUF3thJ9XCF0iU0zZDKK3lD_8LhSL8JUENbc-ZfR63Q==
+      X-Amz-Cf-Pop:
+      - TLV55-P2
+      X-Cache:
+      - Miss from cloudfront
+      X-Content-Type-Options:
+      - nosniff
+      X-Frame-Options:
+      - DENY
+      X-Rillet-Release:
+      - a5278a5335d475cd1830dae1db6e05d48a70cdf6
+      X-Trace-Id:
+      - 408eb2818bdf056c9051b13630d34f6f
+      X-XSS-Protection:
+      - '0'
+      content-length:
+      - '32979'
+      vary:
+      - accept-encoding
+      x-amz-apigw-id:
+      - IfKstEJBPHcETOA=
+      x-amzn-Remapped-Connection:
+      - keep-alive
+      x-amzn-Remapped-Date:
+      - Wed, 16 Dec 2026 16:37:36 GMT
+      x-amzn-RequestId:
+      - e43a17a2-f2b1-462a-835b-41a7611533f4
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      Content-Type:
+      - application/json
+      User-Agent:
+      - python-requests/2.34.2
+      X-Rillet-API-Version:
+      - '2'
+    method: GET
+    uri: https://sandbox.api.rillet.com/vendors?cursor=-Fallback-scrubbed-BujXQDtrhAXZpXtnTDiEsypyjbKciLvCxUbQLDGMUnzifdcIwCVRaaIpHTXxhcoVdtuYWOOSl&limit=100
+  response:
+    body:
+      string: '{"vendors": [{"name": "Fake-Evan Beasley", "account_code": "019d4ff9-19fb-72fe-9468-35bb10928a4e",
+        "address": {"line1": "-Fallback-scrubbed-yyxMCwBvpulMkez", "city": "Fake-South
+        Lawrenceburgh", "state": "-Fallback-scrubbed-TI", "zip_code": "75235", "country":
+        "-Fallback-scrubbed-vG"}, "payment_terms": 30, "external_references": [],
+        "ten_ninety_nine_eligible": true, "tax_id": "-Fallback-scrubbed-bWAVGUtvXs",
+        "fields": [], "id": "019d4ff9-2d1f-7523-8cc5-4f05e76fed68", "updated_at":
+        "2026-04-02T20:53:43.336931Z"}, {"name": "Fake-Mrs. Patricia Jones", "account_code":
+        "019d4ff9-19fb-72fe-9468-35bb10928a4e", "address": {"line1": "-Fallback-scrubbed-ZEqHtOxXTqFSCOGlvYtqIr",
+        "city": "Fake-Charlesberg", "state": "-Fallback-scrubbed-kG", "zip_code":
+        "94043", "country": "-Fallback-scrubbed-vG"}, "payment_terms": 30, "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "019d4ff9-2cf5-75e5-993d-f99263dd0408",
+        "updated_at": "2026-04-02T20:53:43.29365Z"}, {"name": "Fake-Joseph Reid",
+        "account_code": "019d4ff9-19fb-72fe-9468-35bb10928a4e", "address": {"line1":
+        "-Fallback-scrubbed-cNzFxCrzuGzqulWW", "city": "Fake-Annaberg", "state": "-Fallback-scrubbed-kG",
+        "zip_code": "94085", "country": "-Fallback-scrubbed-vG"}, "payment_terms":
+        30, "external_references": [], "ten_ninety_nine_eligible": false, "fields":
+        [], "id": "019d4ff9-2cd1-758c-8860-06ded9d033d8", "updated_at": "2026-04-02T20:53:43.258601Z"},
+        {"name": "Fake-Jason Roberts", "account_code": "019d4ff9-19fb-73d5-854e-9bb59f227402",
+        "address": {"line1": "-Fallback-scrubbed-uasZRTMsKtnjHscBSIRoT", "city": "Fake-New
+        Jeffrey", "state": "-Fallback-scrubbed-kG", "zip_code": "94080", "country":
+        "-Fallback-scrubbed-vG"}, "payment_terms": 10, "external_references": [],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "019d4ff9-2cad-73dc-b829-55bab24cb23a",
+        "updated_at": "2026-04-02T20:53:43.221789Z"}, {"name": "Fake-Kevin Green",
+        "account_code": "019d4ff9-19fb-73d5-854e-9bb59f227402", "address": {"line1":
+        "-Fallback-scrubbed-ROovvCQncAZqUOYpabLfJ", "city": "Fake-West Spencer", "state":
+        "-Fallback-scrubbed-kG", "zip_code": "94105", "country": "-Fallback-scrubbed-vG"},
+        "payment_terms": 10, "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "019d4ff9-2c87-74e3-83a7-991172814905", "updated_at":
+        "2026-04-02T20:53:43.184793Z"}, {"name": "Fake-Justin King", "account_code":
+        "019d4ff9-19fb-7002-b54c-f0234435ab45", "address": {"line1": "-Fallback-scrubbed-wozgeBNCrjhPbH",
+        "city": "Fake-West Spencer", "state": "-Fallback-scrubbed-kG", "zip_code":
+        "94129", "country": "-Fallback-scrubbed-vG"}, "payment_terms": 30, "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "019d4ff9-2c62-764f-91b1-9312b4ed5280",
+        "updated_at": "2026-04-02T20:53:43.14765Z"}, {"name": "Fake-Curtis Munoz",
+        "account_code": "019d4ff9-19fb-742c-85c3-18c12c11d0d5", "address": {"line1":
+        "-Fallback-scrubbed-pMhGQbXwULNOQTUkOV", "city": "Fake-Lake Brandon", "state":
+        "-Fallback-scrubbed-VG", "zip_code": "20814", "country": "-Fallback-scrubbed-vG"},
+        "payment_terms": 0, "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "019d4ff9-2c3e-754f-8f8f-ef4a317ea9df", "updated_at":
+        "2026-04-02T20:53:43.111793Z"}, {"name": "Fake-Dr. Pedro Archer", "account_code":
+        "019d4ff9-19fb-742c-85c3-18c12c11d0d5", "address": {"line1": "-Fallback-scrubbed-FdUSWYgScUftLYP",
+        "city": "Fake-North Annette", "state": "-Fallback-scrubbed-zp", "zip_code":
+        "60606", "country": "-Fallback-scrubbed-vG"}, "payment_terms": 0, "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "019d4ff9-2c1a-72e3-a64f-023cbcdf9fff",
+        "updated_at": "2026-04-02T20:53:43.075323Z"}, {"name": "Fake-Angela Carr",
+        "account_code": "019d4ff9-19fc-7558-95ff-fba6ba08df58", "address": {"line1":
+        "-Fallback-scrubbed-LWJKgYejMdBoRbnY", "city": "Fake-West Geraldmouth", "state":
+        "-Fallback-scrubbed-kG", "zip_code": "94304", "country": "-Fallback-scrubbed-vG"},
+        "payment_terms": 60, "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "019d4ff9-2bf6-757f-8957-180ab5d281bb", "updated_at":
+        "2026-04-02T20:53:43.039035Z"}, {"name": "Fake-Samantha Yu", "account_code":
+        "019d4ff9-19fb-750a-9897-e173763d4fb1", "address": {"line1": "-Fallback-scrubbed-SNFnqiokPLCkdwuWDPcp",
+        "city": "Fake-Tracyburgh", "state": "-Fallback-scrubbed-LC", "zip_code": "10112",
+        "country": "-Fallback-scrubbed-vG"}, "payment_terms": 60, "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "019d4ff9-2bd2-701b-b580-6ba634f0102f",
+        "updated_at": "2026-04-02T20:53:43.002726Z"}, {"name": "Fake-Andrew Adams",
+        "account_code": "019d4ff9-19fb-750a-9897-e173763d4fb1", "address": {"line1":
+        "-Fallback-scrubbed-pRnvvuvJTosj", "city": "Fake-Tracyburgh", "state": "-Fallback-scrubbed-LC",
+        "zip_code": "10154", "country": "-Fallback-scrubbed-vG"}, "payment_terms":
+        60, "external_references": [], "ten_ninety_nine_eligible": false, "fields":
+        [], "id": "019d4ff9-2bae-71ff-a8ac-67d50f4f7314", "updated_at": "2026-04-02T20:53:42.967285Z"},
+        {"name": "Fake-Tonya Ryan", "account_code": "019d4ff9-19fb-7354-b227-82673bebc2a6",
+        "address": {"line1": "-Fallback-scrubbed-QBTrFgWyLXhepFGDOp", "city": "Fake-Lake
+        Jeanchester", "state": "-Fallback-scrubbed-kG", "zip_code": "95014", "country":
+        "-Fallback-scrubbed-vG"}, "payment_terms": 30, "external_references": [],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "019d4ff9-2b8b-7761-a7f5-e658f1e523ae",
+        "updated_at": "2026-04-02T20:53:42.932235Z"}, {"name": "Fake-Kimberly Patterson",
+        "account_code": "019d4ff9-19fb-7354-b227-82673bebc2a6", "address": {"line1":
+        "-Fallback-scrubbed-zyItqCqFBZ", "city": "Fake-North Colton", "state": "-Fallback-scrubbed-TI",
+        "zip_code": "78682", "country": "-Fallback-scrubbed-vG"}, "payment_terms":
+        60, "external_references": [], "ten_ninety_nine_eligible": false, "fields":
+        [], "id": "019d4ff9-2b65-71c7-92b3-f9b231b49b2b", "updated_at": "2026-04-02T20:53:42.894518Z"},
+        {"name": "Fake-Paul Simpson", "account_code": "019d4ff9-19fb-7354-b227-82673bebc2a6",
+        "address": {"line1": "-Fallback-scrubbed-NKdoVfyjNvlBzVN", "city": "Fake-Port
+        Travis", "state": "-Fallback-scrubbed-OA", "zip_code": "98109", "country":
+        "-Fallback-scrubbed-vG"}, "payment_terms": 0, "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "019d4ff9-2b41-7520-9809-c2bda5ad3e34", "updated_at":
+        "2026-04-02T20:53:42.858218Z"}, {"name": "Fake-Cynthia Riley", "account_code":
+        "019d4ff9-19fb-7479-b0a5-de1bb9ac6453", "address": {"line1": "-Fallback-scrubbed-iLnoMsZXuxI",
+        "city": "Fake-Tracyburgh", "state": "-Fallback-scrubbed-LC", "zip_code": "10003",
+        "country": "-Fallback-scrubbed-vG"}, "payment_terms": 0, "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "019d4ff9-2b1d-7060-90e9-e77254693999",
+        "updated_at": "2026-04-02T20:53:42.822102Z"}, {"name": "Fake-Deborah Collier",
+        "account_code": "019d4ff9-19fb-7479-b0a5-de1bb9ac6453", "address": {"line1":
+        "-Fallback-scrubbed-NRFnmiNTItBD", "city": "Fake-Tracyburgh", "state": "-Fallback-scrubbed-LC",
+        "zip_code": "10036", "country": "-Fallback-scrubbed-vG"}, "payment_terms":
+        0, "external_references": [], "ten_ninety_nine_eligible": false, "fields":
+        [], "id": "019d4ff9-2af9-713b-bdd1-30494ff5cf71", "updated_at": "2026-04-02T20:53:42.785715Z"},
+        {"name": "Fake-Alyssa Doyle", "account_code": "019d4ff9-19fb-7479-b0a5-de1bb9ac6453",
+        "address": {"line1": "-Fallback-scrubbed-VswkZbRrBE", "city": "Fake-Tracyburgh",
+        "state": "-Fallback-scrubbed-LC", "zip_code": "10003", "country": "-Fallback-scrubbed-vG"},
+        "payment_terms": 30, "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "019d4ff9-2ad4-736f-97d4-24891607fba0", "updated_at":
+        "2026-04-02T20:53:42.748597Z"}, {"name": "Fake-Traci Hull", "account_code":
+        "019d4ff9-19fb-77f9-ada6-35e11f407908", "address": {"line1": "-Fallback-scrubbed-bItOePGKMQYvLB",
+        "city": "Fake-West Spencer", "state": "-Fallback-scrubbed-kG", "zip_code":
+        "94107", "country": "-Fallback-scrubbed-vG"}, "payment_terms": 30, "external_references":
+        [], "ten_ninety_nine_eligible": true, "tax_id": "-Fallback-scrubbed-XtcbXrkKjZ",
+        "fields": [], "id": "019d4ff9-2aae-77ff-83d6-46aa4119f094", "updated_at":
+        "2026-04-02T20:53:42.712141Z"}, {"name": "Fake-Natalie Griffin", "account_code":
+        "019d4ff9-19fb-77f9-ada6-35e11f407908", "address": {"line1": "-Fallback-scrubbed-yduakhhZJgjVfdpT",
+        "city": "Fake-South Caitlin", "state": "-Fallback-scrubbed-ze", "zip_code":
+        "19802", "country": "-Fallback-scrubbed-vG"}, "payment_terms": 30, "external_references":
+        [], "ten_ninety_nine_eligible": true, "tax_id": "-Fallback-scrubbed-qgSMSpSpin",
+        "fields": [], "id": "019d4ff9-2a87-7393-a1aa-f9af0ed1ec54", "updated_at":
+        "2026-04-02T20:53:42.672969Z"}, {"name": "Fake-Rebecca Hicks", "account_code":
+        "019d4ff9-19fb-7720-ac8c-71e0f074b60e", "address": {"line1": "-Fallback-scrubbed-ivRrOKWXUKT",
+        "city": "Fake-West Spencer", "state": "-Fallback-scrubbed-kG", "zip_code":
+        "94107", "country": "-Fallback-scrubbed-vG"}, "payment_terms": 10, "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "019d4ff9-2a60-74a8-ae42-177bc328fb11",
+        "updated_at": "2026-04-02T20:53:42.634366Z"}, {"name": "Fake-Matthew Logan",
+        "account_code": "019d4ff9-19fb-70e4-8a15-fb7275d1279f", "address": {"line1":
+        "-Fallback-scrubbed-xGlvipJiKyZhR", "city": "Fake-Ashleyhaven", "state": "-Fallback-scrubbed-hZ",
+        "zip_code": "40414", "country": "-Fallback-scrubbed-kG"}, "payment_terms":
+        0, "external_references": [], "ten_ninety_nine_eligible": false, "fields":
+        [], "id": "019d4ff9-2a3b-7200-bf65-3e2ff13e8ed9", "updated_at": "2026-04-02T20:53:42.597215Z"},
+        {"name": "Fake-Meghan Love DDS", "account_code": "019d4ff9-19fb-70e4-8a15-fb7275d1279f",
+        "address": {"line1": "-Fallback-scrubbed-PtsNgodqEBnxMbXT", "city": "Fake-West
+        Spencer", "state": "-Fallback-scrubbed-kG", "zip_code": "94110", "country":
+        "-Fallback-scrubbed-vG"}, "payment_terms": 0, "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "019d4ff9-2a15-7710-bae9-bb8a355d4d55", "updated_at":
+        "2026-04-02T20:53:42.558886Z"}, {"name": "Fake-Stephen Gonzalez", "account_code":
+        "019d4ff9-19fb-70e4-8a15-fb7275d1279f", "address": {"line1": "-Fallback-scrubbed-ZEqHtOxXTqFSCOGlvYtqIr",
+        "city": "Fake-Charlesberg", "state": "-Fallback-scrubbed-kG", "zip_code":
+        "94043", "country": "-Fallback-scrubbed-vG"}, "payment_terms": 0, "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "019d4ff9-29ed-7331-946a-a69159c1ae9b",
+        "updated_at": "2026-04-02T20:53:42.51877Z"}, {"name": "Fake-Gabriella Carr",
+        "account_code": "019d4ff9-19fb-70e4-8a15-fb7275d1279f", "address": {"line1":
+        "-Fallback-scrubbed-eGFoPECXZrGfF", "city": "Fake-West Spencer", "state":
+        "-Fallback-scrubbed-kG", "zip_code": "94102", "country": "-Fallback-scrubbed-vG"},
+        "payment_terms": 30, "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "019d4ff9-29c7-74d0-b03c-e497db72547a", "updated_at":
+        "2026-04-02T20:53:42.480764Z"}, {"name": "Fake-Jeff Hall", "account_code":
+        "019d4ff9-19fb-70e4-8a15-fb7275d1279f", "address": {"line1": "-Fallback-scrubbed-YxwULgkVZoNdehRQI",
+        "city": "Fake-New Mark", "state": "-Fallback-scrubbed-hw", "zip_code": "1050",
+        "country": "-Fallback-scrubbed-hw"}, "payment_terms": 30, "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "019d4ff9-29a0-7475-af2d-fbb6870bffae",
+        "updated_at": "2026-04-02T20:53:42.441166Z"}, {"name": "Fake-Daisy Barnes",
+        "account_code": "019d4ff9-19fb-70e4-8a15-fb7275d1279f", "address": {"line1":
+        "-Fallback-scrubbed-XvvNOYgzfuteL", "city": "Fake-West Spencer", "state":
+        "-Fallback-scrubbed-kG", "zip_code": "94105", "country": "-Fallback-scrubbed-vG"},
+        "payment_terms": 30, "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "019d4ff9-2977-72a3-859b-81d2285d73aa", "updated_at":
+        "2026-04-02T20:53:42.401466Z"}, {"name": "Fake-Yolanda Adams", "account_code":
+        "019d4ff9-19fb-755c-baa2-ec44b21a5c72", "address": {"line1": "-Fallback-scrubbed-wWzKowFpmPa",
+        "city": "Fake-Tracyburgh", "state": "-Fallback-scrubbed-LC", "zip_code": "10018",
+        "country": "-Fallback-scrubbed-vG"}, "payment_terms": 30, "external_references":
+        [], "ten_ninety_nine_eligible": false, "fields": [], "id": "019d4ff9-2952-75f9-a61a-15bc4c079e24",
+        "updated_at": "2026-04-02T20:53:42.363744Z"}, {"name": "Fake-Jason Moore",
+        "account_code": "019d4ff9-19fb-755c-baa2-ec44b21a5c72", "address": {"line1":
+        "-Fallback-scrubbed-nJUqMpsqMbFdSLXb", "city": "Fake-Erikbury", "state": "-Fallback-scrubbed-Xi",
+        "zip_code": "59715", "country": "-Fallback-scrubbed-vG"}, "payment_terms":
+        30, "external_references": [], "ten_ninety_nine_eligible": false, "fields":
+        [], "id": "019d4ff9-292b-7680-8b83-c498a9758465", "updated_at": "2026-04-02T20:53:42.324231Z"},
+        {"name": "Fake-Andrea Smith", "account_code": "019d4ff9-19fb-7558-99dc-89898cff4473",
+        "address": {"line1": "-Fallback-scrubbed-pGUTpSXVhEZZMnP", "city": "Fake-West
+        Spencer", "state": "-Fallback-scrubbed-kG", "zip_code": "94107", "country":
+        "-Fallback-scrubbed-vG"}, "payment_terms": 30, "external_references": [],
+        "ten_ninety_nine_eligible": false, "fields": [], "id": "019d4ff9-2904-73fb-a560-fca8ca94e7c9",
+        "updated_at": "2026-04-02T20:53:42.285435Z"}, {"name": "Fake-Kristen Bernard",
+        "account_code": "019d4ff9-19fb-7558-99dc-89898cff4473", "address": {"line1":
+        "-Fallback-scrubbed-ZEqHtOxXTqFSCOGlvYtqIr", "city": "Fake-Charlesberg", "state":
+        "-Fallback-scrubbed-kG", "zip_code": "94043", "country": "-Fallback-scrubbed-vG"},
+        "payment_terms": 30, "external_references": [], "ten_ninety_nine_eligible":
+        false, "tax_id": "-Fallback-scrubbed-xTdeEuxyWw", "fields": [], "id": "019d4ff9-2799-7754-befd-88e70b6d8aa4",
+        "updated_at": "2026-04-02T20:53:41.924235Z"}, {"name": "Fake-Vickie Johnson",
+        "account_code": "019d4ff9-19fb-7558-99dc-89898cff4473", "address": {"line1":
+        "-Fallback-scrubbed-NKdoVfyjNvlBzVN", "city": "Fake-Port Travis", "state":
+        "-Fallback-scrubbed-OA", "zip_code": "98109", "country": "-Fallback-scrubbed-vG"},
+        "payment_terms": 30, "external_references": [], "ten_ninety_nine_eligible":
+        false, "tax_id": "-Fallback-scrubbed-WaueyMVcFM", "fields": [], "id": "019d4ff9-2729-746e-a926-ddebb3932113",
+        "updated_at": "2026-04-02T20:53:41.810752Z"}], "pagination": {}}'
+    headers:
+      Cache-Control:
+      - no-cache, no-store, max-age=0, must-revalidate
+      Connection:
+      - keep-alive
+      Content-Type:
+      - application/json
+      Date:
+      - Wed, 16 Dec 2026 16:37:38 GMT
+      Expires:
+      - '0'
+      Pragma:
+      - no-cache
+      Via:
+      - 1.1 2e3e73e54a389e4fc6301e0a016d81f0.cloudfront.net (CloudFront)
+      X-Amz-Cf-Id:
+      - VfqDEYQkAOw9P5r0bEx5BDofDZ_5PRkp7-PIK-7JmYQEqnfIiYbe7w==
+      X-Amz-Cf-Pop:
+      - TLV55-P2
+      X-Cache:
+      - Miss from cloudfront
+      X-Content-Type-Options:
+      - nosniff
+      X-Frame-Options:
+      - DENY
+      X-Rillet-Release:
+      - a5278a5335d475cd1830dae1db6e05d48a70cdf6
+      X-Trace-Id:
+      - 01f1b6d510e85f051beeb44b63c91d45
+      X-XSS-Protection:
+      - '0'
+      content-length:
+      - '11239'
+      vary:
+      - accept-encoding
+      x-amz-apigw-id:
+      - IfKs4FrwvHcEgaQ=
+      x-amzn-Remapped-Connection:
+      - keep-alive
+      x-amzn-Remapped-Date:
+      - Wed, 16 Dec 2026 16:37:38 GMT
+      x-amzn-RequestId:
+      - 570f4d50-0bc1-490c-96b8-67dd7006e063
+    status:
+      code: 200
+      message: OK
+- request:
+    body: '{"name": "Fake-Kristin Martinez", "external_references": [], "ten_ninety_nine_eligible":
+      false, "fields": [], "updated_at": "2026-12-02T16:06:54.951342Z"}'
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '154'
+      Content-Type:
+      - application/json
+      User-Agent:
+      - python-requests/2.34.2
+      X-Rillet-API-Version:
+      - '2'
+    method: PUT
+    uri: https://sandbox.api.rillet.com/vendors/01a20e31-6494-71ba-9791-28da0836e46f
+  response:
+    body:
+      string: '{"name": "Fake-Kristin Martinez", "external_references": [], "ten_ninety_nine_eligible":
+        false, "fields": [], "id": "01a20e31-6494-71ba-9791-28da0836e46f", "updated_at":
+        "2026-12-16T16:37:38.867543Z"}'
+    headers:
+      Cache-Control:
+      - no-cache, no-store, max-age=0, must-revalidate
+      Connection:
+      - keep-alive
+      Content-Type:
+      - application/json
+      Date:
+      - Wed, 16 Dec 2026 16:37:39 GMT
+      Expires:
+      - '0'
+      Pragma:
+      - no-cache
+      Via:
+      - 1.1 cc1e6c76827f963a93f9403d959f320a.cloudfront.net (CloudFront)
+      X-Amz-Cf-Id:
+      - edU2-OFDcNFsQmk7ANpRbVFKbBbjx_V1umNRNvpoGL2y6rBEQzGLTA==
+      X-Amz-Cf-Pop:
+      - TLV55-P2
+      X-Cache:
+      - Miss from cloudfront
+      X-Content-Type-Options:
+      - nosniff
+      X-Frame-Options:
+      - DENY
+      X-Rillet-Release:
+      - a5278a5335d475cd1830dae1db6e05d48a70cdf6
+      X-Trace-Id:
+      - 078e00feef3cd87fc6b028d5ed0ec03d
+      X-XSS-Protection:
+      - '0'
+      content-length:
+      - '195'
+      vary:
+      - accept-encoding
+      x-amz-apigw-id:
+      - IfKtBE7pPHcEdRA=
+      x-amzn-Remapped-Connection:
+      - keep-alive
+      x-amzn-Remapped-Date:
+      - Wed, 16 Dec 2026 16:37:39 GMT
+      x-amzn-RequestId:
+      - 1d54e43c-2a54-4d16-9b6b-7c0a256ea987
+    status:
+      code: 200
+      message: OK
+version: 1

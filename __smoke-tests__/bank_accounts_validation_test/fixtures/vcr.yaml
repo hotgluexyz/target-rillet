@@ -1,0 +1,298 @@
+interactions:
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      Content-Type:
+      - application/json
+      User-Agent:
+      - python-requests/2.34.2
+      X-Rillet-API-Version:
+      - '4'
+    method: GET
+    uri: https://sandbox.api.rillet.com/bank-accounts?limit=100
+  response:
+    body:
+      string: '{"accounts": [{"id": "019f3d60-853f-7172-8b69-67cad1be9749", "name":
+        "Fake-David Kelly", "currency": "USD", "bank_name": "-Fallback-scrubbed-hiYUbxu",
+        "subsidiary_id": "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "21110",
+        "mask": "", "transactions_start_date": "2026-07-07", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "019d4ffd-d1c0-71b0-847c-53a929c4d120", "name": "Fake-Catherine Strong",
+        "currency": "GBP", "bank_name": "-Fallback-scrubbed-ebyRlWk", "subsidiary_id":
+        "019d4ffd-aad4-726c-97f7-d9dec2ed0921", "account_code": "11111", "mask": "3927",
+        "transactions_start_date": "2025-04-02", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "019d4ffd-d1c0-76c9-860d-b003a03a0532", "name": "Fake-Daryl Sherman",
+        "currency": "GBP", "bank_name": "-Fallback-scrubbed-JqJv", "subsidiary_id":
+        "019d4ffd-aad4-726c-97f7-d9dec2ed0921", "account_code": "21110", "mask": "7140",
+        "transactions_start_date": "2025-04-02", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "019d5055-5c8a-715a-8618-a3ca6fb4cecf", "name": "Fake-Kevin Marshall",
+        "currency": "EUR", "bank_name": "-Fallback-scrubbed-jCVyfPZlm", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "11111", "mask": "",
+        "transactions_start_date": "2026-04-02", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "019e51a1-6c54-73d2-ba56-ed8c4f45451e", "name": "Fake-Daniel Francis",
+        "currency": "GBP", "bank_name": "-Fallback-scrubbed-jCVyfPZlm", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "15963", "mask": "",
+        "transactions_start_date": "2000-01-01", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "019e8dff-ae37-70e9-9fc4-88d73321332d", "name": "Fake-Shannon Murray",
+        "currency": "GBP", "bank_name": "-Fallback-scrubbed-jCVyfPZlm", "subsidiary_id":
+        "019d4ffd-aad4-726c-97f7-d9dec2ed0921", "account_code": "11114", "mask": "",
+        "transactions_start_date": "2025-01-01", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "019e6ac8-9078-7469-9cd5-8ba7aea2259d", "name": "Fake-Heather Brown",
+        "currency": "GBP", "bank_name": "-Fallback-scrubbed-jCVyfPZlm", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "125963", "mask":
+        "", "transactions_start_date": "2000-01-01", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "019f4939-85ba-7391-a542-1ebc267a7e87", "name": "Fake-Michael Walker",
+        "currency": "USD", "bank_name": "-Fallback-scrubbed-hiYUbxu", "subsidiary_id":
+        "019d4ffd-aad4-726c-97f7-d9dec2ed0921", "account_code": "11112", "mask": "",
+        "transactions_start_date": "2026-05-31", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "019f85bd-a672-747a-b065-092b29a9acaf", "name": "Fake-Kara Campbell",
+        "currency": "USD", "bank_name": "-Fallback-scrubbed-jCVyfPZlm", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "11108", "mask": "",
+        "transactions_start_date": "2024-07-01", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "019f8585-56ab-7104-91a2-137620e75d5a", "name": "Fake-Matthew Castillo",
+        "currency": "AUD", "bank_name": "-Fallback-scrubbed-jCVyfPZlm", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "11109", "mask": "",
+        "transactions_start_date": "2024-07-01", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "019fb9b7-cc0f-77c4-9def-00e1232c67be", "name": "Fake-Jordan Gutierrez",
+        "currency": "CNY", "bank_name": "-Fallback-scrubbed-jCVyfPZlm", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "1111", "mask": "",
+        "transactions_start_date": "2024-07-01", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "019fd74f-e097-731b-b9bd-f3d5e1920091", "name": "Fake-Brianna Reynolds",
+        "currency": "USD", "bank_name": "-Fallback-scrubbed-jCVyfPZlm", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "5555", "mask": "",
+        "transactions_start_date": "2024-07-01", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "019f85bc-74b4-763c-bde0-d9d5f11c8e8e", "name": "Fake-Kara Campbell",
+        "currency": "USD", "bank_name": "-Fallback-scrubbed-jCVyfPZlm", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "11108", "mask": "",
+        "transactions_start_date": "2024-07-01", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "01a033f8-33fa-7586-9512-b33c13751104", "name": "Fake-Amanda Castro",
+        "currency": "CNY", "bank_name": "-Fallback-scrubbed-jCVyfPZlm", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "1111", "mask": "",
+        "transactions_start_date": "2024-07-01", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "01a01ad8-0e59-701c-a462-3a36c61fb38b", "name": "Fake-Edwin Silva",
+        "currency": "USD", "bank_name": "-Fallback-scrubbed-hiYUbxu", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "158963", "mask":
+        "", "transactions_start_date": "2026-08-19", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "01a033f8-36c5-748f-bde7-ec04cdd03196", "name": "Fake-Lisa Olsen",
+        "currency": "USD", "bank_name": "-Fallback-scrubbed-jCVyfPZlm", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "123", "mask": "",
+        "transactions_start_date": "2024-07-01", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "01a08d74-1916-70b5-bf5f-57039852d969", "name": "Fake-Shannon Ellison",
+        "currency": "USD", "bank_name": "-Fallback-scrubbed-jCVyfPZlm", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "167840", "mask":
+        "", "transactions_start_date": "2026-08-01", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "01a04976-e6a4-7118-a0ae-2fe342987671", "name": "Fake-Tammy Kelley",
+        "currency": "USD", "bank_name": "-Fallback-scrubbed-NePpFrBvhuDb", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "10999", "mask": "",
+        "transactions_start_date": "2026-01-01", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "01a266d3-838c-70a2-a9b5-e1082ce24ab2", "name": "Fake-Heidi Pugh",
+        "currency": "USD", "bank_name": "AWX", "subsidiary_id": "019d4ff9-183c-73a2-88ff-455050d76d93",
+        "account_code": "632514", "mask": "", "transactions_start_date": "2026-12-01",
+        "status": "-Fallback-scrubbed-SflMgm"}, {"id": "019d4ff9-24f3-74dd-a508-54fe1e2884e9",
+        "name": "Fake-Catherine Strong", "currency": "USD", "bank_name": "-Fallback-scrubbed-ebyRlWk",
+        "subsidiary_id": "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "11111",
+        "mask": "3927", "transactions_start_date": "2025-04-02", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "019f5c8c-a369-7003-b21e-cc0389d3f45d", "name": "Fake-Michael Walker",
+        "currency": "USD", "bank_name": "-Fallback-scrubbed-hiYUbxu", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "11112", "mask": "",
+        "transactions_start_date": "2026-05-31", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "01a250e4-a2a6-7653-994b-d236dd5b6318", "name": "Fake-Bryan Black MD",
+        "currency": "EUR", "bank_name": "-Fallback-scrubbed-VAaokhRc", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "11814", "mask": "",
+        "transactions_start_date": "2026-07-01", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "019e51a1-7162-7470-b6b2-15220983fc1c", "name": "Fake-Stephanie Murray",
+        "currency": "USD", "bank_name": "-Fallback-scrubbed-jCVyfPZlm", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "15964", "mask": "",
+        "transactions_start_date": "2000-01-01", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "01a2332c-d2df-736a-b524-70cfa7147f24", "name": "Fake-Kara Campbell",
+        "currency": "USD", "bank_name": "-Fallback-scrubbed-jCVyfPZlm", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "123321", "mask":
+        "", "transactions_start_date": "2026-11-30", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "019fc96e-accf-7349-85e4-bd838ff23a2c", "name": "Fake-Kara Campbell",
+        "currency": "USD", "bank_name": "-Fallback-scrubbed-jCVyfPZlm", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "8759", "mask": "",
+        "transactions_start_date": "2026-08-03", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "01a1eec7-4144-7221-acb9-84dc6b6ccc9f", "name": "Fake-Margaret Buckley",
+        "currency": "USD", "bank_name": "-Fallback-scrubbed-VolvC", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "4455", "mask": "",
+        "transactions_start_date": "2026-11-01", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "019d5055-2feb-7017-a13e-89c617d5770d", "name": "Fake-Kara Campbell",
+        "currency": "USD", "bank_name": "-Fallback-scrubbed-jCVyfPZlm", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "11111", "mask": "",
+        "transactions_start_date": "2026-04-02", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "019fd7c7-638c-72d0-9c00-51395dc2c1b1", "name": "Fake-Lisa Olsen",
+        "currency": "USD", "bank_name": "-Fallback-scrubbed-jCVyfPZlm", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "123", "mask": "",
+        "transactions_start_date": "2024-07-01", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "01a1cbe2-9801-7269-9bde-4dc7dca32d7d", "name": "Fake-Bryan Morales",
+        "currency": "USD", "bank_name": "-Fallback-scrubbed-VolvC", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "4", "mask": "", "transactions_start_date":
+        "2026-01-01", "status": "-Fallback-scrubbed-SflMgm"}, {"id": "01a1a86d-ba01-717b-bdbb-42965607c6ae",
+        "name": "Fake-Glenn Johnson", "currency": "USD", "bank_name": "-Fallback-scrubbed-VolvC",
+        "subsidiary_id": "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "6666",
+        "mask": "", "transactions_start_date": "2026-01-01", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "01a1c71c-8afb-75d8-ae53-bb4d3c680edb", "name": "Fake-Matthew Hendrix",
+        "currency": "USD", "bank_name": "-Fallback-scrubbed-VolvC", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "21120", "mask": "",
+        "transactions_start_date": "2000-01-01", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "01a1cbe5-0702-70da-aea4-5aaa2e64ed54", "name": "Fake-Bruce Cobb",
+        "currency": "USD", "bank_name": "-Fallback-scrubbed-VolvC", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "7783546", "mask":
+        "", "transactions_start_date": "2026-01-01", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "01a1c71d-da3e-73d6-8837-41c1582aaa6e", "name": "Fake-John Robinson",
+        "currency": "USD", "bank_name": "-Fallback-scrubbed-VolvC", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "55555", "mask": "",
+        "transactions_start_date": "2000-01-01", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "01a1cbe5-0fa4-7689-a10a-8daa1a8d98ac", "name": "Fake-Jody Mcgee",
+        "currency": "USD", "bank_name": "-Fallback-scrubbed-VolvC", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "7883546", "mask":
+        "", "transactions_start_date": "2026-01-01", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "01a1cc33-5277-7782-bea0-2499660c4161", "name": "Fake-Bruce Wilson",
+        "currency": "USD", "bank_name": "-Fallback-scrubbed-VolvC", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "21200", "mask": "",
+        "transactions_start_date": "2026-11-01", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "01a1a189-6293-705e-a490-fc61c69a2142", "name": "Fake-Margaret Buckley",
+        "currency": "USD", "bank_name": "-Fallback-scrubbed-VolvC", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "21140", "mask": "",
+        "transactions_start_date": "2000-01-01", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "019d4ff9-24f4-761d-82a5-fc881ffc3fc4", "name": "Fake-Daryl Sherman",
+        "currency": "USD", "bank_name": "-Fallback-scrubbed-JqJv", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "21110", "mask": "7140",
+        "transactions_start_date": "2025-04-02", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "01a1ead9-f20e-77bc-98d0-ae78f1329943", "name": "Fake-Justin Johnson",
+        "currency": "USD", "bank_name": "-Fallback-scrubbed-VolvC", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "3339", "mask": "",
+        "transactions_start_date": "2026-01-01", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "01a1eadf-6256-7427-b729-509acabc914d", "name": "Fake-Margaret Buckley",
+        "currency": "USD", "bank_name": "-Fallback-scrubbed-VolvC", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "675", "mask": "",
+        "transactions_start_date": "2026-01-01", "status": "-Fallback-scrubbed-SflMgm"},
+        {"id": "01a1c71c-8bf6-755c-8db8-308e5a345702", "name": "Fake-Stacy Grant",
+        "currency": "USD", "bank_name": "-Fallback-scrubbed-VolvC", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "21130", "mask": "",
+        "transactions_start_date": "2000-01-01", "status": "-Fallback-scrubbed-SflMgm"}]}'
+    headers:
+      Cache-Control:
+      - no-cache, no-store, max-age=0, must-revalidate
+      Connection:
+      - keep-alive
+      Content-Type:
+      - application/json
+      Date:
+      - Thu, 17 Dec 2026 14:47:50 GMT
+      Expires:
+      - '0'
+      Pragma:
+      - no-cache
+      Via:
+      - 1.1 32f22a5526f095115736b345c80e1c26.cloudfront.net (CloudFront)
+      X-Amz-Cf-Id:
+      - XM61ccpt-vSM7VCalnzklZz69q3-WXAIxkhDI1ApDsnZAW6hFRMC0g==
+      X-Amz-Cf-Pop:
+      - JFK52-P9
+      X-Cache:
+      - Miss from cloudfront
+      X-Content-Type-Options:
+      - nosniff
+      X-Frame-Options:
+      - DENY
+      X-Rillet-Release:
+      - 07fcbdc07e25424c1b460291d9a95b204d74696b
+      X-Trace-Id:
+      - f82c09b1ca1f5ee165f6105cf9301793
+      X-XSS-Protection:
+      - '0'
+      content-length:
+      - '10468'
+      vary:
+      - accept-encoding
+      x-amz-apigw-id:
+      - IiNjeHCVPHcEWhQ=
+      x-amzn-Remapped-Connection:
+      - keep-alive
+      x-amzn-Remapped-Date:
+      - Thu, 17 Dec 2026 14:47:50 GMT
+      x-amzn-RequestId:
+      - 4d00d8bb-93fc-4258-96c7-bb054361d5c6
+    status:
+      code: 200
+      message: OK
+- request:
+    body: '{"name": "Fake-Benjamin Herman", "currency": "USD", "bank_name": "-Fallback-scrubbed-oanhyr",
+      "subsidiary_id": "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "11310",
+      "transactions_start_date": "2026-12-17"}'
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '216'
+      Content-Type:
+      - application/json
+      User-Agent:
+      - python-requests/2.34.2
+      X-Rillet-API-Version:
+      - '4'
+    method: POST
+    uri: https://sandbox.api.rillet.com/bank-accounts
+  response:
+    body:
+      string: '{"id": "01a28479-4967-749b-9916-69fd8d4c6f3c", "name": "Fake-Benjamin
+        Herman", "currency": "USD", "bank_name": "-Fallback-scrubbed-oanhyr", "subsidiary_id":
+        "019d4ff9-183c-73a2-88ff-455050d76d93", "account_code": "11310", "mask": "",
+        "transactions_start_date": "2026-12-17", "status": "-Fallback-scrubbed-SflMgm"}'
+    headers:
+      Cache-Control:
+      - no-cache, no-store, max-age=0, must-revalidate
+      Connection:
+      - keep-alive
+      Content-Type:
+      - application/json
+      Date:
+      - Thu, 17 Dec 2026 14:47:50 GMT
+      Expires:
+      - '0'
+      Pragma:
+      - no-cache
+      Via:
+      - 1.1 ecc843250500aa5c06bbd62ad8a4abd6.cloudfront.net (CloudFront)
+      X-Amz-Cf-Id:
+      - 93H_zKspK49ZA3SETG-mXPuL3q_tm8qhfPGzzZUGtekh4JFnvNTOVQ==
+      X-Amz-Cf-Pop:
+      - JFK52-P9
+      X-Cache:
+      - Miss from cloudfront
+      X-Content-Type-Options:
+      - nosniff
+      X-Frame-Options:
+      - DENY
+      X-Rillet-Release:
+      - 07fcbdc07e25424c1b460291d9a95b204d74696b
+      X-Trace-Id:
+      - b5e474e2555432d218f223c2f1fa5821
+      X-XSS-Protection:
+      - '0'
+      content-length:
+      - '263'
+      vary:
+      - accept-encoding
+      x-amz-apigw-id:
+      - IiNjpGflPHcETig=
+      x-amzn-Remapped-Connection:
+      - keep-alive
+      x-amzn-Remapped-Date:
+      - Thu, 17 Dec 2026 14:47:50 GMT
+      x-amzn-RequestId:
+      - a7a0cdc5-c348-4a62-abd1-5c592a9a36e2
+    status:
+      code: 200
+      message: OK
+version: 1

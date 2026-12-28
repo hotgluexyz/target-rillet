@@ -1,0 +1,72 @@
+interactions:
+- request:
+    body: '{"slug": "Fake-Jesse Powell", "name": "Fake-Jesse Powell", "subsidiary_id":
+      null}'
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '81'
+      Content-Type:
+      - application/json
+      User-Agent:
+      - python-requests/2.34.2
+      X-Rillet-API-Version:
+      - '4'
+    method: POST
+    uri: https://sandbox.api.rillet.com/external-reference-types
+  response:
+    body:
+      string: '{"id": "019de42e-abb2-75d8-be95-4a2a314c57b6", "slug": "Fake-Jesse
+        Powell", "name": "Fake-Jesse Powell"}'
+    headers:
+      Cache-Control:
+      - no-cache, no-store, max-age=0, must-revalidate
+      Connection:
+      - keep-alive
+      Content-Type:
+      - application/json
+      Date:
+      - Wed, 16 Dec 2026 16:37:23 GMT
+      Expires:
+      - '0'
+      Pragma:
+      - no-cache
+      Via:
+      - 1.1 82f5b11a1efb3c3b9a21c6c8dcc5df6e.cloudfront.net (CloudFront)
+      X-Amz-Cf-Id:
+      - KC-CXmKelzxkTmMuk4BikBLlHcsOwZo2IIJhiAeAbq5RaA9vCFsE0w==
+      X-Amz-Cf-Pop:
+      - TLV55-P2
+      X-Cache:
+      - Miss from cloudfront
+      X-Content-Type-Options:
+      - nosniff
+      X-Frame-Options:
+      - DENY
+      X-Rillet-Release:
+      - a5278a5335d475cd1830dae1db6e05d48a70cdf6
+      X-Trace-Id:
+      - 65973766c4fabf5a3f4dc6c97a6810d1
+      X-XSS-Protection:
+      - '0'
+      content-length:
+      - '83'
+      vary:
+      - accept-encoding
+      x-amz-apigw-id:
+      - IfKqmHyWvHcEiPQ=
+      x-amzn-Remapped-Connection:
+      - keep-alive
+      x-amzn-Remapped-Date:
+      - Wed, 16 Dec 2026 16:37:23 GMT
+      x-amzn-RequestId:
+      - 6b5eef67-467a-46fd-8c2b-7e53d2d5813e
+    status:
+      code: 200
+      message: OK
+version: 1
