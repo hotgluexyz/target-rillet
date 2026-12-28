@@ -102,17 +102,17 @@ The target loads Rillet bank accounts into a cache and looks for a single match 
 
 Records that already have an `id` skip lookup and are not posted again.
 
-### Accounts receivable streams
+### Accounts receivable sinks
 
-These streams use Rillet API v4, and each record is a Rillet request payload. Source IDs in `customer_id`, `product_id`, `credit_memo_id`, and `invoice_id` are replaced with the Rillet IDs of records synced earlier. A record that was already synced is not posted again, except for customers, which are updated.
+These sinks use Rillet API v4, and each record is a Rillet request payload. Source IDs in `customer_id`, `product_id`, `credit_memo_id`, and `invoice_id` are replaced with the Rillet IDs of records synced earlier. A record that was already synced is not posted again, except for customers, which are updated.
 
-| Stream | Write |
+| Sink | Write |
 |--------|--------|
 | `customers` | `POST /customers`, or `PUT /customers/{id}` once synced. `PUT` is a full replace |
 | `products` | Reuse the product with the same `name`, otherwise `POST /products` |
 | `invoices` | `POST /invoices` with `scope: REVENUE_RECOGNITION_ONLY` |
-| `credit-memos` | `POST /credit-memos` |
-| `credit-memo-applications` | `POST /credit-memos/{credit_memo_id}/applications`, keeping the memo's current applications |
+| `credit_memos` | `POST /credit-memos` |
+| `credit_memo_applications` | `POST /credit-memos/{credit_memo_id}/applications`, keeping the memo's current applications |
 | `invoice_payments` | `POST /invoices/{invoice_id}/payments`. `account_code` must belong to exactly one bank account |
 
 To open an invoice in the Rillet UI, include a `CUSTOMER_CUSTOM` entry in its `external_references`.

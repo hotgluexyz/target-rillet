@@ -56,7 +56,8 @@ class InvoicesSink(ARSink):
 
 
 class CreditMemosSink(ARSink):
-    name = "credit-memos"
+    name = "credit_memos"
+    endpoint = "/credit-memos"
     relation_fields = [
         {"field": "customer_id", "objectName": "customers"},
         {"field": "product_id", "objectName": "products", "path": "$.items[*].price"},
@@ -70,9 +71,9 @@ class CreditMemoApplicationsSink(ARSink):
     applications are sent along with the new one.
     """
 
-    name = "credit-memo-applications"
+    name = "credit_memo_applications"
     relation_fields = [
-        {"field": "credit_memo_id", "objectName": "credit-memos"},
+        {"field": "credit_memo_id", "objectName": "credit_memos"},
         {"field": "invoice_id", "objectName": "invoices"},
     ]
 

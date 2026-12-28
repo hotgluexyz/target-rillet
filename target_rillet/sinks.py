@@ -517,6 +517,7 @@ class ReconcileTransactionsSink(CashMatchingSink):
         {"field": "reimbursement_ids", "objectName": "reimbursements", "valueType": "list"},
         {"field": "charge_ids", "objectName": "charges", "valueType": "list"},
         {"field": "invoice_ids", "objectName": "invoices", "valueType": "list"},
+        {"field": "credit_memo_ids", "objectName": "credit_memos", "valueType": "list"},
         {"field": "credit_memo_ids", "objectName": "credit-memos", "valueType": "list"},
         {"field": "bill_payment_ids", "objectName": "bill_payments", "valueType": "list"},
         {"field": "invoice_payment_ids", "objectName": "invoice_payments", "valueType": "list"},
