@@ -56,6 +56,8 @@ Set `"sandbox": true` in your config to use the sandbox environment.
 
 `roll_to_next_open_period` is a field on each input record. When a record has `"roll_to_next_open_period": true`, the target loads accounting periods once per job from `GET /books/periods`. For each **Bills**, **charges**, or **reimbursements** record, if `impact_date` (or `impactDate` on bills) falls in a period with `status` `CLOSED`, it is set to the `start` date of the next period with `status` `OPEN`. Document dates (`issueDate` / `bill_date`, `charge_date`, `reimbursement_date`) are not changed. For **JournalEntries** and **bill_payments**, the posting `date` is rolled the same way (those streams have no separate impact date).
 
+For revenue-recognition-only **invoices**, **credit-memos**, **credit-memo-applications** and **invoice_payments**, which have no separate impact date, the document date (`invoice_date`, `credit_memo_date`, `application_date`, `date`) moves to the day after the last closed period, even when Rillet has not created that period yet. An invoice's `due_date` moves with it when it would otherwise precede the new invoice date. Revenue for service days in the closed period is caught up on the new date by Rillet. Duplicate checks on applications and payments also accept the original date.
+
 When the record field is `false` or omitted, dates are passed through unchanged. The record fails with a clear error if no later open period exists. The field is removed from the record before it is sent to Rillet.
 
 ## Supported Streams

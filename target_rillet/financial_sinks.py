@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from copy import deepcopy
+from datetime import date, timedelta
 from decimal import Decimal
 from uuid import NAMESPACE_URL, UUID, uuid5
 
@@ -98,6 +99,30 @@ class FinancialSink(ReferencedSink):
             "customers", record.get("customer_id"), identity["type"]
         )
         return payload
+
+    def posting_date(self, record, field):
+        """Move a date in a closed book period to the day after the last closed period.
+
+        Only for records sent with `roll_to_next_open_period`, since Rillet rejects
+        documents, applications and payments dated in a closed period. Closing runs
+        through every earlier period and reopening reopens every later one, so the
+        closed periods always form one run; the day after it may have no period yet.
+        """
+        value = record[field]
+        if not record.get("roll_to_next_open_period"):
+            return value
+        closed_through = max(
+            (p["end"] for p in self._get_accounting_periods() if p.get("status") == "CLOSED"),
+            default=None,
+        )
+        if not closed_through or value > closed_through:
+            return value
+        return (date.fromisoformat(closed_through) + timedelta(days=1)).isoformat()
+
+    @staticmethod
+    def dates(record, field):
+        """The posting date and the source date it was moved from."""
+        return {record[field], record["source_date"]}
 
     def write_result(self, response, expected_id=None):
         data = response.json()
@@ -418,6 +443,10 @@ class InvoicesSink(FinancialSink):
         payload = super().preprocess_record(record, context)
         if not payload["items"]:
             raise ValueError("An invoice requires at least one item")
+        payload["invoice_date"] = self.posting_date(record, "invoice_date")
+        if payload.get("due_date") and payload["due_date"] < payload["invoice_date"]:
+            # Rillet rejects a due date before the invoice date.
+            payload["due_date"] = payload["invoice_date"]
         for item in payload["items"]:
             self.require(
                 item,
@@ -488,6 +517,7 @@ class CreditMemosSink(FinancialSink):
         payload = super().preprocess_record(record, context)
         if not payload["items"]:
             raise ValueError("A credit memo requires at least one item")
+        payload["credit_memo_date"] = self.posting_date(record, "credit_memo_date")
         source_type = self.source_identity(record)["type"]
         for item in payload["items"]:
             self.require(item, ("description", "price"))
@@ -537,7 +567,9 @@ class CreditMemoApplicationsSink(FinancialSink):
                 invoice_reference(record),
             ),
             "amount": monetary_amount(record["amount"]),
-            "application_date": record["application_date"],
+            "application_date": self.posting_date(record, "application_date"),
+            # A run before the period closed may have posted the source date.
+            "source_date": record["application_date"],
         }
         if record.get("id"):
             payload["id"] = record["id"]
@@ -555,7 +587,7 @@ class CreditMemoApplicationsSink(FinancialSink):
                     "invoice in Rillet; reconcile before retrying"
                 )
             if not same_amount(match["amount"], record["amount"]) or (
-                match["application_date"] != record["application_date"]
+                match["application_date"] not in self.dates(record, "application_date")
             ):
                 raise ValueError(
                     f"Credit memo application {record['id']} has a different amount or date "
@@ -566,7 +598,7 @@ class CreditMemoApplicationsSink(FinancialSink):
             if application["invoice_id"] != record["invoice_id"]:
                 continue
             if same_amount(application["amount"], record["amount"]) and (
-                application["application_date"] == record["application_date"]
+                application["application_date"] in self.dates(record, "application_date")
             ):
                 return application["id"], True, {"existing": True}
             raise ValueError(
@@ -685,7 +717,9 @@ class InvoicePaymentsSink(FinancialSink):
                 invoice_reference(record),
             ),
             "amount": monetary_amount(record["amount"]),
-            "date": record["date"],
+            "date": self.posting_date(record, "date"),
+            # A run before the period closed may have posted the source date.
+            "source_date": record["date"],
             "account_code": str(record["account_code"]),
         }
         if record.get("id"):
@@ -739,7 +773,7 @@ class InvoicePaymentsSink(FinancialSink):
                 payment["id"] not in claimed
                 and payment.get("status") != "FAILED"
                 and same_amount(payment["amount"], record["amount"])
-                and payment.get("date") == record["date"]
+                and payment.get("date") in self.dates(record, "date")
                 and str(payment.get("account_code")) == record["account_code"]
             ):
                 return payment["id"], True, {"existing": True}

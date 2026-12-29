@@ -50,6 +50,11 @@ def rillet(monkeypatch, tmp_path):
     payments = {}
     writes = []
     reads = []
+    # Newest first, as Rillet lists them; no period exists yet after November.
+    periods = [
+        {"id": "nov", "start": "2026-11-01", "end": "2026-11-30", "status": "CLOSED"},
+        {"id": "oct", "start": "2026-10-01", "end": "2026-10-31", "status": "CLOSED"},
+    ]
 
     def respond(status, data):
         response = requests.Response()
@@ -60,6 +65,9 @@ def rillet(monkeypatch, tmp_path):
     def request(method, url, params=None, json=None, headers=None, **kwargs):
         parts = url[len(BASE):].split("/")
         collection = parts[0]
+        if collection == "books":
+            reads.append(url[len(BASE):])
+            return respond(200, {"periods": deepcopy(periods)})
         if parts[-1] == "payments":
             if method == "GET":
                 return respond(200, {"payments": deepcopy(payments.get(parts[1], []))})
@@ -394,3 +402,39 @@ def test_rillet_recasing_a_reference_type_still_matches(rillet):
         assert bookmark(replay, stream)["id"] == bookmark(state, stream)["id"]
     (product,) = remote["products"].values()
     assert len(product["external_references"]) == 1  # Not duplicated in the other casing.
+
+
+def test_documents_dated_in_a_closed_period_post_the_day_after_it(rillet):
+    remote, payments, writes, _, reads = rillet
+    roll = {"roll_to_next_open_period": True}
+    docs = documents()
+    docs[2][1].update(roll, invoice_date="2026-11-20", due_date="2026-11-25")
+    docs[3][1].update(roll, credit_memo_date="2026-11-20")
+    records = [
+        *docs,
+        application(application_date="2026-11-30", **roll),  # last day of the closed period
+        payment(date="2026-12-02", **roll),  # already open
+    ]
+    state = sync(*records)
+
+    posted = {path.rsplit("/", 1)[-1]: body for _method, path, body in writes}
+    # Due date may not precede the moved invoice date.
+    assert (posted["invoices"]["invoice_date"], posted["invoices"]["due_date"]) == (
+        "2026-12-01",
+        "2026-12-01",
+    )
+    assert posted["credit-memos"]["credit_memo_date"] == "2026-12-01"
+    assert posted["applications"]["applications"][0]["application_date"] == "2026-12-01"
+    assert posted["payments"]["date"] == "2026-12-02"
+    assert "roll_to_next_open_period" not in posted["invoices"]
+    assert reads.count("books/periods") == 1
+
+    # A run before November closed applied the memo on its source date; lost state reuses it.
+    memo_id = bookmark(state, "credit-memos")["id"]
+    remote["credit-memos"][memo_id]["applications"][0]["application_date"] = "2026-11-30"
+    writes.clear()
+    replay = sync(*records)
+    assert [w for w in writes if w[0] == "POST"] == []
+    assert bookmark(replay, "credit-memo-applications")["id"] == bookmark(
+        state, "credit-memo-applications"
+    )["id"]
