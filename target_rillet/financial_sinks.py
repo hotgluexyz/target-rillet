@@ -15,8 +15,12 @@ from target_rillet.ar_sinks import ReferencedSink, reference_key
 
 # Built-in integration reference types accepted on revenue-only documents, mapped to
 # the spelling Rillet returns. Rillet's web app only renders invoices whose provider is
-# in its own list, which includes CUSTOMER_CUSTOM but not HOTGLUE.
-INTEGRATION_REFERENCE_TYPES = {"HOTGLUE": "Hotglue", "CUSTOMER_CUSTOM": "Customer_Custom"}
+# in its own list, which includes CUSTOMER_CUSTOM and NUE but not HOTGLUE.
+INTEGRATION_REFERENCE_TYPES = {
+    "HOTGLUE": "Hotglue",
+    "CUSTOMER_CUSTOM": "Customer_Custom",
+    "NUE": "Nue",
+}
 
 
 class FinancialSink(ReferencedSink):
@@ -114,16 +118,17 @@ class FinancialSink(ReferencedSink):
         identity = self.source_identity(record)
         # Revenue-only writes retain the built-in integration reference, not
         # custom source references, and return it in Rillet's canonical spelling.
+        # Types match exactly: Rillet treats a custom "nue" and the built-in "NUE" apart.
         integration_refs = [
             ref
             for ref in record["external_references"]
-            if str(ref.get("type", "")).upper() in INTEGRATION_REFERENCE_TYPES
+            if ref.get("type") in INTEGRATION_REFERENCE_TYPES
         ]
         if len(integration_refs) > 1:
             raise ValueError("Supply only one integration reference")
         remote_identity = (
             {
-                "type": INTEGRATION_REFERENCE_TYPES[integration_refs[0]["type"].upper()],
+                "type": INTEGRATION_REFERENCE_TYPES[integration_refs[0]["type"]],
                 "id": integration_refs[0]["id"],
             }
             if integration_refs
@@ -156,6 +161,10 @@ class FinancialSink(ReferencedSink):
         payload = {
             key: deepcopy(record[key]) for key in self.payload_fields if key in record
         }
+        if integration_refs and "external_references" in payload:
+            # Rillet rejects a custom reference beside a provider's ("multiple references
+            # of a restricted type") and kept only the integration one anyway.
+            payload["external_references"] = deepcopy(integration_refs)
         key = str(
             uuid5(
                 NAMESPACE_URL,

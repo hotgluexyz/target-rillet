@@ -200,6 +200,9 @@ def test_credit_application_and_payment_create_then_replay_without_state(rillet)
 
     state = sync(application(), payment(), state=state)
 
+    # Rillet rejects a custom reference beside the built-in one on a new invoice.
+    invoice_write = next(w for w in writes if w[1] == "invoices")
+    assert [ref["type"] for ref in invoice_write[2]["external_references"]] == ["CUSTOMER_CUSTOM"]
     memo_write = next(w for w in writes if w[1] == "credit-memos")
     assert memo_write[2]["customer_id"] == customer_id
     assert memo_write[2]["items"][0]["price"] == {
