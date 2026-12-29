@@ -1,8 +1,12 @@
 """Accounts-receivable catalog sinks with external-reference reconciliation."""
 
+from collections import defaultdict
 from copy import deepcopy
 
 from target_rillet.client import RilletSink
+
+# Rillet v4 has no external-reference list filter for these collections.
+UNFILTERED_COLLECTIONS = ("contracts", "credit-memos")
 
 
 class ReferencedSink(RilletSink):
@@ -49,13 +53,18 @@ class ReferencedSink(RilletSink):
                 raise ValueError(
                     "Target ID does not belong to the supplied source external reference"
                 )
+        elif collection in UNFILTERED_COLLECTIONS:
+            matches = sorted(self.reference_index(collection).get((identity["type"], source_id), ()))
+            if len(matches) > 1:
+                raise ValueError(
+                    "Multiple target records share the supplied source external reference"
+                )
+            if matches:
+                existing = self.request_api("GET", endpoint=f"{endpoint}/{matches[0]}").json()
         else:
-            params = {"limit": 100}
-            # Contracts and credit memos do not expose external-reference list filters in v4.
-            if collection not in ("contracts", "credit-memos"):
-                params["external_reference_id"] = source_id
-                if collection != "products":
-                    params["external_reference_type"] = identity["type"]
+            params = {"limit": 100, "external_reference_id": source_id}
+            if collection != "products":
+                params["external_reference_type"] = identity["type"]
             matches = []
             while True:
                 page = self.request_api("GET", endpoint=endpoint, params=params).json()
@@ -76,6 +85,34 @@ class ReferencedSink(RilletSink):
             if matches:
                 existing = self.request_api("GET", endpoint=f"{endpoint}/{matches[0]}").json()
         return existing
+
+    def reference_index(self, collection):
+        """External reference -> record IDs, scanned once per job instead of once per lookup."""
+        indexes = self._target.__dict__.setdefault("_reference_indexes", {})
+        if collection not in indexes:
+            index = defaultdict(set)
+            params = {"limit": 100}
+            while True:
+                page = self.request_api("GET", endpoint=f"/{collection}", params=params).json()
+                for item in page[collection.replace("-", "_")]:
+                    for ref in item.get("external_references", []):
+                        index[(ref.get("type"), ref.get("id"))].add(item["id"])
+                cursor = page.get("pagination", {}).get("next_cursor")
+                if not cursor:
+                    break
+                params["cursor"] = cursor
+            indexes[collection] = index
+        return indexes[collection]
+
+    def index_record(self, collection, remote_id, references):
+        """Keep a built index current after this job creates or deletes a record."""
+        index = self._target.__dict__.get("_reference_indexes", {}).get(collection)
+        if index is None:
+            return
+        for ids in index.values():
+            ids.discard(remote_id)
+        for ref in references:
+            index[(ref.get("type"), ref.get("id"))].add(remote_id)
 
 
 class CatalogSink(ReferencedSink):

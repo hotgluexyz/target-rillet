@@ -44,6 +44,12 @@ class FinancialSink(ReferencedSink):
         )
         if parent and not parent.get("success"):
             raise ValueError(f"Cannot use failed {collection} parent {source_id}")
+        # A parent verified once stays valid for the job; invoices repeat products and
+        # customers on every line and document.
+        cache = self._target.__dict__.setdefault("_verified_parents", {})
+        cache_key = (collection, source_id, reference_type, json.dumps(reference, sort_keys=True))
+        if cache_key in cache:
+            return cache[cache_key]
         remote_id = self._target._resolve_relation_external_id(collection, source_id)
         try:
             UUID(str(remote_id))
@@ -64,6 +70,7 @@ class FinancialSink(ReferencedSink):
             raise ValueError(
                 f"Mapped {collection} parent does not reference {source_id}"
             )
+        cache[cache_key] = remote_id
         return remote_id
 
     def preprocess_record(self, record, context):
@@ -161,7 +168,9 @@ class FinancialSink(ReferencedSink):
         response = self.request_api(
             "POST", request_data=payload, params={"idempotency_key": key}
         )
-        return self.write_result(response), True, {}
+        remote_id = self.write_result(response)
+        self.index_record(self.name, remote_id, [identity, remote_identity])
+        return remote_id, True, {}
 
 
 class ContractsSink(FinancialSink):
@@ -640,6 +649,7 @@ class CreditMemoDeletionsSink(ReferencedSink):
         ):
             raise ValueError(f"Mapped credit memo {remote_id} does not reference {source_id}")
         self.request_api("DELETE", endpoint=endpoint)
+        self.index_record("credit-memos", remote_id, [])
         return remote_id, True, {}
 
 

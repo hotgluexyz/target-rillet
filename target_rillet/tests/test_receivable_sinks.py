@@ -49,6 +49,7 @@ def rillet(monkeypatch, tmp_path):
     remote = {name: {} for name in ("customers", "products", "invoices", "credit-memos")}
     payments = {}
     writes = []
+    reads = []
 
     def respond(status, data):
         response = requests.Response()
@@ -73,6 +74,7 @@ def rillet(monkeypatch, tmp_path):
             return respond(200, payment)
         rows = remote[collection]
         if method == "GET":
+            reads.append(url[len(BASE):])
             if len(parts) > 1:
                 if parts[1] not in rows:
                     return respond(404, {"detail": "Not found"})
@@ -112,7 +114,7 @@ def rillet(monkeypatch, tmp_path):
         return respond(200, deepcopy(data))
 
     monkeypatch.setattr(requests, "request", request)
-    return remote, payments, writes, tmp_path
+    return remote, payments, writes, tmp_path, reads
 
 
 # Nue IDs are UUIDs, like Rillet IDs, so resolution cannot tell them apart by shape.
@@ -185,7 +187,7 @@ def payment(**fields):
 
 
 def test_credit_application_and_payment_create_then_replay_without_state(rillet):
-    remote, payments, writes, _ = rillet
+    remote, payments, writes, _, _reads = rillet
     state = sync(*documents())
     memo_id = bookmark(state, "credit-memos")["id"]
     invoice_id = bookmark(state, "invoices")["id"]
@@ -243,7 +245,7 @@ def test_credit_application_and_payment_create_then_replay_without_state(rillet)
     ],
 )
 def test_conflicting_or_unresolved_children_fail_without_writing(rillet, record):
-    _, _, writes, _ = rillet
+    _, _, writes, _, _reads = rillet
     state = sync(*documents(), application())
     writes.clear()
     stream, data = record
@@ -265,7 +267,7 @@ def snapshot(directory, stream, state):
 
 @pytest.mark.parametrize("change", ["application_amount", "failed_payment"])
 def test_mapped_ids_are_checked_against_rillet(rillet, change):
-    remote, payments, writes, directory = rillet
+    remote, payments, writes, directory, _reads = rillet
     state = sync(*documents(), application(), payment())
     for stream in ("customers", "products", "invoices", "credit-memos"):
         snapshot(directory, stream, state)
@@ -293,7 +295,7 @@ def test_mapped_ids_are_checked_against_rillet(rillet, change):
 
 
 def test_distinct_receipts_with_identical_details_each_post(rillet):
-    _, payments, _, _ = rillet
+    _, payments, _, _, _reads = rillet
     state = sync(*documents(), payment(amount=usd(500)))
     second = payment(amount=usd(500))[1]
     second.update(source("transaction-2"))
@@ -310,7 +312,7 @@ def deletion(memo_id=MEMO_ID):
 
 
 def test_reversed_memo_is_deleted_once_and_refusals_fail(rillet):
-    remote, _, writes, directory = rillet
+    remote, _, writes, directory, _reads = rillet
     state = sync(*documents())
     memo_id = bookmark(state, "credit-memos")["id"]
     snapshot(directory, "credit-memos", state)
@@ -339,7 +341,7 @@ def test_reversed_memo_is_deleted_once_and_refusals_fail(rillet):
 
 
 def test_memo_rillet_refuses_to_delete_fails_with_its_error(rillet):
-    remote, _, writes, directory = rillet
+    remote, _, writes, directory, _reads = rillet
     state = sync(*documents())
     memo_id = bookmark(state, "credit-memos")["id"]
     snapshot(directory, "credit-memos", state)
@@ -350,3 +352,23 @@ def test_memo_rillet_refuses_to_delete_fails_with_its_error(rillet):
     assert result["success"] is False
     assert "refunded" in str(result["error"])
     assert memo_id in remote["credit-memos"]
+
+
+def test_one_job_reads_each_product_once_and_scans_memos_once(rillet):
+    _, _, _, _, reads = rillet
+    stream, invoice = documents()[2]
+    line = invoice["items"][0]
+    invoice["items"] = [
+        {**deepcopy(line), "external_references": [integration_ref(f"line-{n}")]} for n in range(3)
+    ]
+    second = deepcopy(documents()[3][1])
+    second.update(source("credit-2"), credit_memo_number="1013")
+
+    state = sync(*documents()[:2], (stream, invoice), documents()[3], ("credit-memos", second))
+
+    assert all(bookmark_row["success"] for rows in state["bookmarks"].values() for bookmark_row in rows)
+    product_id = bookmark(state, "products")["id"]
+    # Three invoice lines and two memo lines name the product; it is verified once.
+    assert reads.count(f"products/{product_id}") == 1
+    # Rillet cannot filter memos by reference: one scan serves both new memos.
+    assert reads.count("credit-memos") == 1
