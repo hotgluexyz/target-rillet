@@ -438,3 +438,40 @@ def test_documents_dated_in_a_closed_period_post_the_day_after_it(rillet):
     assert bookmark(replay, "credit-memo-applications")["id"] == bookmark(
         state, "credit-memo-applications"
     )["id"]
+
+
+def test_payments_rillet_records_itself_are_linked_deferred_then_alerted(rillet):
+    from datetime import date, timedelta
+
+    remote, payments, writes, _, _reads = rillet
+    state = sync(*documents())
+    invoice_id = bookmark(state, "invoices")["id"]
+    today = date.today()
+    day = lambda offset: (today + timedelta(days=offset)).isoformat()  # noqa: E731
+    link = {"link_existing": True, "link_days": 3, "account_code": "11200"}
+    # Rillet's Stripe connection dated it a day later; same-amount payments on another
+    # account or outside the window are not it.
+    payments[invoice_id] = [
+        {"id": p, "status": "UNCLEARED", "invoice_id": invoice_id, "amount": usd(a), "date": d, "account_code": c}
+        for p, a, d, c in [
+            ("stripe-wrong-account", "1750", day(-4), "11160"),
+            ("stripe-too-early", "1750", day(-20), "11200"),
+            ("stripe", "1750", day(-4), "11200"),
+        ]
+    ]
+    writes.clear()
+    state = sync(payment(date=day(-5), **link), state=state)
+    assert bookmark(state, "invoice_payments")["id"] == "stripe"
+    assert writes == []
+
+    # Not in Rillet yet and still inside the window: nothing posted, nothing recorded.
+    pending = sync(payment(**source("transaction-2"), date=day(-1), **link), state=state)
+    assert [r["externalId"] for r in pending["bookmarks"]["invoice_payments"]] == ["transaction-1"]
+    assert pending["summary"]["invoice_payments"]["fail"] == 0
+    assert writes == []
+
+    # Past the window: the record fails with an alert instead of retrying silently.
+    late = sync(payment(**source("transaction-3"), date=day(-10), **link), state=state)
+    failed = bookmark(late, "invoice_payments")
+    assert not failed["success"] and "ALERT" in failed["error"]
+    assert writes == []

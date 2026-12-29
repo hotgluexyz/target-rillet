@@ -361,6 +361,15 @@ decision, not proof. A mapped payment that is missing or `FAILED` in Rillet fail
 the record for review rather than posting a replacement. Writes are never retried
 automatically.
 
+A payment with `"link_existing": true` and `link_days` (an integer) is one Rillet
+records itself, such as through its Stripe connection, so it is never posted. The
+sink links the unclaimed, non-failed payment on the invoice with the same amount and
+`account_code` whose date is within `link_days` of the record's `date`, choosing the
+closest date. While none exists and the record's `date` is no more than `link_days`
+ago, the record is left unrecorded (neither success nor failure), so the next run
+retries it without failing the job. After that, it fails with an `ALERT:` error
+asking for the payment to be linked or recorded in Rillet.
+
 Local Singer-path tests cover create, merge with another integration's
 application, replay without state, conflicting applications, unresolved invoices,
 missing `invoice_reference`, snapshot-mapped IDs whose amount changed or whose

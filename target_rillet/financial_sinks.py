@@ -700,6 +700,12 @@ class InvoicePaymentsSink(FinancialSink):
     Rillet payments carry no external references. A payment already on the invoice
     with the same amount, date, and cash account code is reused instead of posting a
     duplicate after lost state or a lost response.
+
+    Records with `link_existing` are payments Rillet records itself (its Stripe
+    connection). They are never posted: the matching payment on the invoice is linked,
+    by cash account and amount within `link_days` of the source date. Until that window
+    passes, a missing payment is left unrecorded so the next run retries it without
+    failing the job; after it, the record fails with an alert.
     """
 
     name = "invoice_payments"
@@ -722,9 +728,45 @@ class InvoicePaymentsSink(FinancialSink):
             "source_date": record["date"],
             "account_code": str(record["account_code"]),
         }
+        if record.get("link_existing"):
+            payload["link_days"] = int(record["link_days"])
         if record.get("id"):
             payload["id"] = record["id"]
         return payload
+
+    def update_state(self, state, *args, **kwargs):
+        if state.pop("pending", False):
+            # Neither success nor failure: nothing is saved, so the next run retries it.
+            self.logger.info("Waiting for Rillet to record %s", state.get("externalId"))
+            return
+        super().update_state(state, *args, **kwargs)
+
+    def link_existing(self, record, payments, claimed):
+        source_day = date.fromisoformat(record["source_date"])
+        window = timedelta(days=record["link_days"])
+        candidates = [
+            payment
+            for payment in payments
+            if payment["id"] not in claimed
+            and payment.get("status") != "FAILED"
+            and same_amount(payment["amount"], record["amount"])
+            and str(payment.get("account_code")) == record["account_code"]
+            and abs(date.fromisoformat(payment["date"]) - source_day) <= window
+        ]
+        if candidates:
+            match = min(
+                candidates,
+                key=lambda p: (abs(date.fromisoformat(p["date"]) - source_day), p["id"]),
+            )
+            return match["id"], True, {"existing": True}
+        if date.today() - source_day <= window:
+            return None, False, {"pending": True}
+        raise ValueError(
+            f"ALERT: Rillet has not recorded payment {record['externalId']} "
+            f"({record['amount']['amount']} {record['amount']['currency']} on "
+            f"{record['source_date']}, cash account {record['account_code']}) on this invoice "
+            f"within {record['link_days']} days. Link or record it in Rillet."
+        )
 
     def claimed_payment_ids(self, external_id):
         """Remote payment IDs already recorded for a different source receipt."""
@@ -768,6 +810,8 @@ class InvoicePaymentsSink(FinancialSink):
                 )
             return record["id"], True, {"existing": True}
         claimed = self.claimed_payment_ids(record["externalId"])
+        if record.get("link_days") is not None:
+            return self.link_existing(record, payments, claimed)
         for payment in payments:
             if (
                 payment["id"] not in claimed
