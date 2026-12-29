@@ -480,7 +480,13 @@ def monetary_amount(value):
 
 
 def invoice_reference(record):
-    """Invoices keep only Rillet's built-in reference, so the typed one is always required."""
+    """Invoices keep only Rillet's built-in reference, so the typed one is always required.
+
+    With `linked_invoice`, invoice_id is the Rillet ID of an invoice another sync created
+    before the cutover; it lacks the reference, so only its existence is checked.
+    """
+    if record.get("linked_invoice"):
+        return None
     reference = record["invoice_reference"]
     if not isinstance(reference, dict) or not reference.get("type") or not reference.get("id"):
         raise ValueError("invoice_reference must be a typed reference with type and id")

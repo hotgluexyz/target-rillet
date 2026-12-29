@@ -269,6 +269,33 @@ def test_conflicting_or_unresolved_children_fail_without_writing(rillet, record)
     assert [w for w in writes if w[0] == "POST"] == []
 
 
+def test_pre_cutover_invoice_links_by_rillet_id_only_when_flagged(rillet):
+    remote, payments, writes, _, _reads = rillet
+    legacy = "01a2c400-0000-7000-8000-000000000004"
+    # Created by the sync Rillet had before the cutover, with that sync's reference only.
+    remote["invoices"][legacy] = {
+        "id": legacy,
+        "external_references": [{"type": "Salesforce", "id": "a0X000000000001"}],
+    }
+    state = sync(*documents())
+    writes.clear()
+    linked = {"invoice_id": legacy, "linked_invoice": True}
+    unflagged = sync(application(invoice_id=legacy), payment(invoice_id=legacy), state=state)
+    for stream in ("credit-memo-applications", "invoice_payments"):
+        assert bookmark(unflagged, stream)["success"] is False
+    assert writes == []
+
+    state = sync(application(**linked), payment(**linked), state=state)
+    for stream in ("credit-memo-applications", "invoice_payments"):
+        assert bookmark(state, stream)["success"]
+    memo_id = bookmark(state, "credit-memos")["id"]
+    assert [a["invoice_id"] for a in remote["credit-memos"][memo_id]["applications"]] == [legacy]
+    assert [p["amount"] for p in payments[legacy]] == [usd("1750")]
+    # The flag does not stand in for a real invoice.
+    missing = sync(payment(externalId="transaction-2", **{**linked, "invoice_id": OTHER_INVOICE}))
+    assert bookmark(missing, "invoice_payments")["success"] is False
+
+
 def snapshot(directory, stream, state):
     (directory / f"{stream}_demo.snapshot.csv").write_text(
         "InputId,RemoteId\n"
