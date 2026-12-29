@@ -9,6 +9,12 @@ from target_rillet.client import RilletSink
 UNFILTERED_COLLECTIONS = ("contracts", "credit-memos")
 
 
+def reference_key(ref):
+    """Compare references by type case-insensitively: Rillet re-cases types it knows as
+    providers, saving a product's "nue" reference as "Nue"."""
+    return (str(ref.get("type") or "").casefold(), ref.get("id"))
+
+
 class ReferencedSink(RilletSink):
     """Match AR resources by typed source identity, never by display name."""
 
@@ -47,14 +53,14 @@ class ReferencedSink(RilletSink):
         if record_id:
             existing = self.request_api("GET", endpoint=f"{endpoint}/{record_id}").json()
             if not any(
-                ref.get("type") == identity["type"] and ref.get("id") == source_id
+                reference_key(ref) == reference_key(identity)
                 for ref in existing.get("external_references", [])
             ):
                 raise ValueError(
                     "Target ID does not belong to the supplied source external reference"
                 )
         elif collection in UNFILTERED_COLLECTIONS:
-            matches = sorted(self.reference_index(collection).get((identity["type"], source_id), ()))
+            matches = sorted(self.reference_index(collection).get(reference_key(identity), ()))
             if len(matches) > 1:
                 raise ValueError(
                     "Multiple target records share the supplied source external reference"
@@ -70,7 +76,7 @@ class ReferencedSink(RilletSink):
                 page = self.request_api("GET", endpoint=endpoint, params=params).json()
                 for item in page[collection.replace("-", "_")]:
                     if any(
-                        ref.get("id") == source_id and ref.get("type") == identity["type"]
+                        reference_key(ref) == reference_key(identity)
                         for ref in item.get("external_references", [])
                     ):
                         matches.append(item["id"])
@@ -96,7 +102,7 @@ class ReferencedSink(RilletSink):
                 page = self.request_api("GET", endpoint=f"/{collection}", params=params).json()
                 for item in page[collection.replace("-", "_")]:
                     for ref in item.get("external_references", []):
-                        index[(ref.get("type"), ref.get("id"))].add(item["id"])
+                        index[reference_key(ref)].add(item["id"])
                 cursor = page.get("pagination", {}).get("next_cursor")
                 if not cursor:
                     break
@@ -112,7 +118,7 @@ class ReferencedSink(RilletSink):
         for ids in index.values():
             ids.discard(remote_id)
         for ref in references:
-            index[(ref.get("type"), ref.get("id"))].add(remote_id)
+            index[reference_key(ref)].add(remote_id)
 
 
 class CatalogSink(ReferencedSink):
@@ -139,7 +145,7 @@ class CatalogSink(ReferencedSink):
             payload["external_references"] = deepcopy(existing.get("external_references") or [])
             for ref in references:
                 if not any(
-                    old.get("type") == ref.get("type") and old.get("id") == ref.get("id")
+                    reference_key(old) == reference_key(ref)
                     for old in payload["external_references"]
                 ):
                     payload["external_references"].append(deepcopy(ref))

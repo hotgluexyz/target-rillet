@@ -11,7 +11,7 @@ import hotglue_singer_sdk.target_sdk.target as sdk_target
 import pandas as pd
 import requests
 
-from target_rillet.ar_sinks import ReferencedSink
+from target_rillet.ar_sinks import ReferencedSink, reference_key
 
 # Built-in integration reference types accepted on revenue-only documents, mapped to
 # the spelling Rillet returns. Rillet's web app only renders invoices whose provider is
@@ -64,7 +64,7 @@ class FinancialSink(ReferencedSink):
             raise ValueError(f"Invalid {collection} relationship {source_id}")
         expected = reference or {"type": reference_type, "id": source_id}
         if (remote_id != source_id or reference is not None) and not any(
-            ref.get("id") == expected["id"] and ref.get("type") == expected["type"]
+            reference_key(ref) == reference_key(expected)
             for ref in remote.get("external_references", [])
         ):
             raise ValueError(
@@ -324,7 +324,7 @@ class ContractAmendmentsSink(ContractsSink):
             ref["id"]
             for item in contract["items"]
             for ref in item.get("external_references", [])
-            if ref.get("type") == record["contract_reference"]["type"]
+            if reference_key(ref)[0] == reference_key(record["contract_reference"])[0]
         }
         affected = set()
         for item in record["items"]:
@@ -644,7 +644,7 @@ class CreditMemoDeletionsSink(ReferencedSink):
             return remote_id, True, {"already_deleted": True}
         self.validate_response(response)
         if not any(
-            ref.get("type") == identity["type"] and ref.get("id") == source_id
+            reference_key(ref) == reference_key(identity)
             for ref in response.json().get("external_references", [])
         ):
             raise ValueError(f"Mapped credit memo {remote_id} does not reference {source_id}")

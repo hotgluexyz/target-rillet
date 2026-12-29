@@ -372,3 +372,22 @@ def test_one_job_reads_each_product_once_and_scans_memos_once(rillet):
     assert reads.count(f"products/{product_id}") == 1
     # Rillet cannot filter memos by reference: one scan serves both new memos.
     assert reads.count("credit-memos") == 1
+
+
+def test_rillet_recasing_a_reference_type_still_matches(rillet):
+    remote, _, writes, _, _ = rillet
+    state = sync(*documents())
+    # Rillet saves reference types it knows as providers in its own casing ("nue" -> "Nue").
+    for product in remote["products"].values():
+        for ref in product["external_references"]:
+            ref["type"] = ref["type"].capitalize()
+    writes.clear()
+
+    replay = sync(*documents())
+
+    assert [w for w in writes if w[0] == "POST"] == []
+    for stream in ("products", "invoices", "credit-memos"):
+        assert bookmark(replay, stream)["success"], bookmark(replay, stream)
+        assert bookmark(replay, stream)["id"] == bookmark(state, stream)["id"]
+    (product,) = remote["products"].values()
+    assert len(product["external_references"]) == 1  # Not duplicated in the other casing.
