@@ -159,7 +159,9 @@ class FinancialSink(ReferencedSink):
             if integration_refs
             else identity
         )
-        existing = self.find_existing(self.name, remote_identity, record.get("id"))
+        existing = self.find_existing(
+            self.name, remote_identity, record.get("id"), record.get("customer_id")
+        )
         if existing:
             if existing.get("customer_id") != record["customer_id"]:
                 raise ValueError(
@@ -660,6 +662,7 @@ class CreditMemoDeletionsSink(ReferencedSink):
         payload = {
             "externalId": record["externalId"],
             "credit_memo_id": record["credit_memo_id"],
+            "customer_id": record.get("customer_id"),
             "reference_type": identity["type"],
         }
         if record.get("id"):
@@ -675,8 +678,18 @@ class CreditMemoDeletionsSink(ReferencedSink):
         # The SDK returns the source ID unchanged when state and snapshot lack it, and
         # source IDs may themselves be UUIDs.
         if str(remote_id) == str(source_id):
-            # No snapshot entry (never synced, or lost state): look it up by reference.
-            existing = self.find_existing("credit-memos", identity)
+            # No snapshot entry (never synced, or lost state): look it up by reference
+            # among its customer's memos. A customer never synced has none.
+            customer_id = record.get("customer_id") and self._target._resolve_relation_external_id(
+                "customers", record["customer_id"]
+            )
+            try:
+                UUID(str(customer_id))
+            except ValueError:
+                customer_id = None
+            existing = customer_id and self.find_existing(
+                "credit-memos", identity, customer_id=customer_id
+            )
             if not existing:
                 self.logger.info(f"Credit memo {source_id} is not in Rillet; nothing to delete")
                 return None, True, {"not_synced": True}

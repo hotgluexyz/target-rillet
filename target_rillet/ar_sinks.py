@@ -6,7 +6,7 @@ from copy import deepcopy
 from target_rillet.client import RilletSink
 
 # Rillet v4 has no external-reference list filter for these collections.
-UNFILTERED_COLLECTIONS = ("contracts", "credit-memos")
+UNFILTERED_COLLECTIONS = ("contracts",)
 
 
 def reference_key(ref):
@@ -46,7 +46,13 @@ class ReferencedSink(RilletSink):
             )
         return identities[0]
 
-    def find_existing(self, collection, identity, record_id=None):
+    def find_existing(self, collection, identity, record_id=None, customer_id=None):
+        """The record carrying identity, by its mapped ID or a reference lookup.
+
+        Credit memos have no reference filter, so the lookup lists only customer_id's
+        memos. Rillet also rejects a second memo with the same number, so a retried
+        create cannot duplicate one.
+        """
         endpoint = f"/{collection}"
         source_id = identity["id"]
         existing = None
@@ -68,9 +74,15 @@ class ReferencedSink(RilletSink):
             if matches:
                 existing = self.request_api("GET", endpoint=f"{endpoint}/{matches[0]}").json()
         else:
-            params = {"limit": 100, "external_reference_id": source_id}
-            if collection != "products":
-                params["external_reference_type"] = identity["type"]
+            params = {"limit": 100}
+            if collection == "credit-memos":
+                if not customer_id:
+                    raise ValueError("Looking up a credit memo needs its Rillet customer")
+                params["customer_id"] = customer_id
+            else:
+                params["external_reference_id"] = source_id
+                if collection != "products":
+                    params["external_reference_type"] = identity["type"]
             matches = []
             while True:
                 page = self.request_api("GET", endpoint=endpoint, params=params).json()

@@ -330,6 +330,14 @@ MonetaryAmount (numbers are converted to decimal strings). Optional fields:
 `tax_rate`, `fields`, or `customFields`. Credit memos keep the custom source
 reference (for example `recurly`), so that reference identifies them; Rillet
 rejects the built-in `HOTGLUE` type on credit memos. There is no billing `scope`.
+A memo missing from state and snapshots is looked up among its customer's memos
+(`GET /credit-memos?customer_id=`), since v4 has no reference filter on memos. Rillet
+also rejects a second memo with the same `credit_memo_number`, so a retried create
+cannot duplicate a numbered memo.
+
+**`credit-memo-deletions`** require `credit_memo_id` and take `customer_id` (source
+or Rillet ID). A memo missing from state and snapshots is looked up among that
+customer's memos; without a resolvable customer it counts as never synced.
 
 **`credit-memo-applications`** require `credit_memo_id`, `invoice_id`, `amount`
 (MonetaryAmount), and `application_date`. Rillet's applications endpoint replaces

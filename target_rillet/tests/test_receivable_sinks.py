@@ -87,8 +87,13 @@ def rillet(monkeypatch, tmp_path):
                 if parts[1] not in rows:
                     return respond(404, {"detail": "Not found"})
                 return respond(200, deepcopy(rows[parts[1]]))
+            listed = list(rows.values())
+            if collection == "credit-memos":
+                # Memos have no reference filter; listing every memo is the scan to avoid.
+                assert (params or {}).get("customer_id"), "unfiltered credit memo scan"
+                listed = [row for row in listed if row["customer_id"] == params["customer_id"]]
             return respond(
-                200, {collection.replace("-", "_"): deepcopy(list(rows.values())), "pagination": {}}
+                200, {collection.replace("-", "_"): deepcopy(listed), "pagination": {}}
             )
         writes.append((method, url[len(BASE):], deepcopy(json)))
         if method == "DELETE":
@@ -345,14 +350,17 @@ def test_distinct_receipts_with_identical_details_each_post(rillet):
     assert first["id"] != second["id"]
 
 
-def deletion(memo_id=MEMO_ID):
-    return "credit-memo-deletions", source(f"delete:{memo_id}", credit_memo_id=memo_id)
+def deletion(memo_id=MEMO_ID, customer_id="acct-1"):
+    return "credit-memo-deletions", source(
+        f"delete:{memo_id}", credit_memo_id=memo_id, customer_id=customer_id
+    )
 
 
 def test_reversed_memo_is_deleted_once_and_refusals_fail(rillet):
     remote, _, writes, directory, _reads = rillet
     state = sync(*documents())
     memo_id = bookmark(state, "credit-memos")["id"]
+    snapshot(directory, "customers", state)
     snapshot(directory, "credit-memos", state)
     writes.clear()
 
@@ -361,8 +369,13 @@ def test_reversed_memo_is_deleted_once_and_refusals_fail(rillet):
     assert bookmark(state, "credit-memo-deletions")["success"]
     assert writes == []
 
-    # Without the memo snapshot, the memo is still found by its source reference.
+    # Without the memo snapshot, its customer's memos are listed to find it, but a
+    # customer never synced has none.
     (directory / "credit-memos_demo.snapshot.csv").unlink()
+    assert bookmark(sync(deletion(customer_id="acct-never-synced")), "credit-memo-deletions")[
+        "success"
+    ]
+    assert writes == []
     state = sync(deletion())
     deleted = bookmark(state, "credit-memo-deletions")
     assert (deleted["success"], deleted["id"]) == (True, memo_id)
@@ -392,7 +405,7 @@ def test_memo_rillet_refuses_to_delete_fails_with_its_error(rillet):
     assert memo_id in remote["credit-memos"]
 
 
-def test_one_job_reads_each_product_once_and_scans_memos_once(rillet):
+def test_one_job_reads_each_product_once_and_lists_only_the_memo_customers_memos(rillet):
     _, _, _, _, reads = rillet
     stream, invoice = documents()[2]
     line = invoice["items"][0]
@@ -408,8 +421,9 @@ def test_one_job_reads_each_product_once_and_scans_memos_once(rillet):
     product_id = bookmark(state, "products")["id"]
     # Three invoice lines and two memo lines name the product; it is verified once.
     assert reads.count(f"products/{product_id}") == 1
-    # Rillet cannot filter memos by reference: one scan serves both new memos.
-    assert reads.count("credit-memos") == 1
+    # Rillet cannot filter memos by reference; each new memo lists its customer's memos
+    # (the mock rejects an unfiltered list).
+    assert reads.count("credit-memos") == 2
 
 
 def test_rillet_recasing_a_reference_type_still_matches(rillet):
