@@ -218,3 +218,35 @@ def test_read_rate_limit_recovers_but_write_is_not_replayed(
         assert waits == []
         assert sync("customers", record)["bookmarks"]["customers"][-1]["success"]
         assert len(catalog_api["customers"]) == 1
+
+
+def test_adopted_record_gains_our_reference_then_reconciles_by_it(catalog_api):
+    # Created before the cutover by another sync, with only that sync's reference.
+    catalog_api["customers"]["legacy-1"] = {
+        "id": "legacy-1",
+        "name": "Old Name",
+        "name_on_invoice": "Atlas Billing LLC",
+        "external_references": [{"type": "Salesforce", "id": "001A"}],
+    }
+    record = {
+        "externalId": "nue-123",
+        "name": "Atlas",
+        "external_references": [{"type": "nue", "id": "nue-123"}],
+        "adopt_id": "legacy-1",
+    }
+
+    state = sync("customers", record)
+
+    assert state["bookmarks"]["customers"][0]["id"] == "legacy-1"
+    adopted = catalog_api["customers"]["legacy-1"]
+    assert adopted["name"] == "Atlas"  # Nue's value replaces theirs...
+    assert adopted["name_on_invoice"] == "Atlas Billing LLC"  # ...fields Nue doesn't send stay.
+    assert adopted["external_references"] == [
+        {"type": "Salesforce", "id": "001A"},
+        {"type": "nue", "id": "nue-123"},
+    ]
+    assert set(catalog_api["customers"]) == {"legacy-1"}
+    # A different adopted ID for a source already mapped elsewhere fails without writing.
+    conflict = sync("customers", {**record, "adopt_id": "legacy-2"})
+    assert conflict["bookmarks"]["customers"][0]["success"] is False
+    assert set(catalog_api["customers"]) == {"legacy-1"}

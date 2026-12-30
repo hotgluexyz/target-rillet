@@ -78,6 +78,11 @@ an import without local state resolves the existing remote object rather than
 creating another one. Concurrent writers are not serialized; run one import per
 source identity at a time. Ambiguous failed POSTs are not automatically replayed.
 
+`adopt_id` names a Rillet record another sync created, such as a customer from before
+a cutover. When no record carries the source identity yet, the sink updates that
+record and adds the source reference, so later runs match it like any other. If the
+identity already maps to a different record, the record fails.
+
 Updates retrieve the complete remote object and preserve omitted writable fields
 before PUT because Rillet updates are full replacements. Explicit source values,
 including empty collections, replace the corresponding field. Other integrations'

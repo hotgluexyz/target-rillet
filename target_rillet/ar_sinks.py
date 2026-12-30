@@ -143,6 +143,17 @@ class CatalogSink(ReferencedSink):
         source_id = identity["id"]
         references = record["external_references"]
         existing = self.find_existing(self.name, identity, record.get("id"))
+        adopt_id = record.get("adopt_id")
+        if adopt_id and existing and existing["id"] != adopt_id:
+            raise ValueError(
+                f"{source_id} already maps to {existing['id']}, not the adopted {adopt_id}"
+            )
+        if adopt_id and not existing:
+            # A record another sync created: our reference is added below, so later
+            # runs find it like any record this target created.
+            existing = self.request_api("GET", endpoint=f"{self.endpoint}/{adopt_id}").json()
+            if existing.get("id") != adopt_id:
+                raise ValueError(f"Adopted {self.name} record {adopt_id} was not found")
 
         payload = {
             key: deepcopy(value)
