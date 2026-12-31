@@ -109,7 +109,7 @@ These sinks use Rillet API v4, and each record is a Rillet request payload. Sour
 | Sink | Write |
 |--------|--------|
 | `customers` | `POST /customers`, or `PUT /customers/{id}` once synced. `PUT` is a full replace |
-| `products` | Reuse the product with the same `name`, otherwise `POST /products` |
+| `products` | Reuse the product with the same `name` and price currency, otherwise `POST /products` |
 | `invoices` | `POST /invoices` with `scope: REVENUE_RECOGNITION_ONLY` |
 | `credit_memos` | `POST /credit-memos` |
 | `credit_memo_applications` | `POST /credit-memos/{credit_memo_id}/applications`, keeping the memo's current applications |
