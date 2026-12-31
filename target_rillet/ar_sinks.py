@@ -34,7 +34,7 @@ class ProductsSink(ARSink):
             matches = self.lookup_in_cache_object_list("products", "name", record["name"])
             currency = ((record.get("price") or {}).get("amount") or {}).get("currency")
             if currency:
-                matches = [match for match in matches if price_currency(match) == currency]
+                matches = [match for match in matches if ((match.get("price") or {}).get("amount") or {}).get("currency") == currency]
             if len(matches) > 1:
                 raise ValueError(
                     f"Multiple products found for name '{record['name']}' and currency {currency}."
