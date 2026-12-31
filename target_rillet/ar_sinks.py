@@ -21,7 +21,10 @@ class CustomersSink(ARSink):
 
 
 class ProductsSink(ARSink):
-    """Reuse the Rillet product with the same name before creating one."""
+    """Reuse the Rillet product with the same name and currency before creating one.
+
+    Rillet allows one name in several currencies. A record without a price currency matches by name.
+    """
 
     name = "products"
 
@@ -29,8 +32,13 @@ class ProductsSink(ARSink):
         record = super().preprocess_record(record, context)
         if not record.get("id"):
             matches = self.lookup_in_cache_object_list("products", "name", record["name"])
+            currency = ((record.get("price") or {}).get("amount") or {}).get("currency")
+            if currency:
+                matches = [match for match in matches if price_currency(match) == currency]
             if len(matches) > 1:
-                raise ValueError(f"Multiple products found for name '{record['name']}'.")
+                raise ValueError(
+                    f"Multiple products found for name '{record['name']}' and currency {currency}."
+                )
             if matches:
                 record["id"] = matches[0]["id"]
         return record
